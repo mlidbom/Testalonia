@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Testalonia.DesktopScenarios.AvaloniaBX.ControlsBX;
@@ -52,6 +53,20 @@ public static class PopupScenarios
          window.OpenMenu();
          stage.Person.Wait();
          stage.Do("The person switches to Other", () => stage.Person.SwitchTo(other));
+         window.RecordMenu();
+      }),
+      new("Clicking a button in another window while a menu is open", stage =>
+      {
+         var button = new Button { Content = "In Other" };
+         button.Click += (_, _) => stage.Record("The button in Other was clicked");
+         var other = stage.CreateWindow("Other", button);
+         other.Position = new PixelPoint(100, 350);
+         other.Show();
+         stage.Person.Wait();
+         var window = new WindowWithMenu(stage);
+         window.OpenMenu();
+         stage.Person.Wait();
+         stage.Do("The person clicks the button in Other", () => stage.Person.Click(button));
          window.RecordMenu();
       }),
       new("Opening a window while a menu is open", stage =>
