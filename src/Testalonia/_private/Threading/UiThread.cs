@@ -25,6 +25,20 @@ sealed class UiThread(Dispatcher dispatcher, ApplicationFailures? failures)
       return result;
    }
 
+   public void Run(Action action) => Run(() =>
+   {
+      action();
+      return true;
+   });
+
+   ///<summary>Runs what a person does at the desktop: after the application has finished what it was doing, and until it has finished what comes of <paramref name="action"/>.</summary>
+   public void RunUserAction(Action action) => Run(() =>
+   {
+      Settle();
+      action();
+      Settle();
+   });
+
    ///<summary>Lets the application finish what is waiting to be done on the thread, and draw. Called on the thread.</summary>
    public void Settle()
    {

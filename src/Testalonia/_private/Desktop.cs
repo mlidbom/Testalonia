@@ -90,13 +90,11 @@ sealed class Desktop : IDesktop
 
    public IWindowFrame GetFrame(Window window) => new WindowFrame(window, _windows, _uiThread);
 
-   public void SwitchTo(Window window) => Run(() =>
+   public void SwitchTo(Window window) => _uiThread.RunUserAction(() =>
    {
-      _uiThread.Settle();
       if(_windows.Find(window) is not { IsShown: true } managed) throw new ImpossibleUserActionException($"A person can't switch to {window.Describe()}: it isn't shown.");
       _windows.Activate(managed);
       if(window.WindowState == WindowState.Minimized) managed.ChangeState(managed.RestoredState);
-      _uiThread.Settle();
    });
 
    public IMenu OpenMenu => Run(() =>
@@ -138,11 +136,7 @@ sealed class Desktop : IDesktop
 
    public TResult Run<TResult>(Func<TResult> function) => _uiThread.Run(function);
 
-   public void Run(Action action) => Run(() =>
-   {
-      action();
-      return true;
-   });
+   public void Run(Action action) => _uiThread.Run(action);
 
    public Bitmap CapturePicture() => Capture(_painter.PaintDesktop);
 

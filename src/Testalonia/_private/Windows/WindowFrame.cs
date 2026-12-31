@@ -30,9 +30,8 @@ sealed class WindowFrame(Window window, WindowManager windows, UiThread uiThread
    });
 
    ///<summary>What a person does with the frame activates the window first.</summary>
-   void Do(string action, Action<ManagedWindow> useFrame) => uiThread.Run(() =>
+   void Do(string action, Action<ManagedWindow> useFrame) => uiThread.RunUserAction(() =>
    {
-      uiThread.Settle();
       if(windows.Find(window) is not { IsShown: true } managed) throw Impossible(action, "it isn't shown.");
       if(!managed.IsOnScreen) throw Impossible(action, $"it's minimized. Restore it first, with {nameof(IDesktop)}.{nameof(IDesktop.SwitchTo)}.");
       if(managed.BlockingDialog is {} dialog) throw Impossible(action, $"{dialog.Describe()} is open and blocks it.");
@@ -40,8 +39,6 @@ sealed class WindowFrame(Window window, WindowManager windows, UiThread uiThread
       windows.Activate(managed);
       uiThread.Settle();
       useFrame(managed);
-      uiThread.Settle();
-      return true;
    });
 
    ImpossibleUserActionException Impossible(string action, string reason) => new($"A person can't {action} {window.Describe()}: {reason}");

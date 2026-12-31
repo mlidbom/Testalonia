@@ -15,7 +15,7 @@ sealed class Keyboard(UiThread uiThread, WindowManager windows) : IKeyboard
 
    public RawInputModifiers HeldModifiers => _heldKeys.Aggregate(RawInputModifiers.None, (modifiers, key) => modifiers | UsKeyboard.GetModifier(key));
 
-   public void Type(string text) => Do(() =>
+   public void Type(string text) => uiThread.RunUserAction(() =>
    {
       foreach(var character in text.ReplaceLineEndings("\n"))
       {
@@ -25,11 +25,11 @@ sealed class Keyboard(UiThread uiThread, WindowManager windows) : IKeyboard
       }
    });
 
-   public void Press(PhysicalKey key, KeyModifiers modifiers = KeyModifiers.None) => Do(() => PressWith(modifiers, key));
+   public void Press(PhysicalKey key, KeyModifiers modifiers = KeyModifiers.None) => uiThread.RunUserAction(() => PressWith(modifiers, key));
 
-   public void HoldDown(PhysicalKey key) => Do(() => PressDown(key));
+   public void HoldDown(PhysicalKey key) => uiThread.RunUserAction(() => PressDown(key));
 
-   public void Release(PhysicalKey key) => Do(() =>
+   public void Release(PhysicalKey key) => uiThread.RunUserAction(() =>
    {
       if(!_heldKeys.Contains(key)) throw new InvalidOperationException($"The key {key} isn't held down.");
       ReleaseHeld(key);
@@ -40,14 +40,6 @@ sealed class Keyboard(UiThread uiThread, WindowManager windows) : IKeyboard
 
    ///<summary>Forgets what is held down, for the next specification.</summary>
    public void Reset() => _heldKeys.Clear();
-
-   void Do(Action action) => uiThread.Run(() =>
-   {
-      uiThread.Settle();
-      action();
-      uiThread.Settle();
-      return true;
-   });
 
    void PressWith(KeyModifiers modifiers, PhysicalKey key)
    {

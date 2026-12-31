@@ -32,7 +32,7 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
       _                    => RawInputModifiers.None
    };
 
-   public void Click(Control control, MouseButton button = MouseButton.Left, Point? at = null) => Do(() =>
+   public void Click(Control control, MouseButton button = MouseButton.Left, Point? at = null) => uiThread.RunUserAction(() =>
    {
       PressOn(control, button, at, "clicked");
       ReleaseHeldButton();
@@ -40,7 +40,7 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
 
    public void RightClick(Control control, Point? at = null) => Click(control, MouseButton.Right, at);
 
-   public void DoubleClick(Control control, Point? at = null) => Do(() =>
+   public void DoubleClick(Control control, Point? at = null) => uiThread.RunUserAction(() =>
    {
       PressOn(control, MouseButton.Left, at, "double-clicked");
       ReleaseHeldButton();
@@ -49,30 +49,30 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
       ReleaseHeldButton();
    });
 
-   public void MoveTo(Control control, Point? at = null) => Do(() =>
+   public void MoveTo(Control control, Point? at = null) => uiThread.RunUserAction(() =>
    {
       if(_heldButton is null) MoveOver(targets.Find(control, at, "pointed at", mustBeEnabled: false));
       else MoveTo(MouseTargetFinder.FindPosition(control, at));
    });
 
-   public void MoveBy(Vector offset) => Do(() => MoveTo(_position + PixelPoint.FromPoint(new Point(offset.X, offset.Y), (_pressedIn ?? _over)?.RenderScaling ?? 1)));
+   public void MoveBy(Vector offset) => uiThread.RunUserAction(() => MoveTo(_position + PixelPoint.FromPoint(new Point(offset.X, offset.Y), (_pressedIn ?? _over)?.RenderScaling ?? 1)));
 
-   public void RestOn(Control control, Point? at = null) => Do(() =>
+   public void RestOn(Control control, Point? at = null) => uiThread.RunUserAction(() =>
    {
       MoveOver(targets.Find(control, at, "pointed at", mustBeEnabled: false));
       const int margin = 100;
       uiThread.Pump(TimeSpan.FromMilliseconds(ToolTip.GetShowDelay(control) + margin));
    });
 
-   public void Press(Control control, MouseButton button = MouseButton.Left, Point? at = null) => Do(() => PressOn(control, button, at, "clicked"));
+   public void Press(Control control, MouseButton button = MouseButton.Left, Point? at = null) => uiThread.RunUserAction(() => PressOn(control, button, at, "clicked"));
 
-   public void Release() => Do(() =>
+   public void Release() => uiThread.RunUserAction(() =>
    {
       if(_heldButton is null) throw new InvalidOperationException("No button of the mouse is held down.");
       ReleaseHeldButton();
    });
 
-   public void Drag(Control control, Control target) => Do(() =>
+   public void Drag(Control control, Control target) => uiThread.RunUserAction(() =>
    {
       PressOn(control, MouseButton.Left, at: null, "dragged");
       var start = _position;
@@ -82,7 +82,7 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
       ReleaseHeldButton();
    });
 
-   public void Drag(Control control, Vector offset) => Do(() =>
+   public void Drag(Control control, Vector offset) => uiThread.RunUserAction(() =>
    {
       PressOn(control, MouseButton.Left, at: null, "dragged");
       MoveBy(offset / 2);
@@ -97,15 +97,7 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
    ///<summary>Forgets what is held down, for the next specification.</summary>
    public void Reset() => (_over, _heldButton, _pressedIn) = (null, null, null);
 
-   void Do(Action action) => uiThread.Run(() =>
-   {
-      uiThread.Settle();
-      action();
-      uiThread.Settle();
-      return true;
-   });
-
-   void Scroll(Control control, Vector direction, int notches) => Do(() =>
+   void Scroll(Control control, Vector direction, int notches) => uiThread.RunUserAction(() =>
    {
       ArgumentOutOfRangeException.ThrowIfNegativeOrZero(notches);
       var target = targets.Find(control, at: null, "scrolled", mustBeEnabled: false);
