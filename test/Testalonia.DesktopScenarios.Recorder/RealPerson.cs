@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -11,6 +12,10 @@ sealed class RealPerson : IPerson
 {
    static readonly TimeSpan HardlyNoticeable = TimeSpan.FromMilliseconds(250);
    static readonly TimeSpan BetweenPressAndRelease = TimeSpan.FromMilliseconds(30);
+   static readonly TimeSpan LongerThanDoubleClick = TimeSpan.FromMilliseconds(600);
+
+   ///<summary>From <see cref="Stopwatch.GetTimestamp"/>.</summary>
+   static long _lastClick;
 
    public void ClickCloseButton(Window window) => ClickTitleBar(window, it => it.CloseButton);
    public void ClickMinimizeButton(Window window) => ClickTitleBar(window, it => it.MinimizeButton);
@@ -70,8 +75,11 @@ sealed class RealPerson : IPerson
 
    static void Click(MouseButton button)
    {
+      var sinceLastClick = Stopwatch.GetElapsedTime(_lastClick);
+      if(sinceLastClick < LongerThanDoubleClick) Pump(LongerThanDoubleClick - sinceLastClick); // Otherwise, Windows can take two clicks for a double-click.
       var (press, release) = button == MouseButton.Left ? (MouseInputFlags.LeftDown, MouseInputFlags.LeftUp) : (MouseInputFlags.RightDown, MouseInputFlags.RightUp);
       SendBoth(Input.FromMouse(press), Input.FromMouse(release));
+      _lastClick = Stopwatch.GetTimestamp();
    }
 
    static void MoveMouseTo(PixelPoint position)
