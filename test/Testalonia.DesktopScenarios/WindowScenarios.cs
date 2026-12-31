@@ -146,6 +146,56 @@ public static class WindowScenarios
          stage.Do("The application shows A again", window.Show);
          stage.Do("The person restores A", () => stage.Person.Restore(window));
       }),
+      new("Maximizing a hidden window that was maximized by the person", stage =>
+      {
+         var window = stage.Show("A")[0];
+         stage.Do("The person maximizes A", () => stage.Person.ClickMaximizeButton(window));
+         stage.Do("The application hides A", window.Hide);
+         stage.Do("The application maximizes the hidden A", () => window.WindowState = WindowState.Maximized);
+         stage.Do("The application shows A again", window.Show);
+         stage.Do("The person restores A", () => stage.Person.Restore(window));
+      }),
+      new("Hiding a window that was maximized by the application", stage =>
+      {
+         var window = stage.Show("A")[0];
+         stage.Do("The application maximizes A", () => window.WindowState = WindowState.Maximized);
+         stage.Do("The application hides A", window.Hide);
+         stage.Do("The application shows A again", window.Show);
+         stage.Do("The person restores A", () => stage.Person.Restore(window));
+         stage.Do("The application hides A", window.Hide);
+         stage.Do("The application shows A again", window.Show);
+      }),
+      new("Hiding a window that was minimized by the application", stage =>
+      {
+         var windows = stage.Show("A", "B");
+         stage.Do("The application minimizes B", () => windows[1].WindowState = WindowState.Minimized);
+         stage.Do("The application hides B", windows[1].Hide);
+         stage.Do("The application shows B again", windows[1].Show);
+      }),
+      new("Moving a hidden window", stage =>
+      {
+         var window = stage.Show("A")[0];
+         stage.Do("The application hides A", window.Hide);
+         stage.Do("The application moves and resizes the hidden A", () => MoveAndResize(window));
+         stage.Do("The application shows A again", window.Show);
+      }),
+      new("Moving a hidden window that was maximized by the person", stage =>
+      {
+         var window = stage.Show("A")[0];
+         stage.Do("The person maximizes A", () => stage.Person.ClickMaximizeButton(window));
+         stage.Do("The application hides A", window.Hide);
+         stage.Do("The application moves and resizes the hidden A", () => MoveAndResize(window));
+         stage.Do("The application shows A again", window.Show);
+      }),
+      new("Moving and maximizing a hidden window", stage =>
+      {
+         var window = stage.Show("A")[0];
+         stage.Do("The application hides A", window.Hide);
+         stage.Do("The application moves and resizes the hidden A", () => MoveAndResize(window));
+         stage.Do("The application maximizes the hidden A", () => window.WindowState = WindowState.Maximized);
+         stage.Do("The application shows A again", window.Show);
+         stage.Do("The person restores A", () => stage.Person.Restore(window));
+      }),
       new("Hiding a minimized window", stage =>
       {
          var window = stage.Show("A")[0];
@@ -306,6 +356,12 @@ public static class WindowScenarios
 
    ///<summary>Where the first two windows of a scenario are, and the third isn't.</summary>
    static readonly PixelPoint InFirstTwoWindows = new(300, 170);
+
+   static void MoveAndResize(Window window)
+   {
+      window.Position = new PixelPoint(300, 250);
+      (window.Width, window.Height) = (500, 350);
+   }
 
    ///<summary>The button fills the window.</summary>
    static Window CreateWindowWithButton(ScenarioStage stage, string name)
