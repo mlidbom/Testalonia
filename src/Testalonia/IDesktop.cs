@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media.Imaging;
@@ -52,6 +53,22 @@ public interface IDesktop
    ///<summary>Brings <paramref name="window"/> to the front, as a click on its button in the taskbar does. Restores it if it's minimized.</summary>
    ///<exception cref="ImpossibleUserActionException">The window isn't shown.</exception>
    void SwitchTo(Window window);
+
+   ///<summary>
+   /// Finds a control as a person does: by its text, in what is on the screen now, also in the dialogs, menus and lists that are open.<br/>
+   /// <c>desktop.Mouse.Click(desktop.Find&lt;Button>("Save"))</c>
+   ///</summary>
+   ///<remarks>
+   /// <b>The text</b> is what the control shows, or one of the texts in it, such as a column of a row. A control that shows no words, such as a button with an icon, is found by its <see cref="ToolTip"/>.<br/>
+   /// A control is also found by its <see cref="AutomationProperties.NameProperty">AutomationProperties.Name</see>, which screen readers tell. What is typed in a text box doesn't count as its text.<br/>
+   /// <b>It's found also when it can't be clicked,</b> because it's disabled, covered, or scrolled out of sight. The message of the <see cref="Mouse"/> then tells why.<br/>
+   /// <b>It doesn't wait</b> until the control is shown. <see cref="WaitUntil"/> does.
+   ///</remarks>
+   ///<param name="text">The whole text, without the underscore of an access key. Upper and lower case matter.</param>
+   ///<param name="window">Where to look, and in the menus, lists and tooltips that are open over it. Null for everywhere.</param>
+   ///<typeparam name="TControl">What kind of control it is, such as <see cref="Button"/>. One of a derived type is found too.</typeparam>
+   ///<exception cref="ImpossibleUserActionException">No such control is shown, and the message lists the others of its kind. Or there are several.</exception>
+   TControl Find<TControl>(string text, Window? window = null) where TControl : Control;
 
    ///<summary>The menu that is open: the one that a click with the right button, or a button, has opened.</summary>
    ///<exception cref="ImpossibleUserActionException">No menu is open.</exception>

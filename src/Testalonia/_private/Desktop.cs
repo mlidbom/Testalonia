@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Testalonia._private.AvaloniaBX;
 using Testalonia._private.AvaloniaInternals;
+using Testalonia._private.Finding;
 using Testalonia._private.Input;
 using Testalonia._private.Menus;
 using Testalonia._private.Pictures;
@@ -19,6 +20,7 @@ sealed class Desktop : IDesktop
    readonly TopLevelStack _topLevels;
    readonly Taskbar _taskbar;
    readonly MouseInput _mouseInput;
+   readonly ControlFinder _controlFinder;
    readonly DesktopPictures _pictures;
    readonly ConditionWaiter _waiter;
 
@@ -32,6 +34,7 @@ sealed class Desktop : IDesktop
       WindowManager = new WindowManager(platformWindowMembers, uiThread);
       Popups = new OpenPopups(platformWindowMembers);
       _topLevels = new TopLevelStack(WindowManager, Popups);
+      _controlFinder = new ControlFinder(_topLevels);
       _taskbar = new Taskbar(WindowManager, uiThread);
       KeyboardInput = new KeyboardInput(uiThread, WindowManager);
       _mouseInput = new MouseInput(uiThread, _topLevels, KeyboardInput, DoubleClickSettings.Install());
@@ -60,6 +63,12 @@ sealed class Desktop : IDesktop
    public IWindowFrame GetFrame(Window window) => new WindowFrame(window, WindowManager, _uiThread);
 
    public void SwitchTo(Window window) => _taskbar.SwitchTo(window);
+
+   public TControl Find<TControl>(string text, Window? window = null) where TControl : Control => Run(() =>
+   {
+      _uiThread.Settle();
+      return _controlFinder.Find<TControl>(text, window);
+   });
 
    public IMenu GetOpenMenu() => Run(() =>
    {

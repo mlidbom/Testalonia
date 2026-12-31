@@ -16,7 +16,7 @@ IDesktop desktop = IDesktop.Start(() => AppBuilder.Configure<App>().UseSkia());
 MainWindow window = desktop.Run(() => new MainWindow());
 desktop.Run(() => window.Show());
 
-desktop.Mouse.Click(window.NameBox);
+desktop.Mouse.Click(desktop.Find<TextBox>("Name"));
 desktop.Keyboard.Type("Annual report");
 desktop.Keyboard.Press(PhysicalKey.S, KeyModifiers.Control);
 desktop.WaitUntil(() => window.Title == "Annual report", "the document was saved");
@@ -35,15 +35,23 @@ beside an open menu.
 
 | | |
 | --- | --- |
-| `IDesktop.Mouse` | Click, double-click, right-click, drag, scroll, hold a button down, and rest on a control to see its tooltip |
+| `IDesktop.Find<Button>("Save")` | Find a control by the text that it shows, also in open menus, lists and dialogs. When there is none, the message lists the others of its kind |
+| `IDesktop.Mouse` | Click, double-click, right-click, drag, scroll, hold a button down, and rest on a control to see its tooltip. With Ctrl held down: `Click(row, modifiers: KeyModifiers.Control)` |
 | `IDesktop.Keyboard` | Type text, press keys and shortcuts, and hold keys down |
 | `IDesktop.GetFrame(window)` | Close, minimize and maximize a window by its title bar, move and resize it, and snap it to half of the screen |
 | `IDesktop.SwitchTo(window)` | Bring a window to the front, as from the taskbar |
 | `IDesktop.GetOpenMenu()`, `GetMenu(menu)` | Read a menu, and choose from it: `desktop.GetOpenMenu().Choose("Move to", "Another folder")` |
 | `IDesktop.TopLevels` | What is on the screen, from the front: the windows, and the menus, lists and tooltips that are open over them |
 | `IDesktop.WaitUntil(condition, description)` | Wait while the application runs, with its timers and animations. After a timeout, the message tells what was waited for, and where a picture of the desktop is |
+| `IDesktop.WaitUntilIdle()` | Let the application lay out and draw what the test has just changed itself |
 | `IDesktop.SavePicture(window, name)` | Save a picture of a window with its open menus. Without a window, of the whole desktop |
 | `IDesktop.CloseAllWindows()` | Clean up at the end of a test |
+
+## What the application throws
+
+An exception that the application throws during a call, and doesn't catch, comes out of that call. One that it throws while no
+test is calling it, such as in what it loads in the background, comes out of the next call, in an `EarlierUnhandledException`
+that tells so. `WaitUntil` and `WaitUntilIdle` throw both as they are.
 
 ## Two ways to start
 

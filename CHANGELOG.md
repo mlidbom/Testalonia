@@ -4,6 +4,25 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
+### Added
+
+- `IDesktop.Find`: finds a control as a person does, by the text that it shows, also in open menus, lists and dialogs:
+  `desktop.Find<Button>("Save")`. An icon without words is found by its tooltip or its name for screen readers. When there is
+  no such control, the message lists the others of its kind.
+- The parameter `modifiers` of `IMouse.Click`, `DoubleClick`, `RightClick`, `Drag`, `ScrollDown` and `ScrollUp`: holds keys such
+  as Ctrl down meanwhile, and releases them also when the call throws an exception.
+- `IDesktop.WaitUntilIdle`: waits until the application has laid out and drawn its windows, and has done all that is waiting on
+  the UI thread.
+
+### Changed
+
+- **An exception that the application threw before a call** is now thrown in an `EarlierUnhandledException`, whose message tells
+  that the call probably has nothing to do with it. `IDesktop.WaitUntil` and `IDesktop.WaitUntilIdle` still throw it as it is, and
+  so does every call that the application throws it during.
+- `IKeyboard.Press` releases the modifier keys also when it throws an exception.
+
 ## [0.2.1] - 2026-12-31
 
 ### Fixed

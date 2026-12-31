@@ -3,6 +3,8 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
+using Testalonia._private.AvaloniaBX.ControlsBX;
+using Testalonia._private.SystemBX;
 
 namespace Testalonia._private.AvaloniaBX;
 
@@ -39,7 +41,7 @@ static class VisualBX
    static string DescribeControl(Control control)
    {
       var type = control.GetType().Name;
-      if(GetText(control) is { Length: > 0 } text) return $"the {type} \"{Shorten(text)}\"";
+      if(GetText(control) is { Length: > 0 } text) return $"the {type} \"{text.Shorten()}\"";
       return string.IsNullOrEmpty(control.Name) ? $"a {type}" : $"the {type} named {control.Name}";
    }
 
@@ -48,18 +50,12 @@ static class VisualBX
 
    static string? GetOwnText(Control control) => control switch
    {
-      TextBlock textBlock                              => textBlock.Text,
+      TextBlock textBlock                              => textBlock.ShownText,
       HeaderedItemsControl { Header: string header }   => header.WithoutAccessKeyMarker(),
       HeaderedContentControl { Header: string header } => header.WithoutAccessKeyMarker(),
       ContentControl { Content: string content }       => content.WithoutAccessKeyMarker(),
       _                                                => null
    };
 
-   static string? GetTextOfContent(Control control) => control is ContentControl or MenuItem ? string.Join(" ", control.VisibleTextBlocks.Select(it => it.Text)) : null;
-
-   static string Shorten(string text)
-   {
-      const int maxLength = 60;
-      return text.Length > maxLength ? $"{text[..maxLength]}…" : text;
-   }
+   static string? GetTextOfContent(Control control) => control is ContentControl or MenuItem ? string.Join(" ", control.VisibleTextBlocks.Select(it => it.ShownText)) : null;
 }
