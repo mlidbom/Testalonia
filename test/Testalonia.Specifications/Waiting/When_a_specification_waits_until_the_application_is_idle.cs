@@ -10,13 +10,15 @@ namespace Testalonia.Specifications.Waiting;
 public class When_a_specification_waits_until_the_application_is_idle : DesktopSpecification
 {
    readonly Window _window = Show("The document");
+   readonly Button _button = Read(() => new Button { Content = "Save", Width = 100, Height = 40 });
+
+   void AddButton() => _window.Content = _button;
 
    [XF] public void what_it_has_added_to_a_window_is_laid_out()
    {
-      var button = Read(() => new Button { Content = "Save", Width = 100, Height = 40 });
-      Desktop.Run(() => _window.Content = button);
+      Desktop.Run(AddButton);
       Desktop.WaitUntilIdle();
-      Read(() => button.Bounds.Width).Must().Be(100.0);
+      Read(() => _button.Bounds.Width).Must().Be(100.0);
    }
 
    [XF] public void it_is_drawn_too()
@@ -31,10 +33,11 @@ public class When_a_specification_waits_until_the_application_is_idle : DesktopS
 
    [XF] public void what_the_application_does_later_because_of_what_it_does_later_is_done_too()
    {
-      var button = Read(() => new Button { Content = "Save", Width = 100, Height = 40 });
-      Desktop.Run(() => Dispatcher.UIThread.Post(() => Dispatcher.UIThread.Post(() => Dispatcher.UIThread.Post(() => _window.Content = button, DispatcherPriority.Background), DispatcherPriority.Background), DispatcherPriority.Background));
+      Desktop.Run(() => DoLater(() => DoLater(() => DoLater(AddButton))));
       Desktop.WaitUntilIdle();
-      Read(() => button.Bounds.Width).Must().Be(100.0);
+      Read(() => _button.Bounds.Width).Must().Be(100.0);
+
+      static void DoLater(Action action) => Dispatcher.UIThread.Post(action, DispatcherPriority.Background);
    }
 
    [XF] public void what_the_application_throws_meanwhile_is_thrown() => Desktop.Run(() =>
