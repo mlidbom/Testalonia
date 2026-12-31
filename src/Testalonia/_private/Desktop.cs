@@ -1,14 +1,5 @@
-using System.Diagnostics;
-using System.Globalization;
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
-using Avalonia.Headless;
-using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
-using Avalonia.VisualTree;
 using Testalonia._private.AvaloniaBX;
 using Testalonia._private.AvaloniaInternals;
 using Testalonia._private.Input;
@@ -17,157 +8,90 @@ using Testalonia._private.Pictures;
 using Testalonia._private.Popups;
 using Testalonia._private.Threading;
 using Testalonia._private.TopLevels;
+using Testalonia._private.Waiting;
 using Testalonia._private.Windows;
 
 namespace Testalonia._private;
 
 sealed class Desktop : IDesktop
 {
-   static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(30);
-   static readonly TimeSpan PollingInterval = TimeSpan.FromMilliseconds(5);
-
-   static Desktop? _current;
-
-   static bool _forwardsEvents;
-
-   readonly DesktopOptions _options;
-   readonly bool _draws;
    readonly UiThread _uiThread;
-   readonly WindowManager _windows;
    readonly Taskbar _taskbar;
-   readonly OpenPopups _popups;
    readonly MouseInput _mouseInput;
-   readonly KeyboardInput _keyboardInput;
-   readonly Painter _painter;
+   readonly DesktopPictures _pictures;
+   readonly ConditionWaiter _waiter;
 
-   Desktop(DesktopOptions options, bool draws, UiThread uiThread)
+   ///<param name="uiThread">The thread that the application's windows live on.</param>
+   ///<param name="picturesFolder">Where pictures are saved.</param>
+   ///<param name="draws">Whether the application draws its windows, and there are pictures of them.</param>
+   public Desktop(UiThread uiThread, string picturesFolder, bool draws)
    {
-      (_options, _draws, _uiThread) = (options, draws, uiThread);
+      _uiThread = uiThread;
       var platformWindowMembers = new PlatformWindowMembers();
-      _windows = new WindowManager(platformWindowMembers, uiThread);
-      _taskbar = new Taskbar(_windows, uiThread);
-      _popups = new OpenPopups(platformWindowMembers);
-      var topLevels = new TopLevelStack(_windows, _popups);
-      _keyboardInput = new KeyboardInput(uiThread, _windows);
-      _mouseInput = new MouseInput(uiThread, topLevels, _keyboardInput, DoubleClickSettings.Install());
-      Keyboard = new Keyboard(uiThread, _keyboardInput);
-      Mouse = new Mouse(uiThread, _mouseInput, new MouseTargetFinder(_windows, _popups, topLevels, new LightDismissLayer()), _windows);
-      _painter = new Painter(_windows, topLevels);
+      WindowManager = new WindowManager(platformWindowMembers, uiThread);
+      Popups = new OpenPopups(platformWindowMembers);
+      var topLevels = new TopLevelStack(WindowManager, Popups);
+      _taskbar = new Taskbar(WindowManager, uiThread);
+      KeyboardInput = new KeyboardInput(uiThread, WindowManager);
+      _mouseInput = new MouseInput(uiThread, topLevels, KeyboardInput, DoubleClickSettings.Install());
+      Keyboard = new Keyboard(uiThread, KeyboardInput);
+      Mouse = new Mouse(uiThread, _mouseInput, new MouseTargetFinder(WindowManager, Popups, topLevels, new LightDismissLayer()), WindowManager);
+      _pictures = new DesktopPictures(new Painter(WindowManager, topLevels), uiThread, picturesFolder, isAvailable: draws);
+      _waiter = new ConditionWaiter(uiThread, WindowManager, _pictures);
    }
 
-   public static Desktop Current => _current ?? throw new InvalidOperationException($"No application runs on a desktop of Testalonia. Start one with {nameof(IDesktop)}.{nameof(IDesktop.Start)}, or call {nameof(AppBuilderExtensions.UseTestalonia)} where the application is configured.");
+   public WindowManager WindowManager { get; }
 
-   ///<param name="builder">Configures the application.</param>
-   ///<param name="options">The options.</param>
-   ///<param name="uiThread">Collects what the application throws on the UI thread, when that is run by <see cref="DesktopThread"/>. Null when something else runs it.</param>
-   public static AppBuilder Configure(AppBuilder builder, DesktopOptions options, Func<ApplicationFailures>? uiThread)
-   {
-      var draws = builder.RenderingSubsystemInitializer is not null;
-      return builder.UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = !draws, OverlayPopups = false, UseSharedMouseDevice = true, Fps = options.FramesPerSecond })
-                    .AfterPlatformServicesSetup(_ =>
-                     {
-                        ForwardEventsOnce();
-                        _current = new Desktop(options, draws, new UiThread(Dispatcher.UIThread, uiThread?.Invoke()));
-                     });
-   }
+   public OpenPopups Popups { get; }
 
-   ///<summary>Avalonia raises these events for the windows and popups of every application that the process runs. They go to the desktop of the one that runs then.</summary>
-   static void ForwardEventsOnce()
-   {
-      if(_forwardsEvents) return;
-      _forwardsEvents = true;
-      Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) => _current?._windows.OnShowing(window));
-      Window.WindowClosedEvent.AddClassHandler<Window>((window, _) => _current?._windows.OnClosed(window));
-      Popup.IsOpenProperty.Changed.AddClassHandler<Popup, bool>((popup, change) =>
-      {
-         if(change.NewValue.Value) _current?._popups.OnOpened(popup);
-         else _current?._popups.OnClosed(popup);
-      });
-      InputElement.KeyDownEvent.AddClassHandler<InputElement>((_, keyDown) => _current?._keyboardInput.OnKeyDown(keyDown), RoutingStrategies.Tunnel, handledEventsToo: true);
-   }
+   public KeyboardInput KeyboardInput { get; }
 
    public IMouse Mouse { get; }
 
    public IKeyboard Keyboard { get; }
 
-   public IReadOnlyList<Window> Windows => Run<IReadOnlyList<Window>>(() => [.._windows.ShownFromFront.Select(it => it.Window)]);
+   public IReadOnlyList<Window> Windows => Run<IReadOnlyList<Window>>(() => [..WindowManager.ShownFromFront.Select(it => it.Window)]);
 
-   public Window? ActiveWindow => Run(() => _windows.Active?.Window);
+   public Window? ActiveWindow => Run(() => WindowManager.Active?.Window);
 
-   public IWindowFrame GetFrame(Window window) => new WindowFrame(window, _windows, _uiThread);
+   public IWindowFrame GetFrame(Window window) => new WindowFrame(window, WindowManager, _uiThread);
 
    public void SwitchTo(Window window) => _taskbar.SwitchTo(window);
 
    public IMenu OpenMenu => Run(() =>
    {
       _uiThread.Settle();
-      return _popups.All.Select(it => it.Root.GetVisualDescendants().OfType<MenuBase>().FirstOrDefault()).LastOrDefault(it => it is not null) is {} menu
-                ? new ShownMenu(this, "the open menu", menu)
-                : throw new ImpossibleUserActionException("No menu is open.");
+      return ShownMenu.FindOpen(this, Popups) ?? throw new ImpossibleUserActionException("No menu is open.");
    });
 
-   public IMenu GetMenu(Menu menu) => new ShownMenu(this, "the menu", menu);
+   public IMenu GetMenu(Menu menu) => new ShownMenu(this, Popups, "the menu", menu);
 
-   ///<summary>What the items of the open submenu of <paramref name="item"/> are in. Null while it isn't open.</summary>
-   public Control? FindSubmenu(MenuItem item) => _popups.All.FirstOrDefault(it => it.Popup.TemplatedParent == item)?.Root is {} root && root.GetVisualDescendants().OfType<MenuItem>().Any(it => it.Bounds.Height > 0) ? root : null;
-
-   public void WaitUntil(Func<bool> condition, string description, TimeSpan? timeout = null, Func<string>? getDetails = null) => Run(() =>
-   {
-      var waited = Stopwatch.StartNew();
-      while(true)
-      {
-         _uiThread.Settle();
-         if(condition()) return;
-         if(waited.Elapsed > (timeout ?? DefaultTimeout)) throw new TimeoutException(DescribeTimeout(description, timeout ?? DefaultTimeout, getDetails));
-         _uiThread.Pump(PollingInterval);
-      }
-   });
-
-   string DescribeTimeout(string description, TimeSpan timeout, Func<string>? getDetails)
-   {
-      var windows = _windows.ShownFromFront.Select(it => $"{it.Window.Describe()}{(it.Window.IsActive ? ", active" : "")}{(it.IsOnScreen ? "" : ", minimized")}").ToList();
-      return string.Join(Environment.NewLine,
-      [
-         $"Waited in vain until {description}, for {timeout.TotalSeconds.ToString("0.#", CultureInfo.InvariantCulture)} seconds.",
-         ..getDetails is null ? Array.Empty<string>() : [getDetails()],
-         windows.Count == 0 ? "No window is shown." : $"Shown, from the front: {string.Join("; ", windows)}.",
-         .._draws && windows.Count > 0 ? [$"A picture of the desktop: {SavePicture($"Waited in vain until {description}")}"] : Array.Empty<string>()
-      ]);
-   }
+   public void WaitUntil(Func<bool> condition, string description, TimeSpan? timeout = null, Func<string>? getDetails = null) => _waiter.WaitUntil(condition, description, timeout, getDetails);
 
    public TResult Run<TResult>(Func<TResult> function) => _uiThread.Run(function);
 
    public void Run(Action action) => _uiThread.Run(action);
 
-   public Bitmap CapturePicture() => Capture(_painter.PaintDesktop);
+   public Bitmap CapturePicture() => _pictures.Capture();
 
-   public Bitmap CapturePicture(Window window) => Capture(() => _painter.PaintWindow(window));
+   public Bitmap CapturePicture(Window window) => _pictures.Capture(window);
 
-   Bitmap Capture(Func<Bitmap> paint) => Run(() =>
-   {
-      if(!_draws) throw new InvalidOperationException("There are no pictures, because the application draws nothing. Configure a rendering subsystem before the desktop: AppBuilder.Configure<App>().UseSkia().");
-      _uiThread.Settle();
-      return paint();
-   });
+   public string SavePicture(string name) => _pictures.Save(name);
 
-   public string SavePicture(string name) => Save(CapturePicture, name);
-
-   public string SavePicture(Window window, string name) => Save(() => CapturePicture(window), name);
-
-   string Save(Func<Bitmap> capture, string name) => Run(() =>
-   {
-      using var picture = capture();
-      return PictureFile.Save(picture, _options.PicturesFolder, name);
-   });
+   public string SavePicture(Window window, string name) => _pictures.Save(window, name);
 
    public void CloseAllWindows() => Run(() =>
    {
-      foreach(var window in _windows.ShownFromFront.ToList())
-         if(window.IsShown) window.Window.Close();
+      WindowManager.CloseAll();
       _uiThread.Settle();
       _mouseInput.Reset();
-      _keyboardInput.Reset();
-      var remaining = _windows.ShownFromFront.Select(it => it.Window.Describe()).ToList();
-      if(remaining.Count > 0) throw new InvalidOperationException($"The application refuses to close {string.Join(" and ", remaining)}.");
+      KeyboardInput.Reset();
+      ThrowIfAnyWindowIsShown();
    });
+
+   void ThrowIfAnyWindowIsShown()
+   {
+      var shown = WindowManager.ShownFromFront.Select(it => it.Window.Describe()).ToList();
+      if(shown.Count > 0) throw new InvalidOperationException($"The application refuses to close {string.Join(" and ", shown)}.");
+   }
 }

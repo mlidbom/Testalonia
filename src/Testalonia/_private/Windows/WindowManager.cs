@@ -26,6 +26,13 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
       window.Activate();
    }
 
+   ///<summary>Has the application close each window, which it can refuse.</summary>
+   public void CloseAll()
+   {
+      foreach(var window in ShownFromFront.ToList())
+         if(window.IsShown) window.Window.Close(); // One that was closed before it may have closed it.
+   }
+
    ///<summary>Called as the window begins to show, for the first time or again.</summary>
    public void OnShowing(Window window)
    {

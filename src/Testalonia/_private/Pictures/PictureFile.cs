@@ -11,12 +11,17 @@ static class PictureFile
    ///<returns>The full path.</returns>
    public static string Save(Bitmap picture, string folder, string name)
    {
-      const int longestName = 100;
-      var fileName = string.Concat(name.Select(it => char.IsControl(it) || InvalidCharacters.Contains(it, StringComparison.Ordinal) ? '-' : it));
-      var file = Path.GetFullPath(Path.Combine(Directory.CreateDirectory(folder).FullName, $"{(fileName.Length > longestName ? fileName[..longestName] : fileName)}.png"));
+      var file = Path.GetFullPath(Path.Combine(Directory.CreateDirectory(folder).FullName, GetFileName(name)));
       var unfinished = $"{file}.{Guid.NewGuid():N}.unfinished";
       picture.Save(unfinished, PngBitmapEncoderOptions.Default);
       File.Move(unfinished, file, overwrite: true);
       return file;
+   }
+
+   static string GetFileName(string name)
+   {
+      const int maxLength = 100;
+      var valid = string.Concat(name.Select(it => char.IsControl(it) || InvalidCharacters.Contains(it, StringComparison.Ordinal) ? '-' : it));
+      return $"{(valid.Length > maxLength ? valid[..maxLength] : valid)}.png";
    }
 }

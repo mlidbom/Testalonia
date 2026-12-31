@@ -18,7 +18,7 @@ public interface IDesktop
 {
    ///<summary>The desktop of the application that runs.</summary>
    ///<exception cref="InvalidOperationException">No application runs on a desktop.</exception>
-   static IDesktop Current => Desktop.Current;
+   static IDesktop Current => DesktopPlatform.Current;
 
    ///<summary>Starts an application on a desktop, and on a UI thread that runs until the process ends. Avalonia allows one per process.</summary>
    ///<param name="buildApplication">Configures the application, without a windowing subsystem: <c>() => AppBuilder.Configure&lt;App>().UseSkia()</c>.<br/>

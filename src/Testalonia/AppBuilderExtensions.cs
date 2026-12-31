@@ -11,5 +11,5 @@ public static class AppBuilderExtensions
    ///</summary>
    ///<param name="builder">Without a rendering subsystem, such as Skia, nothing is drawn, and there are no pictures. Configure Skia before this.</param>
    ///<param name="options">The defaults, when null.</param>
-   public static AppBuilder UseTestalonia(this AppBuilder builder, DesktopOptions? options = null) => Desktop.Configure(builder, options ?? new DesktopOptions(), uiThread: null);
+   public static AppBuilder UseTestalonia(this AppBuilder builder, DesktopOptions? options = null) => DesktopPlatform.Configure(builder, options ?? new DesktopOptions(), collectFailures: null);
 }
