@@ -1,0 +1,7 @@
+The person clicks the button in Other
+   A was deactivated
+   the menu closed
+   Other was activated
+   The button in Other was clicked
+   in the end: active: Other; Other is Normal, to 100, 350, as large as at the start
+   the menu is closed, focused: Button, selected: One
