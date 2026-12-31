@@ -23,7 +23,7 @@ sealed class WindowPlacement(Window window, UiThread uiThread)
    ///<summary>Those that the window had when it was last in its normal state and not snapped. Null when it hasn't left that state yet.</summary>
    WindowBounds? _normalBounds;
 
-   ///<summary>Those of the half of the screen that the window is snapped to. Null when it isn't.</summary>
+   ///<summary>Those that the window got when it was snapped to half of the screen. It's no longer snapped once it has others in its normal state. Null when it isn't snapped.</summary>
    WindowBounds? _snappedBounds;
 
    ///<summary>The state that the window gets when it's restored after it has been minimized.</summary>
@@ -38,6 +38,8 @@ sealed class WindowPlacement(Window window, UiThread uiThread)
    ///</summary>
    bool _ignoresNormalState;
 
+   WindowBounds CurrentBounds => new(window.Position, window.ClientSize);
+
    Screen Screen => window.Screens.ScreenFromPoint(_normalBounds?.Position ?? window.Position) ?? window.Screens.Primary!;
 
    ///<summary>Gives a minimized window the state that it had before.</summary>
@@ -46,17 +48,19 @@ sealed class WindowPlacement(Window window, UiThread uiThread)
    ///<summary>Snaps the window to half of the screen. Its state is normal then.</summary>
    public void SnapTo(ScreenHalf half)
    {
-      if(window.WindowState == WindowState.Normal && _snappedBounds is null) _normalBounds = new WindowBounds(window.Position, window.ClientSize);
-      _snappedBounds = GetSnappedBounds(half);
-      Apply(_snappedBounds);
+      if(window.WindowState == WindowState.Normal) RememberNormalBounds();
+      Apply(GetSnappedBounds(half));
+      _snappedBounds = CurrentBounds; // The window may allow no such size.
       SetState(WindowState.Normal);
    }
 
    ///<summary>Windows shows a hidden window in its normal state and where it was in that, whatever state it was hidden in, and whether or not it was snapped.</summary>
    public void OnShownAgain()
    {
+      if(window.WindowState == WindowState.Normal && CurrentBounds != _snappedBounds) return;
       _snappedBounds = null;
-      ChangeState(WindowState.Normal);
+      ApplyBounds(WindowState.Normal);
+      SetState(WindowState.Normal);
    }
 
    ///<summary>Changes the state as Windows does, for the person or on its own: the position and the size first.</summary>
@@ -123,8 +127,16 @@ sealed class WindowPlacement(Window window, UiThread uiThread)
 
    void RememberWhatToRestore(WindowState before, WindowState after)
    {
-      if(before == WindowState.Normal && window.Position != OffScreen && _snappedBounds is null) _normalBounds = new WindowBounds(window.Position, window.ClientSize);
+      if(before == WindowState.Normal && window.Position != OffScreen) RememberNormalBounds();
+      if(after is WindowState.Maximized or WindowState.FullScreen) _snappedBounds = null; // When it's restored, it's where it was before it was snapped.
       if(after == WindowState.Minimized) _restoredState = before == WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
+   }
+
+   void RememberNormalBounds()
+   {
+      if(CurrentBounds == _snappedBounds) return;
+      _snappedBounds = null;
+      _normalBounds = CurrentBounds;
    }
 
    void ApplyBounds(WindowState state)

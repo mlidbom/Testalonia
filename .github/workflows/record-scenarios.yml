@@ -33,7 +33,10 @@ jobs:
           dotnet-version: 11.0.x
       # Without it, Windows offers the other windows for the other half of the screen after a window is snapped, and that takes the focus.
       - name: Switch off Snap Assist
-        run: Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name SnapAssist -Value 0 -Type DWord
+        run: |
+          Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name SnapAssist -Value 0 -Type DWord
+          Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue # Windows starts it again, and only then does it read the setting.
+          Start-Sleep -Seconds 10
       - name: Record
         run: dotnet run --project test/Testalonia.DesktopScenarios.Recorder --configuration Release
       - uses: actions/upload-artifact@v7
