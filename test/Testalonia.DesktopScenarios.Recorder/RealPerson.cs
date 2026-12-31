@@ -30,9 +30,8 @@ sealed class RealPerson : IPerson
    ///<summary>The window has to be the active one.</summary>
    public void SnapToRightHalf(Window window)
    {
-      const ushort windowsKey = 0x5B, right = 0x27;
-      SendBoth(Input.FromKey(windowsKey, KeyboardInputFlags.KeyDown), Input.FromKey(right, KeyboardInputFlags.KeyDown));
-      SendBoth(Input.FromKey(right, KeyboardInputFlags.KeyUp), Input.FromKey(windowsKey, KeyboardInputFlags.KeyUp));
+      SendBoth(Input.FromKey(VirtualKeys.Windows, KeyboardInputFlags.KeyDown), Input.FromKey(VirtualKeys.ArrowRight, KeyboardInputFlags.KeyDown));
+      SendBoth(Input.FromKey(VirtualKeys.ArrowRight, KeyboardInputFlags.KeyUp), Input.FromKey(VirtualKeys.Windows, KeyboardInputFlags.KeyUp));
    }
 
    public void SwitchTo(Window window)
@@ -40,14 +39,11 @@ sealed class RealPerson : IPerson
       if(!User32.SetForegroundWindow(GetHandle(window))) throw new InvalidOperationException($"Windows refused to bring {window.Title} to the front.");
    }
 
-   public void Click(Control control, MouseButton button = MouseButton.Left, KeyModifiers modifiers = KeyModifiers.None)
+   public void Click(Control control, MouseButton button = MouseButton.Left, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () =>
    {
-      var keys = GetVirtualKeys(modifiers).ToList();
-      foreach(var key in keys) SendKey(key, KeyboardInputFlags.KeyDown);
       MoveMouseTo(control);
       Click(button);
-      foreach(var key in Enumerable.Reverse(keys)) SendKey(key, KeyboardInputFlags.KeyUp);
-   }
+   });
 
    public void ClickWhereItIs(Control control) => Click(control);
 
@@ -63,14 +59,7 @@ sealed class RealPerson : IPerson
 
    public void Press(PhysicalKey key)
    {
-      ushort virtualKey = key switch
-      {
-         PhysicalKey.ArrowDown => 0x28,
-         PhysicalKey.Enter     => 0x0D,
-         PhysicalKey.Escape    => 0x1B,
-         PhysicalKey.A         => 0x41,
-         _                     => throw new ArgumentOutOfRangeException(nameof(key), key, "No scenario has needed it until now.")
-      };
+      var virtualKey = VirtualKeys.Get(key);
       SendBoth(Input.FromKey(virtualKey, KeyboardInputFlags.KeyDown), Input.FromKey(virtualKey, KeyboardInputFlags.KeyUp));
    }
 
@@ -97,11 +86,12 @@ sealed class RealPerson : IPerson
       Click(MouseButton.Left);
    }
 
-   static IEnumerable<ushort> GetVirtualKeys(KeyModifiers modifiers)
+   static void RunWithKeysHeldDown(KeyModifiers modifiers, Action action)
    {
-      const ushort shift = 0x10, control = 0x11;
-      if(modifiers.HasFlag(KeyModifiers.Control)) yield return control;
-      if(modifiers.HasFlag(KeyModifiers.Shift)) yield return shift;
+      var keys = VirtualKeys.GetAll(modifiers).ToList();
+      foreach(var key in keys) SendKey(key, KeyboardInputFlags.KeyDown);
+      action();
+      foreach(var key in Enumerable.Reverse(keys)) SendKey(key, KeyboardInputFlags.KeyUp);
    }
 
    static void SendKey(ushort virtualKey, KeyboardInputFlags flags)
