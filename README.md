@@ -35,7 +35,7 @@ beside an open menu.
 
 | | |
 | --- | --- |
-| `IDesktop.Find<Button>("Save")` | Find a control by the text that it shows, also in open menus, lists and dialogs. When there is none, the message lists the others of its kind |
+| `IDesktop.Find<Button>("Save")` | Find a control by the text that it shows, also in open menus, lists and dialogs. An icon is found by its tooltip, and any control, such as a text box, by its `AutomationProperties.Name`. When there is none, the message lists the others of its kind |
 | `IDesktop.Mouse` | Click, double-click, right-click, drag, scroll, hold a button down, and rest on a control to see its tooltip. With Ctrl held down: `Click(row, modifiers: KeyModifiers.Control)` |
 | `IDesktop.Keyboard` | Type text, press keys and shortcuts, and hold keys down |
 | `IDesktop.GetFrame(window)` | Close, minimize and maximize a window by its title bar, move and resize it, and snap it to half of the screen |
