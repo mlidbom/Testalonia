@@ -22,6 +22,16 @@ public interface IWindowFrame
    ///<exception cref="ImpossibleUserActionException">A person couldn't drag it.</exception>
    void MoveTo(PixelPoint position);
 
+   ///<summary>Snaps the window to the left half of the screen, as with Win+Left.</summary>
+   ///<remarks>Its state stays normal. Windows remembers where it was before, and shows it there again after the application has hidden it.</remarks>
+   ///<exception cref="ImpossibleUserActionException">A person couldn't snap it.</exception>
+   void SnapToLeftHalf();
+
+   ///<summary>Snaps the window to the right half of the screen, as with Win+Right.</summary>
+   ///<remarks>Its state stays normal. Windows remembers where it was before, and shows it there again after the application has hidden it.</remarks>
+   ///<exception cref="ImpossibleUserActionException">A person couldn't snap it.</exception>
+   void SnapToRightHalf();
+
    ///<summary>Drags the edges of the window until the area inside them has the size <paramref name="clientSize"/>, or the closest size that the window allows.</summary>
    ///<exception cref="ImpossibleUserActionException">A person couldn't drag them.</exception>
    void ResizeTo(Size clientSize);

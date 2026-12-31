@@ -204,6 +204,40 @@ public static class WindowScenarios
          stage.Do("B is shown", b.Show);
          stage.Do("The person clicks a button in A", () => stage.Person.Click(button));
       }),
+      new("Minimizing a snapped window", stage =>
+      {
+         var windows = stage.Show("A", "B");
+         stage.Do("The person snaps B to the right half of the screen", () => stage.Person.SnapToRightHalf(windows[1]));
+         stage.Do("The person minimizes B", () => stage.Person.ClickMinimizeButton(windows[1]));
+         stage.Do("The person restores B", () => stage.Person.Restore(windows[1]));
+         stage.Do("The application minimizes B", () => windows[1].WindowState = WindowState.Minimized);
+         stage.Do("The application restores B", () => windows[1].WindowState = WindowState.Normal);
+      }),
+      new("Maximizing a snapped window", stage =>
+      {
+         var windows = stage.Show("A", "B");
+         stage.Do("The person snaps B to the right half of the screen", () => stage.Person.SnapToRightHalf(windows[1]));
+         stage.Do("The person maximizes B", () => stage.Person.ClickMaximizeButton(windows[1]));
+         stage.Do("The person restores B", () => stage.Person.Restore(windows[1]));
+         stage.Do("The application maximizes B", () => windows[1].WindowState = WindowState.Maximized);
+         stage.Do("The application restores B", () => windows[1].WindowState = WindowState.Normal);
+      }),
+      new("Hiding a snapped window", stage =>
+      {
+         var windows = stage.Show("A", "B");
+         stage.Do("The person snaps B to the right half of the screen", () => stage.Person.SnapToRightHalf(windows[1]));
+         stage.Do("The application hides B", windows[1].Hide);
+         stage.Do("The application shows B again", windows[1].Show);
+      }),
+      new("Snapping a maximized window", stage =>
+      {
+         var windows = stage.Show("A", "B");
+         stage.Person.ClickMaximizeButton(windows[1]);
+         stage.Person.Wait();
+         stage.Do("The person snaps B to the right half of the screen", () => stage.Person.SnapToRightHalf(windows[1]));
+         stage.Do("The application hides B", windows[1].Hide);
+         stage.Do("The application shows B again", windows[1].Show);
+      }),
       new("Showing a window in front of the active one without activating it", stage =>
       {
          ShowWindowWithButton(stage, "A");

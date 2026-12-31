@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Runtime.ExceptionServices;
-using Avalonia.Threading;
 
 namespace Testalonia._private.Threading;
 
@@ -9,16 +8,7 @@ sealed class ApplicationFailures
 {
    readonly ConcurrentQueue<Exception> _failures = [];
 
-   public static ApplicationFailures CollectFrom(Dispatcher dispatcher)
-   {
-      var failures = new ApplicationFailures();
-      dispatcher.UnhandledException += (_, unhandled) =>
-      {
-         failures._failures.Enqueue(unhandled.Exception);
-         unhandled.Handled = true;
-      };
-      return failures;
-   }
+   public void Add(Exception failure) => _failures.Enqueue(failure);
 
    public void ThrowIfAny()
    {

@@ -23,9 +23,10 @@ static class DesktopThread
    ///<param name="started">Gets the desktop once the application can be used, or what kept it from starting.</param>
    static void RunApplication(Func<AppBuilder> buildApplication, DesktopOptions options, TaskCompletionSource<IDesktop> started)
    {
+      var failures = new ApplicationFailures();
       try
       {
-         DesktopPlatform.Configure(buildApplication(), options, () => ApplicationFailures.CollectFrom(Dispatcher.UIThread)).SetupWithoutStarting();
+         DesktopPlatform.Configure(buildApplication(), options, failures).SetupWithoutStarting();
          started.SetResult(DesktopPlatform.Current);
       }
 #pragma warning disable CA1031 // The caller of Start gets it.
@@ -36,6 +37,21 @@ static class DesktopThread
          return;
       }
 
-      Dispatcher.UIThread.MainLoop(CancellationToken.None);
+      while(true) RunUntilFailure(failures);
+   }
+
+   ///<summary>Runs the UI thread until the application throws something there that neither it nor a specification handles. A real application would crash then.</summary>
+   static void RunUntilFailure(ApplicationFailures failures)
+   {
+      try
+      {
+         Dispatcher.UIThread.MainLoop(CancellationToken.None);
+      }
+#pragma warning disable CA1031 // The next call from a specification throws it.
+      catch(Exception failure)
+#pragma warning restore CA1031
+      {
+         failures.Add(failure);
+      }
    }
 }

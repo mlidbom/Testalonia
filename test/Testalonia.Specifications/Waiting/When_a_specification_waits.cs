@@ -94,4 +94,31 @@ public class When_a_specification_waits : DesktopSpecification
          Read(() => 42).Must().Be(42);
       }
    }
+
+   public class while_the_application_handles_what_it_throws_itself : When_a_specification_waits
+   {
+      readonly List<string> _handled = [];
+
+      public while_the_application_handles_what_it_throws_itself() => Desktop.Run(() => Dispatcher.UIThread.UnhandledException += Handle);
+
+      public override void Dispose()
+      {
+         Desktop.Run(() => Dispatcher.UIThread.UnhandledException -= Handle);
+         base.Dispose();
+      }
+
+      void Handle(object sender, DispatcherUnhandledExceptionEventArgs unhandled)
+      {
+         _handled.Add(unhandled.Exception.Message);
+         unhandled.Handled = true;
+      }
+
+      [XF] public void neither_the_wait_nor_the_next_call_throws()
+      {
+         Desktop.Run(LoadInVain);
+         Desktop.WaitUntil(() => _handled.Count > 0, "the application handled its exception");
+         Desktop.Run(() => {});
+         _handled.Must().SequenceEqual(["from the application"]);
+      }
+   }
 }

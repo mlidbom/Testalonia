@@ -20,6 +20,7 @@ sealed class WindowBoundsDescriber(Window window, PixelPoint startPosition, Size
    {
       if(position == startPosition) return "where it started";
       if(position == OffScreen) return "off the screen";
+      if(IsRightHalfOfScreen(position)) return "to the right half of the screen";
       return IsCornerOfScreen(position) ? "to the corner of the screen" : $"to {position}";
    }
 
@@ -28,6 +29,7 @@ sealed class WindowBoundsDescriber(Window window, PixelPoint startPosition, Size
       if(IsAlmost(size, startSize)) return "as large as at the start";
       if(size is { Width: < 1 } or { Height: < 1 }) return "without a size";
       if(window.WindowState == WindowState.FullScreen && IsAlmost(size, window.Screens.Primary!.Bounds.Size.ToSize(window.RenderScaling))) return "as large as the whole screen";
+      if(FillsWorkingArea(size, columns: 2)) return "as large as half of the screen";
       return FillsWorkingArea(size) ? "as large as the screen" : $"{Math.Round(size.Width)} x {Math.Round(size.Height)}";
    }
 
@@ -37,11 +39,15 @@ sealed class WindowBoundsDescriber(Window window, PixelPoint startPosition, Size
                                               && Math.Abs(position.X - screen.WorkingArea.X) < ScreenTolerance
                                               && Math.Abs(position.Y - screen.WorkingArea.Y) < ScreenTolerance;
 
-   ///<summary>Whether the size is that of a maximized window, whose title bar takes a part of the height.</summary>
-   bool FillsWorkingArea(Size size)
+   bool IsRightHalfOfScreen(PixelPoint position) => window.Screens.Primary is {} screen
+                                                 && Math.Abs(position.X - screen.WorkingArea.Center.X) < ScreenTolerance
+                                                 && Math.Abs(position.Y - screen.WorkingArea.Y) < ScreenTolerance;
+
+   ///<summary>Whether the size is that of a window that is maximized, or snapped to one of several columns. Its title bar takes a part of the height.</summary>
+   bool FillsWorkingArea(Size size, int columns = 1)
    {
       const double maxTitleBar = 60;
       var workingArea = window.Screens.Primary!.WorkingArea.Size.ToSize(window.RenderScaling);
-      return Math.Abs(size.Width - workingArea.Width) < ScreenTolerance && workingArea.Height - size.Height is > -ScreenTolerance and < maxTitleBar;
+      return Math.Abs(size.Width - workingArea.Width / columns) < ScreenTolerance && workingArea.Height - size.Height is > -ScreenTolerance and < maxTitleBar;
    }
 }

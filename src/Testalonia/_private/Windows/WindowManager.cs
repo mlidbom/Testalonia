@@ -71,10 +71,8 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
       _zOrder.Raise(window); // Also in front of the active window, when it isn't activated itself.
       if(window.Window.ShowActivated) MakeActive(window);
 
-      var state = window.Window.WindowState;
-      if(state == WindowState.Normal) return;
-      if(window.IsShownAgain) window.Placement.ChangeState(WindowState.Normal); // Windows shows a hidden window in its normal state, whatever state it was hidden in.
-      else window.Placement.OnStateChanged(WindowState.Normal, state);
+      if(window.IsShownAgain) window.Placement.OnShownAgain();
+      else if(window.Window.WindowState is var state and not WindowState.Normal) window.Placement.OnStateChanged(WindowState.Normal, state);
    }
 
    void OnStateChanged(ManagedWindow window, WindowState before, WindowState after)

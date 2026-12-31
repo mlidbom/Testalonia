@@ -20,15 +20,15 @@ static class DesktopPlatform
 
    ///<param name="builder">Configures the application.</param>
    ///<param name="options">The options.</param>
-   ///<param name="collectFailures">Begins to collect what the application throws on the UI thread, when that is run by <see cref="DesktopThread"/>. Null when something else runs it.</param>
-   public static AppBuilder Configure(AppBuilder builder, DesktopOptions options, Func<ApplicationFailures>? collectFailures)
+   ///<param name="failures">Gets what the application throws on the UI thread, when that is run by <see cref="DesktopThread"/>. Null when something else runs it.</param>
+   public static AppBuilder Configure(AppBuilder builder, DesktopOptions options, ApplicationFailures? failures)
    {
       var draws = builder.RenderingSubsystemInitializer is not null;
       return builder.UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = !draws, OverlayPopups = false, UseSharedMouseDevice = true })
                     .AfterPlatformServicesSetup(_ =>
                      {
                         ForwardEventsOnce();
-                        _current = new Desktop(new UiThread(Dispatcher.UIThread, collectFailures?.Invoke()), options.PicturesFolder, draws);
+                        _current = new Desktop(new UiThread(Dispatcher.UIThread, failures), options.PicturesFolder, draws);
                      });
    }
 

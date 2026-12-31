@@ -20,6 +20,8 @@ sealed class PersonAtDesktop(IDesktop desktop) : IPerson
       else desktop.GetFrame(window).ClickMaximizeButton();
    }
 
+   public void SnapToRightHalf(Window window) => desktop.GetFrame(window).SnapToRightHalf();
+
    public void SwitchTo(Window window) => desktop.SwitchTo(window);
    public void Click(Control control, MouseButton button = MouseButton.Left) => desktop.Mouse.Click(control, button);
 

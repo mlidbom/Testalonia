@@ -23,10 +23,20 @@ sealed class WindowFrame(Window window, WindowManager windows, UiThread uiThread
 
    public void MoveTo(PixelPoint position) => Use("move", managed => managed.Placement.MoveTo(position));
 
+   public void SnapToLeftHalf() => SnapTo(ScreenHalf.Left);
+
+   public void SnapToRightHalf() => SnapTo(ScreenHalf.Right);
+
    public void ResizeTo(Size clientSize) => Use("resize", managed =>
    {
       if(!window.CanResize) throw Impossible("resize", "CanResize is false.");
       managed.Placement.Resize(clientSize);
+   });
+
+   void SnapTo(ScreenHalf half) => Use("snap", managed =>
+   {
+      if(!window.CanResize) throw Impossible("snap", "CanResize is false.");
+      managed.Placement.SnapTo(half);
    });
 
    ///<summary>What a person does with the frame activates the window first.</summary>

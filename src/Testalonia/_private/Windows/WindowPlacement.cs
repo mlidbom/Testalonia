@@ -17,8 +17,14 @@ sealed class WindowPlacement(Window window, UiThread uiThread)
    ///<summary>The height of a maximized window's title bar.</summary>
    const int MaximizedTitleBar = 23;
 
-   ///<summary>Those that the window had when it was last in its normal state. Null when it hasn't left that state yet.</summary>
+   ///<summary>The height of a snapped window's title bar. It's higher than that of a maximized one, because its upper edge is on the screen.</summary>
+   const int SnappedTitleBar = 31;
+
+   ///<summary>Those that the window had when it was last in its normal state and not snapped. Null when it hasn't left that state yet.</summary>
    WindowBounds? _normalBounds;
+
+   ///<summary>Those of the half of the screen that the window is snapped to. Null when it isn't.</summary>
+   WindowBounds? _snappedBounds;
 
    ///<summary>The state that the window gets when it's restored after it has been minimized.</summary>
    WindowState _restoredState = WindowState.Normal;
@@ -37,12 +43,34 @@ sealed class WindowPlacement(Window window, UiThread uiThread)
    ///<summary>Gives a minimized window the state that it had before.</summary>
    public void Restore() => ChangeState(_restoredState);
 
+   ///<summary>Snaps the window to half of the screen. Its state is normal then.</summary>
+   public void SnapTo(ScreenHalf half)
+   {
+      if(window.WindowState == WindowState.Normal && _snappedBounds is null) _normalBounds = new WindowBounds(window.Position, window.ClientSize);
+      _snappedBounds = GetSnappedBounds(half);
+      Apply(_snappedBounds);
+      SetState(WindowState.Normal);
+   }
+
+   ///<summary>Windows shows a hidden window in its normal state and where it was in that, whatever state it was hidden in, and whether or not it was snapped.</summary>
+   public void OnShownAgain()
+   {
+      _snappedBounds = null;
+      ChangeState(WindowState.Normal);
+   }
+
    ///<summary>Changes the state as Windows does, for the person or on its own: the position and the size first.</summary>
    public void ChangeState(WindowState state)
    {
       RememberWhatToRestore(window.WindowState, state);
       _ignoresNormalState = false;
       ApplyBounds(state);
+      SetState(state);
+   }
+
+   ///<summary>For a window that has its new position and size already.</summary>
+   void SetState(WindowState state)
+   {
       _hasBoundsOfNewState = true;
       try
       {
@@ -95,13 +123,17 @@ sealed class WindowPlacement(Window window, UiThread uiThread)
 
    void RememberWhatToRestore(WindowState before, WindowState after)
    {
-      if(before == WindowState.Normal && window.Position != OffScreen) _normalBounds = new WindowBounds(window.Position, window.ClientSize);
+      if(before == WindowState.Normal && window.Position != OffScreen && _snappedBounds is null) _normalBounds = new WindowBounds(window.Position, window.ClientSize);
       if(after == WindowState.Minimized) _restoredState = before == WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
    }
 
    void ApplyBounds(WindowState state)
    {
-      if(FindBounds(state) is not {} bounds) return;
+      if(FindBounds(state) is {} bounds) Apply(bounds);
+   }
+
+   void Apply(WindowBounds bounds)
+   {
       MoveTo(bounds.Position);
       Resize(bounds.ClientSize);
    }
@@ -109,12 +141,20 @@ sealed class WindowPlacement(Window window, UiThread uiThread)
    ///<summary>Null for the normal state of a window that hasn't left it yet.</summary>
    WindowBounds? FindBounds(WindowState state) => state switch
    {
-      WindowState.Normal     => _normalBounds,
+      WindowState.Normal     => _snappedBounds ?? _normalBounds,
       WindowState.Minimized  => new WindowBounds(OffScreen, window.ClientSize),
       WindowState.Maximized  => GetMaximizedBounds(Screen.WorkingArea),
       WindowState.FullScreen => new WindowBounds(Screen.Bounds.Position, Screen.Bounds.Size.ToSize(window.RenderScaling)),
       _                      => throw new ArgumentOutOfRangeException(nameof(state), state, null)
    };
+
+   ///<summary>The frame, which can't be seen, reaches out of the half at its sides.</summary>
+   WindowBounds GetSnappedBounds(ScreenHalf half)
+   {
+      var workingArea = Screen.WorkingArea;
+      var left = half == ScreenHalf.Left ? workingArea.X : workingArea.Center.X;
+      return new WindowBounds(new PixelPoint(left - HiddenFrame, workingArea.Y), new PixelSize(workingArea.Width / 2, workingArea.Height - SnappedTitleBar).ToSize(window.RenderScaling));
+   }
 
    WindowBounds GetMaximizedBounds(PixelRect workingArea) => new(workingArea.Position - new PixelPoint(HiddenFrame, HiddenFrame),
                                                                  new PixelSize(workingArea.Width, workingArea.Height - MaximizedTitleBar).ToSize(window.RenderScaling));

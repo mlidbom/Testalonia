@@ -22,6 +22,14 @@ sealed class RealPerson : IPerson
       else ClickMaximizeButton(window);
    }
 
+   ///<summary>The window has to be the active one.</summary>
+   public void SnapToRightHalf(Window window)
+   {
+      const ushort windowsKey = 0x5B, right = 0x27;
+      SendBoth(Input.FromKey(windowsKey, KeyboardInputFlags.KeyDown), Input.FromKey(right, KeyboardInputFlags.KeyDown));
+      SendBoth(Input.FromKey(right, KeyboardInputFlags.KeyUp), Input.FromKey(windowsKey, KeyboardInputFlags.KeyUp));
+   }
+
    public void SwitchTo(Window window)
    {
       if(!User32.SetForegroundWindow(GetHandle(window))) throw new InvalidOperationException($"Windows refused to bring {window.Title} to the front.");

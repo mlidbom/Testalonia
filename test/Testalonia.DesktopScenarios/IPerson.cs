@@ -14,6 +14,9 @@ public interface IPerson
    ///<summary>Restores a minimized or maximized window, as by its button in the taskbar or in its title bar.</summary>
    void Restore(Window window);
 
+   ///<summary>Snaps the active window to the right half of the screen, as with Win+Right.</summary>
+   void SnapToRightHalf(Window window);
+
    ///<summary>Brings <paramref name="window"/> to the front, as by its button in the taskbar.</summary>
    void SwitchTo(Window window);
 
