@@ -87,29 +87,41 @@ public class When_a_person_uses_the_mouse_with_keys_held_down : ButtonsSpecifica
       _events.Must().SequenceEqual(["LeftCtrl down", "LeftCtrl up", "LeftButtonPressed with None", "LeftButtonReleased with None"]);
    }
 
-   public class in_a_window_that_is_not_active : When_a_person_uses_the_mouse_with_keys_held_down
+   public class while_another_window_is_active : When_a_person_uses_the_mouse_with_keys_held_down
    {
-      [XF] public void the_active_window_is_told_of_the_press_and_the_clicked_one_of_the_release()
+      public while_another_window_is_active()
       {
          var beside = Show("Beside", position: new PixelPoint(800, 0));
          Desktop.Run(() => beside.KeyDown += (_, key) => _events.Add($"{key.Key} down in Beside"));
+      }
+
+      [XF] public void the_active_window_is_told_of_the_press_and_the_clicked_one_of_the_release()
+      {
          Mouse.Click(Save, modifiers: KeyModifiers.Control);
          _events.Must().SequenceEqual(["LeftCtrl down in Beside", "LeftButtonPressed with Control", "LeftButtonReleased with Control", "LeftCtrl up"]);
       }
+   }
 
-      [XF] public void the_keys_are_held_down_also_when_no_window_is_active()
+   public class while_no_window_is_active : When_a_person_uses_the_mouse_with_keys_held_down
+   {
+      readonly Button _button = Read(() => new Button { Content = "Save", Width = 100, Height = 40 });
+
+      public while_no_window_is_active()
       {
          Desktop.CloseAllWindows();
-         var button = Read(() => new Button { Content = "Save", Width = 100, Height = 40 });
          Desktop.Run(() =>
          {
-            var window = new Window { Title = "Not activated", ShowActivated = false, Content = button };
+            var window = new Window { Title = "Not activated", ShowActivated = false, Content = _button };
             RecordEventsOf(window);
             window.Show();
          });
          Desktop.ActiveWindow.Must().BeNull();
          _events.Clear();
-         Mouse.Click(button, modifiers: KeyModifiers.Control);
+      }
+
+      [XF] public void no_window_is_told_of_the_press_and_the_clicked_one_is_told_of_the_release()
+      {
+         Mouse.Click(_button, modifiers: KeyModifiers.Control);
          _events.Must().SequenceEqual(["LeftButtonPressed with Control", "LeftButtonReleased with Control", "LeftCtrl up"]);
       }
    }
