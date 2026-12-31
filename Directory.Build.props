@@ -8,7 +8,6 @@
       <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
       <NuGetAuditMode>all</NuGetAuditMode>
       <GenerateDocumentationFile>true</GenerateDocumentationFile>
-      <NoWarn>$(NoWarn);CS1591</NoWarn>
       <IsPackable>false</IsPackable>
    </PropertyGroup>
    <!-- Private assets, so that the package doesn't depend on them. -->

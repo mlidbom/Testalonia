@@ -10,6 +10,7 @@ public interface IWindowFrame
    ///<exception cref="ImpossibleUserActionException">A person couldn't click it.</exception>
    void ClickCloseButton();
 
+   ///<summary>Clicks the button that minimizes the window.</summary>
    ///<exception cref="ImpossibleUserActionException">A person couldn't click it.</exception>
    void ClickMinimizeButton();
 

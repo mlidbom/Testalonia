@@ -11,8 +11,10 @@ public interface IMenuItem
    ///<summary>The shortcut that is shown beside the text, such as <c>Ctrl+S</c>. Null when there is none.</summary>
    string? Shortcut { get; }
 
+   ///<summary>Whether a person can choose it.</summary>
    bool IsEnabled { get; }
 
+   ///<summary>Whether it has a check mark.</summary>
    bool IsChecked { get; }
 
    ///<summary>The control, for what else a specification has to know of it.</summary>

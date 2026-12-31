@@ -15,9 +15,11 @@ namespace Testalonia;
 ///</remarks>
 public interface IMouse
 {
+   ///<summary>Presses <paramref name="button"/> on <paramref name="control"/>, and releases it.</summary>
    ///<exception cref="ImpossibleUserActionException">A person couldn't click the control.</exception>
    void Click(Control control, MouseButton button = MouseButton.Left, Point? at = null);
 
+   ///<summary>Clicks two times with the left button, fast enough for a double-click.</summary>
    ///<exception cref="ImpossibleUserActionException">A person couldn't click the control.</exception>
    void DoubleClick(Control control, Point? at = null);
 

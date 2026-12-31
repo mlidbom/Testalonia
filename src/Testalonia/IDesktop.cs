@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using Testalonia._private;
 
 namespace Testalonia;
@@ -12,7 +14,7 @@ namespace Testalonia;
 ///<remarks>
 /// There are two ways to get one:<br/>
 /// - <see cref="Start"/> runs the application on a UI thread of its own, as a real one does. Every member can then be used from any thread.<br/>
-/// - <see cref="AppBuilderExtensions.UseTestalonia"/>, where something else runs the UI thread, such as Avalonia's <c>HeadlessUnitTestSession</c>. The members must then be used on that thread.
+/// - <see cref="AppBuilderExtensions.UseTestalonia"/>, where something else runs the UI thread, such as Avalonia's <see cref="HeadlessUnitTestSession"/>. The members must then be used on that thread.
 ///</remarks>
 public interface IDesktop
 {
@@ -26,8 +28,10 @@ public interface IDesktop
    ///<param name="options">The defaults, when null.</param>
    static IDesktop Start(Func<AppBuilder> buildApplication, DesktopOptions? options = null) => DesktopThread.Start(buildApplication, options ?? new DesktopOptions());
 
+   ///<summary>The mouse that the person uses.</summary>
    IMouse Mouse { get; }
 
+   ///<summary>The keyboard that the person uses.</summary>
    IKeyboard Keyboard { get; }
 
    ///<summary>The windows that are shown, also those that are minimized, from the one in front to the one at the back.</summary>
@@ -59,7 +63,7 @@ public interface IDesktop
    void WaitUntil(Func<bool> condition, string description, TimeSpan? timeout = null, Func<string>? getDetails = null);
 
    ///<summary>Runs <paramref name="function"/> on the UI thread, and returns its result. Runs it at once when called on that thread.</summary>
-   ///<remarks>Avalonia itself catches what a handler of a <c>DispatcherTimer</c> throws, and tells nobody. That is so in every application, and a specification can't see it either.</remarks>
+   ///<remarks>Avalonia itself catches what a handler of a <see cref="DispatcherTimer"/> throws, and tells nobody. That is so in every application, and a specification can't see it either.</remarks>
    ///<exception cref="Exception">What <paramref name="function"/> throws, or what the application has thrown on the UI thread since the last call, with nobody there to catch it.</exception>
    TResult Run<TResult>(Func<TResult> function);
 

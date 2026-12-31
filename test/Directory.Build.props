@@ -1,6 +1,8 @@
 <Project>
    <PropertyGroup>
       <CompzeIsTestCode>true</CompzeIsTestCode>
+      <!-- Only the public API of the package needs a comment on every member. -->
+      <NoWarn>$(NoWarn);CS1591</NoWarn>
    </PropertyGroup>
    <Import Project="$(MSBuildThisFileDirectory)../Directory.Build.props" />
 </Project>
