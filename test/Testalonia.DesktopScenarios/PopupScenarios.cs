@@ -1,7 +1,6 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Layout;
+using Testalonia.DesktopScenarios.AvaloniaBX.ControlsBX;
 
 namespace Testalonia.DesktopScenarios;
 
@@ -12,73 +11,73 @@ public static class PopupScenarios
    [
       new("Choosing from a menu with the keyboard", stage =>
       {
-         var (window, button, menu) = ShowWindowWithMenu(stage);
-         button.Focus();
-         stage.Do("The person right-clicks the button", () => stage.Person.Click(button, MouseButton.Right));
-         stage.Record(DescribeMenu(window, menu));
+         var window = new WindowWithMenu(stage);
+         window.Button.Focus();
+         stage.Do("The person right-clicks the button", window.OpenMenu);
+         window.RecordMenu();
          stage.Do("The person presses Down", () => stage.Person.Press(PhysicalKey.ArrowDown));
-         stage.Record(DescribeMenu(window, menu));
+         window.RecordMenu();
          stage.Do("The person presses Enter", () => stage.Person.Press(PhysicalKey.Enter));
-         stage.Record(DescribeMenu(window, menu));
+         window.RecordMenu();
       }),
       new("Choosing from a menu with the mouse", stage =>
       {
-         var (window, button, menu) = ShowWindowWithMenu(stage);
-         stage.Person.Click(button, MouseButton.Right);
+         var window = new WindowWithMenu(stage);
+         window.OpenMenu();
          stage.Person.Wait();
-         stage.Do("The person clicks the second item", () => stage.Person.Click((MenuItem)menu.Items[1]!));
-         stage.Record(DescribeMenu(window, menu));
+         stage.Do("The person clicks the second item", () => stage.Person.Click(window.SecondItem));
+         window.RecordMenu();
       }),
       new("Closing a menu with Escape", stage =>
       {
-         var (window, button, menu) = ShowWindowWithMenu(stage);
-         button.Focus();
-         stage.Person.Click(button, MouseButton.Right);
+         var window = new WindowWithMenu(stage);
+         window.Button.Focus();
+         window.OpenMenu();
          stage.Person.Wait();
          stage.Do("The person presses Escape", () => stage.Person.Press(PhysicalKey.Escape));
-         stage.Record(DescribeMenu(window, menu));
+         window.RecordMenu();
       }),
       new("Clicking beside a menu", stage =>
       {
-         var (window, button, menu) = ShowWindowWithMenu(stage);
-         stage.Person.Click(button, MouseButton.Right);
+         var window = new WindowWithMenu(stage);
+         window.OpenMenu();
          stage.Person.Wait();
-         stage.Do("The person clicks another button of the window", () => stage.Person.ClickWhereItIs(((Panel)window.Content!).Children[1]));
-         stage.Record(DescribeMenu(window, menu));
+         stage.Do("The person clicks another button of the window", () => stage.Person.ClickWhereItIs(window.OtherButton));
+         window.RecordMenu();
       }),
       new("Switching windows while a menu is open", stage =>
       {
          var other = stage.Show("Other")[0];
-         var (window, button, menu) = ShowWindowWithMenu(stage);
-         stage.Person.Click(button, MouseButton.Right);
+         var window = new WindowWithMenu(stage);
+         window.OpenMenu();
          stage.Person.Wait();
          stage.Do("The person switches to Other", () => stage.Person.SwitchTo(other));
-         stage.Record(DescribeMenu(window, menu));
+         window.RecordMenu();
       }),
       new("Opening a window while a menu is open", stage =>
       {
-         var (window, button, menu) = ShowWindowWithMenu(stage);
-         stage.Person.Click(button, MouseButton.Right);
+         var window = new WindowWithMenu(stage);
+         window.OpenMenu();
          stage.Person.Wait();
          var other = stage.CreateWindow("Other");
          stage.Do("Other is shown", other.Show);
-         stage.Record(DescribeMenu(window, menu));
+         window.RecordMenu();
       }),
       new("Choosing from a combo box", stage =>
       {
          var comboBox = new ComboBox { ItemsSource = new[] { "One", "Two", "Three" }, Width = 150 };
-         var window = ShowWindow(stage, comboBox);
+         var window = stage.ShowWindowWith(comboBox);
          stage.Do("The person clicks the combo box", () => stage.Person.Click(comboBox));
          stage.Record(Describe());
          stage.Do("The person clicks its second item", () => stage.Person.Click(comboBox.ContainerFromIndex(1)!));
          stage.Record(Describe());
 
-         string Describe() => $"the list is {(comboBox.IsDropDownOpen ? "open" : "closed")}, {comboBox.SelectedItem ?? "nothing"} is selected, focused: {DescribeFocus(window)}";
+         string Describe() => $"the list is {(comboBox.IsDropDownOpen ? "open" : "closed")}, {comboBox.SelectedItem ?? "nothing"} is selected, focused: {window.DescribeFocus()}";
       }),
       new("Typing in a box with suggestions", stage =>
       {
          var box = new AutoCompleteBox { ItemsSource = new[] { "apple", "apricot", "banana" }, MinimumPrefixLength = 1, Width = 150 };
-         var window = ShowWindow(stage, box);
+         var window = stage.ShowWindowWith(box);
          stage.Do("The person clicks the box", () => stage.Person.Click(box));
          stage.Do("The person types a", () => stage.Person.Press(PhysicalKey.A));
          stage.Record(Describe());
@@ -86,14 +85,14 @@ public static class PopupScenarios
          stage.Do("The person presses Enter", () => stage.Person.Press(PhysicalKey.Enter));
          stage.Record(Describe());
 
-         string Describe() => $"the list is {(box.IsDropDownOpen ? "open" : "closed")}, the text is '{box.Text}', focused: {DescribeFocus(window)}";
+         string Describe() => $"the list is {(box.IsDropDownOpen ? "open" : "closed")}, the text is '{box.Text}', focused: {window.DescribeFocus()}";
       }),
       new("Resting the mouse on a button with a tooltip", stage =>
       {
          var button = new Button { Content = "With a tooltip" };
          ToolTip.SetTip(button, "The tooltip");
          ToolTip.SetShowDelay(button, 50);
-         ShowWindow(stage, button);
+         stage.ShowWindowWith(button);
          stage.Do("The mouse rests on the button", () =>
          {
             stage.Person.MoveMouseTo(button);
@@ -104,35 +103,4 @@ public static class PopupScenarios
          stage.Record($"the tooltip is {(ToolTip.GetIsOpen(button) ? "open" : "closed")}");
       })
    ];
-
-   static Window ShowWindow(ScenarioStage stage, params Control[] controls)
-   {
-      var panel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, Spacing = 100, Margin = new Thickness(10) };
-      panel.Children.AddRange(controls);
-      var window = stage.CreateWindow("A", panel);
-      window.Show();
-      stage.Person.Wait();
-      return window;
-   }
-
-   static (Window Window, Button Button, MenuFlyout Menu) ShowWindowWithMenu(ScenarioStage stage)
-   {
-      var menu = new MenuFlyout();
-      foreach(var text in new[] { "One", "Two" })
-      {
-         var item = new MenuItem { Header = text };
-         item.Click += (_, _) => stage.Record($"{text} was chosen");
-         menu.Items.Add(item);
-      }
-
-      menu.Closed += (_, _) => stage.Record("the menu closed");
-      var button = new Button { Content = "With a menu", ContextFlyout = menu };
-      var otherButton = new Button { Content = "Another" };
-      otherButton.Click += (_, _) => stage.Record("Another was clicked");
-      return (ShowWindow(stage, button, otherButton), button, menu);
-   }
-
-   static string DescribeMenu(Window window, MenuFlyout menu) => $"the menu is {(menu.IsOpen ? "open" : "closed")}, focused: {DescribeFocus(window)}, selected: {menu.Items.OfType<MenuItem>().SingleOrDefault(it => it.IsSelected)?.Header ?? "nothing"}";
-
-   static string DescribeFocus(Window window) => window.FocusManager.GetFocusedElement()?.GetType().Name ?? "nothing";
 }

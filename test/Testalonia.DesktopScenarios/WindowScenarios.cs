@@ -1,4 +1,6 @@
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 
 namespace Testalonia.DesktopScenarios;
 
@@ -190,7 +192,7 @@ public static class WindowScenarios
       new("Clicking a window that isn't active", stage =>
       {
          var button = new Button { Content = "A button" };
-         button.AddHandler(Avalonia.Input.InputElement.PointerPressedEvent, (_, _) => stage.Record("The button was pressed"), Avalonia.Interactivity.RoutingStrategies.Tunnel);
+         button.AddHandler(InputElement.PointerPressedEvent, (_, _) => stage.Record("The button was pressed"), RoutingStrategies.Tunnel);
          button.Click += (_, _) => stage.Record("The button was clicked");
          var a = stage.CreateWindow("A", new DockPanel { Children = { button }, LastChildFill = false });
          a.Show();

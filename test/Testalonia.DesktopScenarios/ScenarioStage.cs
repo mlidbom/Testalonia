@@ -1,6 +1,7 @@
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 
 namespace Testalonia.DesktopScenarios;
 
@@ -37,6 +38,17 @@ public sealed class ScenarioStage(IPerson person)
       }
 
       return windows;
+   }
+
+   ///<summary>Shows a window named A that the scenario starts with, with <paramref name="controls"/> below each other.</summary>
+   internal Window ShowWindowWith(params Control[] controls)
+   {
+      var panel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, Spacing = 100, Margin = new Thickness(10) };
+      panel.Children.AddRange(controls);
+      var window = CreateWindow("A", panel);
+      window.Show();
+      Person.Wait();
+      return window;
    }
 
    ///<summary>Does something, and records what happens because of it, and how the windows are afterwards. What happens before the first time isn't recorded.</summary>
