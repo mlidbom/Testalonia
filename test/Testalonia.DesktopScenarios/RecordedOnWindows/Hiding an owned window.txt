@@ -1,0 +1,4 @@
+The application hides Owned
+   Owned was deactivated
+   Other was activated
+   in the end: active: Other

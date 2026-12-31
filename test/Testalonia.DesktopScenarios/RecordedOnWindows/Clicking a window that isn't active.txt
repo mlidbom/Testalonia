@@ -1,0 +1,11 @@
+B is shown
+   A was deactivated
+   B was activated
+   B opened
+   in the end: active: B; B is Normal, to 100, 300, as large as at the start
+The person clicks a button in A
+   B was deactivated
+   A was activated
+   The button was pressed
+   The button was clicked
+   in the end: active: A; B is Normal, to 100, 300, as large as at the start

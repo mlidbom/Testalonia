@@ -1,0 +1,87 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media.Imaging;
+using Testalonia._private;
+
+namespace Testalonia;
+
+///<summary>
+/// A desktop that exists only in memory, on which an Avalonia application shows its windows. It does with them what Windows does, and a specification does with them, through<br/>
+/// <see cref="Mouse"/>, <see cref="Keyboard"/> and <see cref="GetFrame"/>, what a person can do, and nothing else.
+///</summary>
+///<remarks>
+/// There are two ways to get one:<br/>
+/// - <see cref="Start"/> runs the application on a UI thread of its own, as a real one does. Every member can then be used from any thread.<br/>
+/// - <see cref="AppBuilderExtensions.UseTestalonia"/>, where something else runs the UI thread, such as Avalonia's <c>HeadlessUnitTestSession</c>. The members must then be used on that thread.
+///</remarks>
+public interface IDesktop
+{
+   ///<summary>The desktop of the application that runs.</summary>
+   ///<exception cref="InvalidOperationException">No application runs on a desktop.</exception>
+   static IDesktop Current => Desktop.Current;
+
+   ///<summary>Starts an application on a desktop, and on a UI thread that runs until the process ends. Avalonia allows one per process.</summary>
+   ///<param name="buildApplication">Configures the application, without a windowing subsystem: <c>() => AppBuilder.Configure&lt;App>().UseSkia()</c>.<br/>
+   /// Without a rendering subsystem such as Skia, nothing is drawn, which is faster, and there are no pictures.</param>
+   ///<param name="options">The defaults, when null.</param>
+   static IDesktop Start(Func<AppBuilder> buildApplication, DesktopOptions? options = null) => DesktopThread.Start(buildApplication, options ?? new DesktopOptions());
+
+   IMouse Mouse { get; }
+
+   IKeyboard Keyboard { get; }
+
+   ///<summary>The windows that are shown, also those that are minimized, from the one in front to the one at the back.</summary>
+   IReadOnlyList<Window> Windows { get; }
+
+   ///<summary>The window that has the keyboard. Null when none has.</summary>
+   Window? ActiveWindow { get; }
+
+   ///<summary>The title bar and the edges of <paramref name="window"/>, which Windows draws and Avalonia doesn't have.</summary>
+   IWindowFrame GetFrame(Window window);
+
+   ///<summary>Brings <paramref name="window"/> to the front, as a click on its button in the taskbar does. Restores it if it's minimized.</summary>
+   ///<exception cref="ImpossibleUserActionException">The window isn't shown.</exception>
+   void SwitchTo(Window window);
+
+   ///<summary>The menu that is open: the one that a click with the right button, or a button, has opened.</summary>
+   ///<exception cref="ImpossibleUserActionException">No menu is open.</exception>
+   IMenu OpenMenu { get; }
+
+   ///<summary>A menu that is always shown, such as the menu bar of a window.</summary>
+   IMenu GetMenu(Menu menu);
+
+   ///<summary>Waits until <paramref name="condition"/> is true. Meanwhile, the application runs as it does for a person: its timers, its animations, and what it does in the background.</summary>
+   ///<param name="condition">Runs on the UI thread, many times.</param>
+   ///<param name="description">What is waited for, as the end of "Waited in vain until …".</param>
+   ///<param name="timeout">30 seconds when null.</param>
+   ///<param name="getDetails">Runs on the UI thread, after the timeout. Returns what helps to find out why the condition isn't true.</param>
+   ///<exception cref="TimeoutException">The condition didn't become true in time. The message tells what was waited for, and where pictures of the windows are saved.</exception>
+   void WaitUntil(Func<bool> condition, string description, TimeSpan? timeout = null, Func<string>? getDetails = null);
+
+   ///<summary>Runs <paramref name="function"/> on the UI thread, and returns its result. Runs it at once when called on that thread.</summary>
+   ///<exception cref="Exception">What <paramref name="function"/> throws, or what the application has thrown on the UI thread since the last call, with nobody there to catch it.</exception>
+   TResult Run<TResult>(Func<TResult> function);
+
+   ///<summary>Runs <paramref name="action"/> on the UI thread, as <see cref="Run{TResult}"/> runs a function.</summary>
+   void Run(Action action);
+
+   ///<summary>A picture of all windows and what is open over them, where they are on the screen. Their title bars aren't in it, but an outline shows where each window ends.</summary>
+   ///<exception cref="InvalidOperationException">The application is configured without a rendering subsystem, such as Skia.</exception>
+   Bitmap CapturePicture();
+
+   ///<summary>A picture of <paramref name="window"/>, with the menus, lists and tooltips that are open over it. It is larger than the window where they reach outside of it.</summary>
+   ///<exception cref="InvalidOperationException">The application is configured without a rendering subsystem, such as Skia, or the window isn't shown.</exception>
+   Bitmap CapturePicture(Window window);
+
+   ///<summary>Saves what <see cref="CapturePicture()"/> returns as <c><paramref name="name"/>.png</c> in <see cref="DesktopOptions.PicturesFolder"/>.</summary>
+   ///<returns>The full path of the file.</returns>
+   string SavePicture(string name);
+
+   ///<summary>Saves what <see cref="CapturePicture(Window)"/> returns as <c><paramref name="name"/>.png</c> in <see cref="DesktopOptions.PicturesFolder"/>.</summary>
+   ///<returns>The full path of the file.</returns>
+   string SavePicture(Window window, string name);
+
+   ///<summary>Closes every window, and releases the buttons and keys that are held down: for the end of a specification.</summary>
+   ///<exception cref="InvalidOperationException">The application refuses to close a window.</exception>
+   void CloseAllWindows();
+}

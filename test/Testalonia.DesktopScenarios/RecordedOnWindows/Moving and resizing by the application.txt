@@ -1,0 +1,6 @@
+The application moves A
+   A moved to 300, 250
+   in the end: active: A; A is Normal, to 300, 250, as large as at the start
+The application resizes A
+   A became 500 x 350
+   in the end: active: A; A is Normal, to 300, 250, 500 x 350

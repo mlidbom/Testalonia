@@ -1,0 +1,22 @@
+The person maximizes B
+   B moved to the corner of the screen
+   B became as large as the screen
+   B became Maximized
+   in the end: active: B; B is Maximized, to the corner of the screen, as large as the screen
+The person minimizes B
+   B moved off the screen
+   B became Minimized
+   B was deactivated
+   A was activated
+   in the end: active: A; B is Minimized, off the screen, as large as the screen
+The person restores B
+   A was deactivated
+   B was activated
+   B moved to the corner of the screen
+   B became Maximized
+   in the end: active: B; B is Maximized, to the corner of the screen, as large as the screen
+The person restores B again
+   B moved where it started
+   B became as large as at the start
+   B became Normal
+   in the end: active: B

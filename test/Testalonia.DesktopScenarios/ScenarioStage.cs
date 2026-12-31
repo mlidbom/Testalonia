@@ -45,7 +45,6 @@ public sealed class ScenarioStage(IPerson person)
       _isRecording = true;
       _recording.Append(description).Append('\n');
       action();
-      Record($"at once: {DescribeWindows()}");
       Person.Wait();
       Record($"in the end: {DescribeWindows()}");
    }

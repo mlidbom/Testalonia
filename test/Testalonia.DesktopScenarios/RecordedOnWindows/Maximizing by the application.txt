@@ -1,0 +1,12 @@
+The application maximizes A, which isn't active
+   A became Maximized
+   B was deactivated
+   A was activated
+   A moved to the corner of the screen
+   A became as large as the screen
+   in the end: active: A; A is Maximized, to the corner of the screen, as large as the screen
+The application restores A
+   A became Normal
+   A moved where it started
+   A became as large as at the start
+   in the end: active: A

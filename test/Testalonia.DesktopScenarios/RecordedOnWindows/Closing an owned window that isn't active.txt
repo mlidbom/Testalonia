@@ -1,0 +1,4 @@
+The application closes Owned while Other is active
+   Owned was asked to close: WindowClosing, by the application
+   Owned closed
+   in the end: active: Other

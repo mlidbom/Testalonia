@@ -1,0 +1,11 @@
+A is shown
+   A was activated
+   A moved to the corner of the screen
+   A became as large as the screen
+   A opened
+   in the end: active: A; A is Maximized, to the corner of the screen, as large as the screen
+The person restores A
+   A moved where it started
+   A became as large as at the start
+   A became Normal
+   in the end: active: A

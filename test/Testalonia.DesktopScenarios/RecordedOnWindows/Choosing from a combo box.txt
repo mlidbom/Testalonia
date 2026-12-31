@@ -1,0 +1,6 @@
+The person clicks the combo box
+   in the end: active: A
+   the list is open, nothing is selected, focused: ComboBox
+The person clicks its second item
+   in the end: active: A
+   the list is closed, Two is selected, focused: ComboBox

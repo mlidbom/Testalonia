@@ -182,8 +182,8 @@ public static class WindowScenarios
          var dialog = stage.CreateWindow("Dialog");
          dialog.Position = new(100, 300);
          stage.Do("Dialog is shown for Owner", () => _ = dialog.ShowDialog(owner));
-         stage.Do("The person clicks a button in Owner", () => stage.Person.Click(button));
-         stage.Do("The person clicks the close button of Owner", () => stage.Person.ClickCloseButton(owner));
+         stage.Do("The person clicks a button in Owner", () => stage.Person.TryTo(() => stage.Person.Click(button)));
+         stage.Do("The person clicks the close button of Owner", () => stage.Person.TryTo(() => stage.Person.ClickCloseButton(owner)));
          stage.Do("The person closes Dialog", () => stage.Person.ClickCloseButton(dialog));
          stage.Do("The person clicks the button in Owner", () => stage.Person.Click(button));
       }),

@@ -1,0 +1,43 @@
+using Avalonia.Headless;
+using Avalonia.Threading;
+
+namespace Testalonia._private.Threading;
+
+///<summary>The thread that the application's windows live on.</summary>
+///<param name="dispatcher">Its dispatcher.</param>
+///<param name="failures">Where the failures of the application are collected when the thread is <see cref="DesktopThread"/>'s. Null when something else runs it: that then gets them.</param>
+sealed class UiThread(Dispatcher dispatcher, ApplicationFailures? failures)
+{
+   public TResult Run<TResult>(Func<TResult> function)
+   {
+      if(dispatcher.CheckAccess())
+      {
+         failures?.ThrowIfAny();
+         return function();
+      }
+
+      if(failures is null)
+         throw new InvalidOperationException($"This must be called on the UI thread, such as in HeadlessUnitTestSession.Dispatch, because Testalonia doesn't run that thread. To use the desktop from any thread, start the application with {nameof(IDesktop)}.{nameof(IDesktop.Start)}.");
+
+      failures.ThrowIfAny();
+      var result = dispatcher.Invoke(function);
+      failures.ThrowIfAny();
+      return result;
+   }
+
+   ///<summary>Lets the application finish what is waiting to be done on the thread, and draw. Called on the thread.</summary>
+   public void Settle()
+   {
+      dispatcher.RunJobs();
+      AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+      dispatcher.RunJobs();
+   }
+
+   ///<summary>Lets the application run for <paramref name="time"/> as it does when nobody touches it, with its timers and what comes back from other threads. Called on the thread.</summary>
+   public void Pump(TimeSpan time)
+   {
+      var frame = new DispatcherFrame();
+      using(DispatcherTimer.RunOnce(() => frame.Continue = false, time, DispatcherPriority.Send)) dispatcher.PushFrame(frame);
+      failures?.ThrowIfAny();
+   }
+}

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+   <PropertyGroup>
+      <!-- The oldest .NET that Avalonia's applications are likely to be tested on. It also runs on every later one. -->
+      <TargetFramework>net10.0</TargetFramework>
+      <IsPackable>true</IsPackable>
+      <PackageId>Testalonia</PackageId>
+      <Description>A desktop for the tests of an application with an Avalonia UI, used beside Avalonia.Headless. Windows, dialogs, menus and tooltips behave as on Windows, but only in memory. Its mouse and keyboard can do what a person can do, and nothing else.</Description>
+      <Authors>MagnusLidbom</Authors>
+      <Copyright>Copyright (c) Lidbom Solutions AB. All rights reserved.</Copyright>
+      <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+      <PackageReadmeFile>README.md</PackageReadmeFile>
+      <PackageProjectUrl>https://github.com/mlidbom/Testalonia</PackageProjectUrl>
+      <RepositoryUrl>https://github.com/mlidbom/Testalonia</RepositoryUrl>
+      <PackageTags>avalonia;testing;headless;ui;desktop;mouse;keyboard</PackageTags>
+      <PublishRepositoryUrl>true</PublishRepositoryUrl>
+      <EmbedUntrackedSources>true</EmbedUntrackedSources>
+      <DebugType>embedded</DebugType>
+   </PropertyGroup>
+   <ItemGroup>
+      <None Include="../../README.md" Pack="true" PackagePath="" />
+   </ItemGroup>
+   <ItemGroup>
+      <PackageReference Include="Avalonia" />
+      <PackageReference Include="Avalonia.Headless" />
+   </ItemGroup>
+</Project>

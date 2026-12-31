@@ -1,0 +1,6 @@
+The person switches to Other
+   A was deactivated
+   the menu closed
+   Other was activated
+   in the end: active: Other
+   the menu is closed, focused: nothing, selected: One

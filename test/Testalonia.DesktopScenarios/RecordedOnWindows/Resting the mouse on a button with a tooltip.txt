@@ -1,0 +1,6 @@
+The mouse rests on the button
+   in the end: active: A
+   the tooltip is open
+The person clicks the button
+   in the end: active: A
+   the tooltip is closed

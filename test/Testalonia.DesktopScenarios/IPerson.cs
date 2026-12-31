@@ -17,8 +17,15 @@ public interface IPerson
    void SwitchTo(Window window);
 
    void Click(Control control, MouseButton button = MouseButton.Left);
+
+   ///<summary>Clicks where <paramref name="control"/> is, whatever is in front of it.</summary>
+   void ClickWhereItIs(Control control);
+
    void MoveMouseTo(Control control);
    void Press(PhysicalKey key);
+
+   ///<summary>Tries what Windows doesn't let a person do. On real windows, nothing happens. An imitated desktop refuses it.</summary>
+   void TryTo(Action action);
 
    ///<summary>Lets the application do what it has to do, for as long as a person would hardly notice.</summary>
    void Wait();

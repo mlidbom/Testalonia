@@ -1,0 +1,11 @@
+The person right-clicks the button
+   in the end: active: A
+   the menu is open, focused: MenuItem, selected: One
+The person presses Down
+   in the end: active: A
+   the menu is open, focused: MenuItem, selected: Two
+The person presses Enter
+   Two was chosen
+   the menu closed
+   in the end: active: A
+   the menu is closed, focused: Button, selected: nothing

@@ -1,0 +1,48 @@
+using Avalonia.Input;
+
+namespace Testalonia._private.Input;
+
+///<summary>Which key of a US keyboard types which character.</summary>
+static class UsKeyboard
+{
+   static readonly Dictionary<char, (PhysicalKey Key, bool Shift)> KeysByCharacter = MapKeys();
+
+   static readonly (KeyModifiers Modifier, PhysicalKey Key)[] ModifierKeys =
+   [
+      (KeyModifiers.Control, PhysicalKey.ControlLeft),
+      (KeyModifiers.Alt, PhysicalKey.AltLeft),
+      (KeyModifiers.Shift, PhysicalKey.ShiftLeft),
+      (KeyModifiers.Meta, PhysicalKey.MetaLeft)
+   ];
+
+   ///<summary>Null when no key types <paramref name="character"/>.</summary>
+   public static (PhysicalKey Key, bool Shift)? FindKey(char character) => character switch
+   {
+      '\n' => (PhysicalKey.Enter, false),
+      '\t' => (PhysicalKey.Tab, false),
+      _    => KeysByCharacter.TryGetValue(character, out var key) ? key : null
+   };
+
+   ///<summary>What <paramref name="key"/> types. Null when it types nothing, such as Enter.</summary>
+   public static string? GetText(PhysicalKey key, bool shift) => key.ToQwertyKeySymbol(shift) is { Length: > 0 } symbol && !symbol.Any(char.IsControl) ? symbol : null;
+
+   public static IEnumerable<PhysicalKey> GetKeys(KeyModifiers modifiers) => ModifierKeys.Where(it => modifiers.HasFlag(it.Modifier)).Select(it => it.Key);
+
+   public static RawInputModifiers GetModifier(PhysicalKey key) => key switch
+   {
+      PhysicalKey.ControlLeft or PhysicalKey.ControlRight => RawInputModifiers.Control,
+      PhysicalKey.AltLeft or PhysicalKey.AltRight         => RawInputModifiers.Alt,
+      PhysicalKey.ShiftLeft or PhysicalKey.ShiftRight     => RawInputModifiers.Shift,
+      PhysicalKey.MetaLeft or PhysicalKey.MetaRight       => RawInputModifiers.Meta,
+      _                                                   => RawInputModifiers.None
+   };
+
+   static Dictionary<char, (PhysicalKey Key, bool Shift)> MapKeys()
+   {
+      var keys = new Dictionary<char, (PhysicalKey Key, bool Shift)>();
+      foreach(var shift in new[] { false, true })
+         foreach(var key in Enum.GetValues<PhysicalKey>().Where(it => !it.ToString().StartsWith("NumPad", StringComparison.Ordinal)))
+            if(GetText(key, shift) is { Length: 1 } text) keys.TryAdd(text[0], (key, shift));
+      return keys;
+   }
+}

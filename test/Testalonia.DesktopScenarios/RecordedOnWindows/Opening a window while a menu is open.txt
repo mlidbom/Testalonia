@@ -1,0 +1,7 @@
+Other is shown
+   A was deactivated
+   the menu closed
+   Other was activated
+   Other opened
+   in the end: active: Other
+   the menu is closed, focused: nothing, selected: One

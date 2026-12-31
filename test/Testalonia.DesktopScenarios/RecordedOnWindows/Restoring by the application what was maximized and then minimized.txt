@@ -1,0 +1,10 @@
+The application restores B
+   B became Normal
+   A was deactivated
+   B was activated
+   B moved to the corner of the screen
+   B became Maximized
+   in the end: active: B; B is Maximized, to the corner of the screen, as large as the screen
+The application restores B again
+   B became Normal
+   in the end: active: B; B is Normal, to the corner of the screen, as large as the screen

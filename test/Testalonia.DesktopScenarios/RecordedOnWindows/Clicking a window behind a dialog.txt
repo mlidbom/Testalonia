@@ -1,0 +1,18 @@
+Dialog is shown for Owner
+   Owner was deactivated
+   Dialog was activated
+   Dialog opened
+   in the end: active: Dialog; Dialog is Normal, to 100, 300, as large as at the start
+The person clicks a button in Owner
+   in the end: active: Dialog; Dialog is Normal, to 100, 300, as large as at the start
+The person clicks the close button of Owner
+   in the end: active: Dialog; Dialog is Normal, to 100, 300, as large as at the start
+The person closes Dialog
+   Dialog was asked to close: WindowClosing
+   Dialog was deactivated
+   Owner was activated
+   Dialog closed
+   in the end: active: Owner
+The person clicks the button in Owner
+   The button was clicked
+   in the end: active: Owner

@@ -43,7 +43,7 @@ public static class PopupScenarios
          var (window, button, menu) = ShowWindowWithMenu(stage);
          stage.Person.Click(button, MouseButton.Right);
          stage.Person.Wait();
-         stage.Do("The person clicks another button of the window", () => stage.Person.Click(((Panel)window.Content!).Children[1]));
+         stage.Do("The person clicks another button of the window", () => stage.Person.ClickWhereItIs(((Panel)window.Content!).Children[1]));
          stage.Record(DescribeMenu(window, menu));
       }),
       new("Switching windows while a menu is open", stage =>

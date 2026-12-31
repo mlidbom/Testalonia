@@ -1,0 +1,4 @@
+The person clicks another button of the window
+   the menu closed
+   in the end: active: A
+   the menu is closed, focused: nothing, selected: One

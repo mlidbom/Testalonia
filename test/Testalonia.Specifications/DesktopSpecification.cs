@@ -1,0 +1,26 @@
+using Avalonia;
+using Avalonia.Controls;
+using Testalonia.DesktopScenarios;
+
+namespace Testalonia.Specifications;
+
+///<summary>A specification of what happens on a desktop. All of them share one, since a process can have only one, and each starts with no window on it.</summary>
+public abstract class DesktopSpecification : IDisposable
+{
+   protected static IDesktop Desktop { get; } = IDesktop.Start(() => AppBuilder.Configure<ScenarioApplication>().UseSkia());
+
+   protected static IMouse Mouse => Desktop.Mouse;
+   protected static IKeyboard Keyboard => Desktop.Keyboard;
+
+   ///<summary>Shows a window with <paramref name="createContent"/>, which runs on the UI thread, at the upper left corner of the screen unless <paramref name="position"/> says otherwise.</summary>
+   protected static Window Show(string title, Func<Control?>? createContent = null, PixelPoint position = default) => Desktop.Run(() =>
+   {
+      var window = new Window { Title = title, Width = 400, Height = 300, Position = position, Content = createContent?.Invoke() };
+      window.Show();
+      return window;
+   });
+
+   protected static TResult Read<TResult>(Func<TResult> read) => Desktop.Run(read);
+
+   public virtual void Dispose() => Desktop.CloseAllWindows();
+}

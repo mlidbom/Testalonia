@@ -6,6 +6,8 @@
     <File Path="Directory.Packages.props" />
     <File Path="README.md" />
   </Folder>
+  <Project Path="src/Testalonia/Testalonia.csproj" />
   <Project Path="test/Testalonia.DesktopScenarios/Testalonia.DesktopScenarios.csproj" />
   <Project Path="test/Testalonia.DesktopScenarios.Recorder/Testalonia.DesktopScenarios.Recorder.csproj" />
+  <Project Path="test/Testalonia.Specifications/Testalonia.Specifications.csproj" />
 </Solution>

@@ -1,0 +1,12 @@
+After switching to B and then to D, the application closes D
+   D was asked to close: WindowClosing, by the application
+   D was deactivated
+   B was activated
+   D closed
+   in the end: active: B
+The person closes the active one
+   B was asked to close: WindowClosing
+   B was deactivated
+   C was activated
+   B closed
+   in the end: active: C

@@ -1,0 +1,13 @@
+The person minimizes A
+   A moved off the screen
+   A became Minimized
+   A was deactivated
+   in the end: active: none; A is Minimized, off the screen, as large as at the start
+The application hides A
+   in the end: no window is shown
+The application shows A again
+   A was activated
+   A moved where it started
+   A became Normal
+   A opened
+   in the end: active: A

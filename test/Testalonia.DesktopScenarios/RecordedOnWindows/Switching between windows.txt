@@ -1,0 +1,10 @@
+The application activates A
+   C was deactivated
+   A was activated
+   in the end: active: A
+The application activates A again
+   in the end: active: A
+The person switches to B
+   A was deactivated
+   B was activated
+   in the end: active: B

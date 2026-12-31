@@ -1,0 +1,12 @@
+A is shown
+   A was activated
+   A opened
+   in the end: active: A
+B is shown
+   A was deactivated
+   B was activated
+   B opened
+   in the end: active: B
+C is shown
+   C, shown without being activated opened
+   in the end: active: B

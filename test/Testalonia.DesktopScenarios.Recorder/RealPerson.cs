@@ -35,6 +35,10 @@ sealed unsafe partial class RealPerson : IPerson
       Click(button);
    }
 
+   public void ClickWhereItIs(Control control) => Click(control);
+
+   public void TryTo(Action action) => action();
+
    public void MoveMouseTo(Control control)
    {
       var center = control.PointToScreen(new Rect(control.Bounds.Size).Center);

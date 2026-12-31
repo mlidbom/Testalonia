@@ -1,0 +1,20 @@
+The person maximizes A
+   A moved to the corner of the screen
+   A became as large as the screen
+   A became Maximized
+   in the end: active: A; A is Maximized, to the corner of the screen, as large as the screen
+The application hides A
+   A was deactivated
+   in the end: no window is shown
+The application shows A again
+   A was activated
+   A moved where it started
+   A became as large as at the start
+   A became Normal
+   A opened
+   in the end: active: A
+The person restores A
+   A moved to the corner of the screen
+   A became as large as the screen
+   A became Maximized
+   in the end: active: A; A is Maximized, to the corner of the screen, as large as the screen
