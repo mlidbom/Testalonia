@@ -11,6 +11,12 @@ public abstract class DesktopSpecification : IDisposable
 
    protected static IDesktop Desktop { get; } = IDesktop.Start(() => AppBuilder.Configure<ScenarioApplication>().UseSkia(), new DesktopOptions { PicturesFolder = PicturesFolder });
 
+   ///<summary>
+   /// With a static constructor, the desktop is started before the first specification runs. Without it, only the first use of <see cref="Desktop"/> starts it, and in a specification that uses<br/>
+   /// Avalonia's Dispatcher.UIThread before that, Avalonia takes the thread of the specification for the UI thread.
+   ///</summary>
+   static DesktopSpecification() {}
+
    protected static IMouse Mouse => Desktop.Mouse;
    protected static IKeyboard Keyboard => Desktop.Keyboard;
 
