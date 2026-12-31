@@ -22,7 +22,7 @@ public interface IDesktop
 
    ///<summary>Starts an application on a desktop, and on a UI thread that runs until the process ends. Avalonia allows one per process.</summary>
    ///<param name="buildApplication">Configures the application, without a windowing subsystem: <c>() => AppBuilder.Configure&lt;App>().UseSkia()</c>.<br/>
-   /// Without a rendering subsystem such as Skia, nothing is drawn, which is faster, and there are no pictures.</param>
+   /// Without a rendering subsystem such as Skia, nothing is drawn, and there are no pictures.</param>
    ///<param name="options">The defaults, when null.</param>
    static IDesktop Start(Func<AppBuilder> buildApplication, DesktopOptions? options = null) => DesktopThread.Start(buildApplication, options ?? new DesktopOptions());
 

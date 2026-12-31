@@ -1,0 +1,87 @@
+# Publishes the package Testalonia when a tag such as v0.1.0 is pushed: requires that CI has passed for the tagged commit, packs it at the tag's version, and publishes it on the
+# Lidbom Solutions feed and as a GitHub release, with that version's section of CHANGELOG.md. How to release: dev_docs/releasing.md.
+#todo: Publish on nuget.org too, as Mavalonia's publish.yml does, once nuget.org has a Trusted Publishing policy for this repository and this file. The user has to create that.
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  ci-has-passed:
+    name: Require that CI has passed for this commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          while true; do
+            runs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" -f head_sha="$GITHUB_SHA" -f event=push --jq '.workflow_runs[] | "\(if .status == "completed" then .conclusion else "unfinished" end) \(.html_url)"')
+            if grep '^success ' <<< "$runs"; then exit 0; fi
+            if ! grep '^unfinished ' <<< "$runs"; then break; fi
+            sleep 10
+          done
+          echo "::error::CI hasn't passed for $GITHUB_SHA, so nothing is published. Its runs: $(tr '\n' ' ' <<< "${runs:-none}"). Once CI has passed, rerun this: gh run rerun $GITHUB_RUN_ID --failed"
+          exit 1
+
+  pack:
+    needs: ci-has-passed
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      notes: ${{ steps.changelog.outputs.changes }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Determine the version from the tag
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+      # It fails when CHANGELOG.md has no section for the version.
+      - name: Get the version's section of the changelog
+        id: changelog
+        uses: mindsers/changelog-reader-action@v2
+        with:
+          version: ${{ steps.version.outputs.version }}
+          validation_level: warn
+      - name: Pack
+        run: dotnet pack src/Testalonia --configuration Release --output artifacts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nuget-package
+          path: artifacts/*.nupkg
+
+  shared-feed:
+    needs: pack
+    uses: mlidbom/nuget-feed/.github/workflows/publish.yml@1cb9ce40f2f24cf4eadf667a9ab8e50b4852a2b6
+    with:
+      artifact: nuget-package
+    secrets:
+      feed-key: ${{ secrets.NUGET_FEED_KEY }}
+
+  github-release:
+    needs: [pack, shared-feed]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: nuget-package
+          path: artifacts
+      - name: Create the GitHub release
+        env:
+          RELEASE_NOTES: ${{ needs.pack.outputs.notes }}
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$RELEASE_NOTES" > RELEASE_NOTES.md
+          gh release create "$GITHUB_REF_NAME" ./artifacts/*.nupkg --title "${{ needs.pack.outputs.version }}" --notes-file RELEASE_NOTES.md

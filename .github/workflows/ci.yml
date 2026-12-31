@@ -1,0 +1,59 @@
+# Builds Testalonia and runs its specifications, on the oldest version of Avalonia that it supports and on the newest, for every push to a branch.
+# A tag such as v0.1.0 starts publish.yml instead, which publishes only a commit that has passed here.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags-ignore: ['v*']
+    paths-ignore: ['.aigents/**']
+  pull_request:
+  workflow_dispatch:
+
+# A push to a branch cancels the run of the commit before it. On main, none is cancelled: publish.yml can't publish a commit whose run was.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  specifications:
+    name: Avalonia ${{ matrix.avalonia }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false # So that a run shows all that fails.
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        # The first is the one in Directory.Packages.props, which the package depends on. The other is the newest. Raise it when a new one comes.
+        avalonia: ['12.1.5', '12.2.2']
+    env:
+      AvaloniaVersion: ${{ matrix.avalonia }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # MinVer takes the version from the tags.
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Build
+        run: dotnet build Testalonia.slnx --configuration Release -p:EnableWindowsTargeting=true
+      - name: Specifications
+        run: dotnet run --project test/Testalonia.Specifications --configuration Release --no-build
+      - name: Specifications in Avalonia's test session
+        if: ${{ !cancelled() }}
+        run: dotnet run --project test/Testalonia.Specifications.UsingHeadlessUnitTestSession --configuration Release --no-build
+      - name: Specifications of what Avalonia.Headless lacks
+        if: ${{ !cancelled() }}
+        run: dotnet run --project test/Testalonia.Specifications.AvaloniaGaps --configuration Release --no-build
+      - name: Pack
+        run: dotnet pack src/Testalonia --configuration Release --output artifacts
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: pictures-${{ matrix.os }}-${{ matrix.avalonia }}
+          path: test/**/DesktopPictures
