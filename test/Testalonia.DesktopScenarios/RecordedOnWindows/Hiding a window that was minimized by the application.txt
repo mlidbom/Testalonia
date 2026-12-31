@@ -1,0 +1,13 @@
+The application minimizes B
+   B became Minimized
+   B moved off the screen
+   B was deactivated
+   A was activated
+   in the end: active: A; B is Minimized, off the screen, as large as at the start
+The application hides B
+   in the end: active: A
+The application shows B again
+   A was deactivated
+   B was activated
+   B opened
+   in the end: active: B; B is Minimized, off the screen, as large as at the start

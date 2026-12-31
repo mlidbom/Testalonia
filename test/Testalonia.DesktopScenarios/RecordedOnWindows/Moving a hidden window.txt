@@ -1,0 +1,11 @@
+The application hides A
+   A was deactivated
+   in the end: no window is shown
+The application moves and resizes the hidden A
+   A moved to 300, 250
+   in the end: no window is shown
+The application shows A again
+   A became 500 x 350
+   A was activated
+   A opened
+   in the end: active: A; A is Normal, to 300, 250, 500 x 350

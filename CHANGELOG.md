@@ -4,6 +4,14 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-31
+
+### Fixed
+
+- A hidden window that is shown again has the state that the application has set last, as on Windows. It always was in its
+  normal state.
+- A window that the application has moved or resized while it was hidden is there, and has that size, when it's shown again.
+
 ## [0.2.0] - 2026-12-31
 
 ### Added

@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Testalonia._private.AvaloniaInternals;
 using Testalonia._private.Threading;
@@ -62,6 +63,7 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
       window.Deactivated += (_, _) => OnDeactivated(managed);
       window.PropertyChanged += (_, change) =>
       {
+         if(change.Property == Visual.IsVisibleProperty && !window.IsVisible) managed.Placement.OnHidden();
          if(change.Property == Window.WindowStateProperty) OnStateChanged(managed, (WindowState)change.OldValue!, (WindowState)change.NewValue!);
       };
    }

@@ -1,12 +1,13 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform;
+using Testalonia._private.AvaloniaInternals;
 using Testalonia._private.Threading;
 
 namespace Testalonia._private.Windows;
 
 ///<summary>The state of a window with the position and the size that Windows gives it in that state, and what Windows remembers in order to restore it.</summary>
-sealed class WindowPlacement(Window window, UiThread uiThread)
+sealed class WindowPlacement(Window window, PlatformWindowMembers platformWindowMembers, UiThread uiThread)
 {
    ///<summary>Where Windows puts a minimized window.</summary>
    static readonly PixelPoint OffScreen = new(-32000, -32000);
@@ -38,6 +39,12 @@ sealed class WindowPlacement(Window window, UiThread uiThread)
    ///</summary>
    bool _ignoresNormalState;
 
+   WindowState _stateWhenHidden;
+   Size _sizeWhenHidden;
+
+   ///<summary>The state that the application has set last, whatever the person has done to the window since.</summary>
+   WindowState StateSetByApplication => _ignoresNormalState ? WindowState.Normal : platformWindowMembers.GetLastSetState(window.PlatformImpl!);
+
    WindowBounds CurrentBounds => new(window.Position, window.ClientSize);
 
    Screen Screen => window.Screens.ScreenFromPoint(_normalBounds?.Position ?? window.Position) ?? window.Screens.Primary!;
@@ -54,13 +61,21 @@ sealed class WindowPlacement(Window window, UiThread uiThread)
       SetState(WindowState.Normal);
    }
 
-   ///<summary>Windows shows a hidden window in its normal state and where it was in that, whatever state it was hidden in, and whether or not it was snapped.</summary>
+   public void OnHidden() => (_stateWhenHidden, _sizeWhenHidden) = (window.WindowState, window.ClientSize);
+
+   ///<summary>
+   /// Shows a window that was hidden in the state that the application has set last, before or after hiding it. It's no longer snapped. If the application has resized it meanwhile, it has the new size in its<br/>
+   /// normal state. If the application has moved it, it's there in its normal state, but only when it was hidden in that state.
+   ///</summary>
    public void OnShownAgain()
    {
-      if(window.WindowState == WindowState.Normal && CurrentBounds != _snappedBounds) return;
+      if(_stateWhenHidden == WindowState.Normal) RememberNormalBounds();
+      else if(window.ClientSize != _sizeWhenHidden && _normalBounds is not null) _normalBounds = _normalBounds with { ClientSize = window.ClientSize };
       _snappedBounds = null;
-      ApplyBounds(WindowState.Normal);
-      SetState(WindowState.Normal);
+      var state = StateSetByApplication;
+      _ignoresNormalState = false;
+      ApplyBounds(state);
+      SetState(state);
    }
 
    ///<summary>Changes the state as Windows does, for the person or on its own: the position and the size first.</summary>
@@ -72,9 +87,10 @@ sealed class WindowPlacement(Window window, UiThread uiThread)
       SetState(state);
    }
 
-   ///<summary>For a window that has its new position and size already.</summary>
+   ///<summary>For a window that has its new position and size already. Doesn't count as set by the application.</summary>
    void SetState(WindowState state)
    {
+      var stateSetByApplication = platformWindowMembers.GetLastSetState(window.PlatformImpl!);
       _hasBoundsOfNewState = true;
       try
       {
@@ -83,6 +99,7 @@ sealed class WindowPlacement(Window window, UiThread uiThread)
       finally
       {
          _hasBoundsOfNewState = false;
+         if(window.PlatformImpl is {} platformWindow) platformWindowMembers.SetLastSetState(platformWindow, stateSetByApplication);
       }
    }
 

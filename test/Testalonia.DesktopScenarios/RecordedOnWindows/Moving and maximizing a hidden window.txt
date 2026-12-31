@@ -1,0 +1,21 @@
+The application hides A
+   A was deactivated
+   in the end: no window is shown
+The application moves and resizes the hidden A
+   A moved to 300, 250
+   in the end: no window is shown
+The application maximizes the hidden A
+   A became Maximized
+   in the end: no window is shown
+The application shows A again
+   A became 500 x 350
+   A was activated
+   A moved to the corner of the screen
+   A became as large as the screen
+   A opened
+   in the end: active: A; A is Maximized, to the corner of the screen, as large as the screen
+The person restores A
+   A moved to 300, 250
+   A became 500 x 350
+   A became Normal
+   in the end: active: A; A is Normal, to 300, 250, 500 x 350

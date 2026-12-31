@@ -32,7 +32,10 @@ or hides, minimized windows go to another place, and the mouse and the keyboard 
 - **Switching to an owned window brings its owner along,** in front of other windows. Showing an owned window doesn't.
 - **Minimized windows** are at (-32000, -32000) and keep their size. A maximized one is maximized again when it's restored,
   also when the application sets its state to normal.
-- **A hidden window** is in its normal state when it's shown again, also if it was maximized or minimized.
+- **A hidden window that is shown again** has the state that the application has set last, before or after it was hidden. What
+  the person did to its state in between doesn't count: one that only the person has maximized is in its normal state then.
+- **A hidden window that the application resizes** has the new size in its normal state. One that it moves is there, but only if
+  it was in its normal state when it was hidden.
 - **A snapped window** is in its normal state. It's snapped again when it's restored after it was minimized. But after it was
   maximized, or hidden and shown again, it's back where it was before it was snapped.
 - **When the person changes the state of a window,** its position and size change before `WindowState`. When the application

@@ -14,7 +14,7 @@ sealed class ManagedWindow
    public ManagedWindow(Window window, PlatformWindowMembers platformWindowMembers, UiThread uiThread, Action<ManagedWindow> onPlatformActivated)
    {
       Window = window;
-      Placement = new WindowPlacement(window, uiThread);
+      Placement = new WindowPlacement(window, platformWindowMembers, uiThread);
       var platformWindow = window.PlatformImpl!;
       _raiseActivated = platformWindowMembers.GetActivated(platformWindow)!;
       _raiseDeactivated = platformWindowMembers.GetDeactivated(platformWindow)!;
