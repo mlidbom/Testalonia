@@ -1,13 +1,14 @@
 namespace Testalonia;
 
 ///<summary>
-/// The application threw an exception on the UI thread before the call that throws this, with nobody there to catch it, such as in what it loads in the background. The call has probably nothing to do with it.
+/// Before the call that throws this, the application threw an unhandled exception on the UI thread, such as in code that loads data in the background.<br/>
+/// The call was not executed and can be retried.
 ///</summary>
-///<remarks><see cref="Exception.InnerException"/> is what the application threw. It's an <see cref="AggregateException"/> when it threw several.</remarks>
+///<remarks><see cref="Exception.InnerException"/> is the exception that the application threw, or an <see cref="AggregateException"/> of them when it threw several.</remarks>
 public sealed class EarlierUnhandledException : Exception
 {
-   ///<param name="thrown">What the application threw: at least one.</param>
+   ///<param name="thrown">The unhandled exceptions that the application threw: at least one.</param>
    internal EarlierUnhandledException(IReadOnlyList<Exception> thrown)
-      : base($"The application threw {(thrown.Count == 1 ? thrown[0].GetType().Name : $"{thrown.Count} exceptions")} on the UI thread before this call, while no specification was waiting for it. It probably has nothing to do with this call.",
+      : base($"Before this call, the application threw {(thrown.Count == 1 ? $"an unhandled {thrown[0].GetType().Name}" : $"{thrown.Count} unhandled exceptions")} on the UI thread. This call was not executed and can be retried.",
              thrown.Count == 1 ? thrown[0] : new AggregateException(thrown)) {}
 }

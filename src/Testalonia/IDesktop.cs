@@ -16,8 +16,10 @@ namespace Testalonia;
 /// There are two ways to get one:<br/>
 /// - <see cref="Start"/> runs the application on a UI thread of its own, as a real one does. Every member can then be used from any thread.<br/>
 /// - <see cref="AppBuilderExtensions.UseTestalonia"/>, where something else runs the UI thread, such as Avalonia's <see cref="HeadlessUnitTestSession"/>. The members must then be used on that thread.<br/>
-/// <b>What the application throws on the UI thread, with nobody there to catch it,</b> would end a real application. After <see cref="Start"/>, the next call to any member throws it instead, in an<br/>
-/// <see cref="EarlierUnhandledException"/>. <see cref="WaitUntil"/> and <see cref="WaitUntilIdle"/> throw it as it is.
+/// <b>An unhandled exception that the application throws on the UI thread</b> would end a real application. After <see cref="Start"/>, a member throws it instead:<br/>
+/// - The member that is being executed throws the exception as it is.<br/>
+/// - When none is, the next member that is called throws it in an <see cref="EarlierUnhandledException"/>. That call was not executed and can be retried.<br/>
+/// - <see cref="WaitUntil"/> and <see cref="WaitUntilIdle"/> throw it as it is in both cases.
 ///</remarks>
 public interface IDesktop
 {
@@ -88,7 +90,8 @@ public interface IDesktop
 
    ///<summary>
    /// Waits until the application has done all that is waiting to be done on the UI thread, has laid out its windows, and has drawn them. <see cref="Mouse"/> and <see cref="Keyboard"/> do it after all that they do.<br/>
-   /// It's for a specification that changes something itself, in <see cref="Run(Action)"/>, and then reads what comes of it, such as the size of a control.
+   /// It's for a specification that changes something itself, in <see cref="Run(Action)"/>, and then reads what comes of it, such as the size of a control.<br/>
+   /// Can also be called on the UI thread, such as inside <see cref="Run(Action)"/>.
    ///</summary>
    ///<remarks>It doesn't wait for what the application does on other threads, for its timers, or for its animations. <see cref="WaitUntil"/> does.</remarks>
    ///<exception cref="Exception">What the application throws on the UI thread meanwhile, or has thrown there since the last call, with nobody there to catch it.</exception>

@@ -7,13 +7,6 @@ namespace Testalonia.Specifications.UnhandledExceptions;
 
 public class When_the_application_throws_while_no_specification_waits : UnhandledExceptionSpecification
 {
-   ///<summary>Has the application throw <paramref name="exception"/>, and returns when it has, without calling the <see cref="IDesktop"/>, which would throw it.</summary>
-   static void ThrowInApplication(Exception exception)
-   {
-      Dispatcher.UIThread.Post(() => throw exception);
-      Dispatcher.UIThread.InvokeAsync(() => {}, DispatcherPriority.Background).GetTask().Wait();
-   }
-
    static EarlierUnhandledException CatchFromNextCall() => Invoking(() => Desktop.Run(() => {})).Must().Throw<EarlierUnhandledException>().Which;
 
    public class one_time : When_the_application_throws_while_no_specification_waits
@@ -21,7 +14,7 @@ public class When_the_application_throws_while_no_specification_waits : Unhandle
       public one_time() => ThrowInApplication(new NotSupportedException("from the application"));
 
       [XF] public void the_next_call_throws_that_it_happened_before() =>
-         CatchFromNextCall().Message.Must().Be("The application threw NotSupportedException on the UI thread before this call, while no specification was waiting for it. It probably has nothing to do with this call.");
+         CatchFromNextCall().Message.Must().Be("Before this call, the application threw an unhandled NotSupportedException on the UI thread. This call was not executed and can be retried.");
 
       [XF] public void the_exception_of_the_application_is_in_what_it_throws() => CatchFromNextCall().InnerException!.Message.Must().Be("from the application");
 
@@ -30,10 +23,13 @@ public class When_the_application_throws_while_no_specification_waits : Unhandle
 
       [XF] public void a_wait_until_the_application_is_idle_throws_the_exception_of_the_application_itself() => Invoking(() => Desktop.WaitUntilIdle()).Must().Throw<NotSupportedException>();
 
-      [XF] public void the_desktop_can_be_used_after_that_call()
+      [XF] public void the_next_call_is_not_executed_and_can_be_retried()
       {
-         CatchFromNextCall();
-         Read(() => 42).Must().Be(42);
+         var executions = 0;
+         Invoking(() => Desktop.Run(() => executions++)).Must().Throw<EarlierUnhandledException>();
+         executions.Must().Be(0);
+         Desktop.Run(() => executions++);
+         executions.Must().Be(1);
       }
    }
 
@@ -48,7 +44,7 @@ public class When_the_application_throws_while_no_specification_waits : Unhandle
       [XF] public void both_exceptions_of_the_application_are_in_what_the_next_call_throws()
       {
          var thrown = CatchFromNextCall();
-         thrown.Message.Must().StartWith("The application threw 2 exceptions on the UI thread before this call");
+         thrown.Message.Must().Be("Before this call, the application threw 2 unhandled exceptions on the UI thread. This call was not executed and can be retried.");
          ((AggregateException)thrown.InnerException!).InnerExceptions.Select(it => it.Message).Must().SequenceEqual(["the first", "the second"]);
       }
    }
@@ -58,7 +54,7 @@ public class When_the_application_throws_while_no_specification_waits : Unhandle
       [XF] public void the_next_call_throws_that_it_was_one()
       {
          ThrowInApplication(new AggregateException(new NotSupportedException(), new NotSupportedException()));
-         CatchFromNextCall().Message.Must().StartWith("The application threw AggregateException on the UI thread before this call");
+         CatchFromNextCall().Message.Must().StartWith("Before this call, the application threw an unhandled AggregateException on the UI thread.");
       }
    }
 

@@ -49,9 +49,12 @@ beside an open menu.
 
 ## What the application throws
 
-An exception that the application throws during a call, and doesn't catch, comes out of that call. One that it throws while no
-test is calling it, such as in what it loads in the background, comes out of the next call, in an `EarlierUnhandledException`
-that tells so. `WaitUntil` and `WaitUntilIdle` throw both as they are.
+When the application throws an unhandled exception on the UI thread, a call to the `IDesktop` throws it:
+
+- **During a call,** that call throws the exception as it is.
+- **Between two calls,** such as in code that loads data in the background, the next call throws it in an
+  `EarlierUnhandledException`. That call was not executed and can be retried.
+- **`WaitUntil` and `WaitUntilIdle`** throw it as it is in both cases.
 
 ## Two ways to start
 

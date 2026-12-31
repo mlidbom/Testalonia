@@ -4,6 +4,20 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.3.1] - 2027-01-01
+
+### Changed
+
+- **The message of `EarlierUnhandledException`** now states that the call was not executed and can be retried: "Before this call,
+  the application threw an unhandled NotSupportedException on the UI thread. This call was not executed and can be retried."
+- The documentation of `IDesktop.WaitUntilIdle` states that it can also be called on the UI thread, such as inside `IDesktop.Run`.
+
+### Fixed
+
+- `IMenu.Choose` with the text of an item in a submenu throws an exception that the application throws during the call as it is.
+  When the application threw it between two of the clicks, `IMenu.Choose` threw it in an `EarlierUnhandledException`, although it
+  had already clicked an item.
+
 ## [0.3.0] - 2026-12-31
 
 ### Added

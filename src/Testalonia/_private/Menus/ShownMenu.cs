@@ -6,6 +6,10 @@ using Testalonia._private.SystemBX;
 
 namespace Testalonia._private.Menus;
 
+///<remarks>
+/// <see cref="Choose"/> and <see cref="OpenSubmenu"/> are each executed in one <see cref="IDesktop.Run(Action)"/>. In several, an exception that the application throws because of one step would be<br/>
+/// thrown by the next in an <see cref="EarlierUnhandledException"/>, which is only for exceptions from before the call.
+///</remarks>
 ///<param name="desktop">The desktop that it's on.</param>
 ///<param name="popups">The popups that are open there, in which its submenus open.</param>
 ///<param name="name">What it's called in messages, such as "the open menu".</param>
@@ -22,21 +26,21 @@ sealed class ShownMenu(IDesktop desktop, OpenPopups popups, string name, Control
          ? new ShownMenu(desktop, popups, "the open menu", menu)
          : null;
 
-   public void Choose(string text, params IReadOnlyList<string> submenuTexts)
+   public void Choose(string text, params IReadOnlyList<string> submenuTexts) => desktop.Run(() =>
    {
       if(submenuTexts.Count == 0) desktop.Mouse.Click(GetEnabledItem(text));
       else OpenSubmenu(text).Choose(submenuTexts[0], [..submenuTexts.Skip(1)]);
-   }
+   });
 
-   public IMenu OpenSubmenu(string text)
+   public IMenu OpenSubmenu(string text) => desktop.Run(() =>
    {
       var item = GetEnabledItem(text);
-      if(!desktop.Run(() => item.HasSubMenu)) throw new ImpossibleUserActionException($"The item \"{text}\" of {name} has no submenu.");
-      if(!desktop.Run(() => item.IsSubMenuOpen)) desktop.Mouse.Click(item);
+      if(!item.HasSubMenu) throw new ImpossibleUserActionException($"The item \"{text}\" of {name} has no submenu.");
+      if(!item.IsSubMenuOpen) desktop.Mouse.Click(item);
       Control? submenu = null;
       desktop.WaitUntil(() => (submenu = FindOpenSubmenu(item)) is not null, $"the submenu \"{text}\" of {name} was open");
       return new ShownMenu(desktop, popups, $"the submenu \"{text}\"", submenu!);
-   }
+   });
 
    ///<summary>What the items of the submenu of <paramref name="item"/> are in. Null until it's open, and its items have their places.</summary>
    PopupRoot? FindOpenSubmenu(MenuItem item)
