@@ -30,10 +30,19 @@ sealed class ManagedWindow
    public bool IsShown => Window.IsVisible;
 
    ///<summary>Windows takes the windows that a minimized window owns off the screen too.</summary>
-   public bool IsOnScreen => IsShown && !GetSelfAndOwners(Window).Any(it => it is { IsVisible: true, WindowState: WindowState.Minimized });
+   public bool IsOnScreen => IsShown && !SelfAndOwners.Any(it => it is { IsVisible: true, WindowState: WindowState.Minimized });
 
    ///<summary>Whether it stays in front of the windows that aren't topmost. Windows keeps those that a topmost window owns there too.</summary>
-   public bool IsTopmost => GetSelfAndOwners(Window).Any(it => it.Topmost);
+   public bool IsTopmost => SelfAndOwners.Any(it => it.Topmost);
+
+   ///<summary>The window, its owner, the owner of that, and so on.</summary>
+   public IEnumerable<Window> SelfAndOwners
+   {
+      get
+      {
+         for(var window = Window; window is not null; window = window.Owner as Window) yield return window;
+      }
+   }
 
    ///<summary>Whether the application is showing it for the second time or later, after hiding it.</summary>
    public bool IsShownAgain { get; set; }
@@ -62,9 +71,4 @@ sealed class ManagedWindow
 
    ///<summary>Has the application close the window, which it can refuse.</summary>
    public void RequestClose() => _requestClose(WindowCloseReason.WindowClosing);
-
-   static IEnumerable<Window> GetSelfAndOwners(Window window)
-   {
-      for(var current = window; current is not null; current = current.Owner as Window) yield return current;
-   }
 }

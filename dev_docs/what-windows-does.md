@@ -27,6 +27,9 @@ or hides, minimized windows go to another place, and the mouse and the keyboard 
 - **The active window is hidden or minimized:** the next window in front becomes active, not the owner. If there is none, no
   window is active.
 - **The old window is deactivated** before the new one is activated.
+- **An owned window is always in front of its owner,** also when it isn't activated, and when only the owner is topmost.
+- **A window that is shown is in front of all others,** also when it isn't activated because `ShowActivated` is false.
+- **Switching to an owned window brings its owner along,** in front of other windows. Showing an owned window doesn't.
 - **Minimized windows** are at (-32000, -32000) and keep their size. A maximized one is maximized again when it's restored,
   also when the application sets its state to normal.
 - **A hidden window** is in its normal state when it's shown again, also if it was maximized or minimized.

@@ -1,0 +1,8 @@
+Dialog is shown
+   Owner was deactivated
+   Dialog was activated
+   Dialog opened
+   in the end: active: Dialog
+The person clicks where both are
+   The button in Dialog was clicked
+   in the end: active: Dialog

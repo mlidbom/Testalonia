@@ -1,0 +1,9 @@
+The person switches to Owner
+   Other was deactivated
+   Owner was activated
+   in the end: active: Owner
+The person clicks where all three are
+   Owner was deactivated
+   Owned was activated
+   The button in Owned was clicked
+   in the end: active: Owned

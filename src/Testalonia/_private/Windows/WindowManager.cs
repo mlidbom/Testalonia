@@ -19,11 +19,22 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
    ///<summary>Activates <paramref name="window"/> and brings it to the front. The one that was active is deactivated first.</summary>
    public void Activate(ManagedWindow window)
    {
-      if(!window.IsShown) return; // The application closed or hid it before the platform got to activate it.
-      _zOrder.BringToFront(window);
+      _zOrder.RaiseWithOwners(window);
+      MakeActive(window);
+   }
+
+   void MakeActive(ManagedWindow window)
+   {
       if(window.Window.IsActive) return;
       foreach(var active in _zOrder.FromFront.Where(it => it.Window.IsActive).ToList()) active.Deactivate();
       window.Activate();
+   }
+
+   ///<summary>Called when the headless platform has activated the window, some time after the application asked for it or showed the window.</summary>
+   void OnPlatformActivated(ManagedWindow window)
+   {
+      var isTooLate = !window.IsShown || window.Window.IsActive;
+      if(!isTooLate) Activate(window);
    }
 
    ///<summary>Has the application close each window, which it can refuse.</summary>
@@ -45,8 +56,8 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
    ///<summary>Listens to the events of the window itself, and not of its class, so that the application's handlers get them first.</summary>
    void Manage(Window window)
    {
-      var managed = new ManagedWindow(window, platformWindowMembers, uiThread, Activate);
-      _zOrder.AddInFront(managed);
+      var managed = new ManagedWindow(window, platformWindowMembers, uiThread, OnPlatformActivated);
+      _zOrder.Raise(managed);
       window.Opened += (_, _) => OnShown(managed);
       window.Deactivated += (_, _) => OnDeactivated(managed);
       window.PropertyChanged += (_, change) =>
@@ -57,9 +68,8 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
 
    void OnShown(ManagedWindow window)
    {
-      if(window.Window.ShowActivated) Activate(window);
-      else if(Find(window.Window.Owner as Window) is {} owner) _zOrder.MoveInFrontOf(window, owner);
-      else if(Active is {} active) _zOrder.MoveBehind(window, active);
+      _zOrder.Raise(window); // Also in front of the active window, when it isn't activated itself.
+      if(window.Window.ShowActivated) MakeActive(window);
 
       var state = window.Window.WindowState;
       if(state == WindowState.Normal) return;

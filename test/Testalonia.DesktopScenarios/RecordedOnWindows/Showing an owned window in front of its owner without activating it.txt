@@ -1,0 +1,8 @@
+Owned is shown
+   Owned opened
+   in the end: active: Owner
+The person clicks where both are
+   Owner was deactivated
+   Owned was activated
+   The button in Owned was clicked
+   in the end: active: Owned

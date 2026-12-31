@@ -12,28 +12,19 @@ sealed class WindowZOrder
    ///<summary>Those that are shown. One that is topmost, or that a topmost one owns, is in front of all others.</summary>
    public IEnumerable<ManagedWindow> ShownFromFront => FromFront.Where(it => it.IsShown).OrderByDescending(it => it.IsTopmost);
 
-   public void AddInFront(ManagedWindow window) => _fromBack.Add(window);
-
    public void Remove(Window window) => _fromBack.RemoveAll(it => it.Window == window);
 
-   ///<summary>The windows that it owns come along, because an owned window is always in front of its owner. Its own owner stays where it is.</summary>
-   public void BringToFront(ManagedWindow window)
+   ///<summary>As Windows does with a window that is shown: only the windows that it owns come along, because an owned window is always in front of its owner.</summary>
+   public void Raise(ManagedWindow window)
    {
       _fromBack.Remove(window);
       _fromBack.Add(window);
-      foreach(var owned in _fromBack.Where(it => it.Window.Owner == window.Window).ToList()) BringToFront(owned);
+      foreach(var owned in _fromBack.Where(it => it.Window.Owner == window.Window).ToList()) Raise(owned);
    }
 
-   ///<summary>In front of its owner, but behind all that are in front of that already.</summary>
-   public void MoveInFrontOf(ManagedWindow window, ManagedWindow owner)
+   ///<summary>As Windows does with a window that becomes the active one: its owners come along too.</summary>
+   public void RaiseWithOwners(ManagedWindow window)
    {
-      _fromBack.Remove(window);
-      _fromBack.Insert(_fromBack.IndexOf(owner) + 1, window);
-   }
-
-   public void MoveBehind(ManagedWindow window, ManagedWindow other)
-   {
-      _fromBack.Remove(window);
-      _fromBack.Insert(_fromBack.IndexOf(other), window);
+      foreach(var it in window.SelfAndOwners.Reverse().Select(it => _fromBack.SingleOrDefault(managed => managed.Window == it)).OfType<ManagedWindow>()) Raise(it);
    }
 }
