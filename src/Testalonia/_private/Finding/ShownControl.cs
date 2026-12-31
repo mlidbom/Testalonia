@@ -28,6 +28,7 @@ sealed class ShownControl<TControl> where TControl : Control
 
    public TControl Control { get; }
 
+   //refactor: VisualDescriber.GetText has another rule for the text that names a control. A button that shows "×" and has the tooltip "Close" is "Close" here, and "×" there.
    ///<summary>The text that a person would call it by. Null when it has none.</summary>
    public string? Text => new[] { ShowsWords ? _wholeText : null, _toolTip, _name, _wholeText }.FirstOrDefault(it => !string.IsNullOrEmpty(it));
 

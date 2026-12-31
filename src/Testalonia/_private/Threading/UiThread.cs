@@ -87,6 +87,8 @@ sealed class UiThread(Dispatcher dispatcher, ApplicationFailures? failures)
          throw new InvalidOperationException($"This must be called on the UI thread, such as in HeadlessUnitTestSession.Dispatch, because Testalonia doesn't run that thread. To use the desktop from any thread, start the application with {nameof(IDesktop)}.{nameof(IDesktop.Start)}.");
 
       var result = dispatcher.Invoke(function);
+      //bug: For Run, this can throw as it is what the application threw before the function ran: after ThrowEarlierIfAny, while Dispatcher.Invoke still waited for its turn.
+      //   IDesktop promises an EarlierUnhandledException for that. For RunWait, it's right.
       failures.ThrowIfAny();
       return result;
    }
