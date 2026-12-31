@@ -282,6 +282,17 @@ public static class WindowScenarios
          stage.Do("The person switches to Owned", () => stage.Person.SwitchTo(owned));
          stage.Do("The person clicks where Owner and Other are, and Owned isn't", () => stage.Person.ClickAt(InFirstTwoWindows));
       }),
+      new("Work that is posted while a window changes its state", stage =>
+      {
+         var window = stage.Show("A")[0];
+         window.PositionChanged += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => stage.Record($"The posted work finds A {window.WindowState}"));
+         stage.Do("The person maximizes A", () => stage.Person.ClickMaximizeButton(window));
+         stage.Do("The person minimizes A", () => stage.Person.ClickMinimizeButton(window));
+         stage.Do("The person restores A", () => stage.Person.Restore(window));
+         stage.Do("The person restores A again", () => stage.Person.Restore(window));
+         stage.Do("The application maximizes A", () => window.WindowState = WindowState.Maximized);
+         stage.Do("The application restores A", () => window.WindowState = WindowState.Normal);
+      }),
       new("Moving and resizing by the application", stage =>
       {
          var window = stage.Show("A")[0];

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using Compze.Must;
 using Compze.xUnitBDD;
 using static Compze.Must.MustActions;
@@ -73,5 +74,34 @@ public class When_a_person_uses_the_frame_of_a_window : DesktopSpecification
    {
       _frame.ClickCloseButton();
       Invoking(() => _frame.ClickCloseButton()).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Be("A person can't close the window \"A window\": it isn't shown.");
+   }
+
+   [XF] public void work_that_the_application_posts_while_the_window_is_maximized_finds_it_maximized()
+   {
+      List<(WindowState State, Size Size)> found = [];
+      Desktop.Run(() => _window.PositionChanged += (_, _) => Dispatcher.UIThread.Post(() => found.Add((_window.WindowState, _window.ClientSize)), DispatcherPriority.Background));
+      _frame.ClickMaximizeButton();
+      found.Must().SequenceEqual([(WindowState.Maximized, new Size(1920, 1257))]);
+   }
+
+   [XF] public void the_window_can_be_snapped_to_either_half_of_the_screen()
+   {
+      _frame.SnapToLeftHalf();
+      var left = Read(() => (_window.Position.X, _window.ClientSize.Width));
+      _frame.SnapToRightHalf();
+      var right = Read(() => (_window.Position.X, _window.ClientSize.Width));
+      (left, right).Must().Be(((-8, 960.0), (952, 960.0)));
+   }
+
+   [XF] public void a_snapped_window_that_is_then_moved_is_shown_again_where_it_was_moved_to()
+   {
+      _frame.SnapToRightHalf();
+      _frame.MoveTo(new PixelPoint(300, 200));
+      Desktop.Run(() =>
+      {
+         _window.Hide();
+         _window.Show();
+      });
+      Read(() => _window.Position).Must().Be(new PixelPoint(300, 200));
    }
 }

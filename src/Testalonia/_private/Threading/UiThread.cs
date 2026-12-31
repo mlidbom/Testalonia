@@ -51,6 +51,12 @@ sealed class UiThread(Dispatcher dispatcher, ApplicationFailures? failures)
       }
    }
 
+   ///<summary>
+   /// Lets Avalonia's headless platform finish the resizing of a window, which it posts, and the real platform doesn't. Nothing else that is posted runs, so that the application<br/>
+   /// doesn't see a window that has its new size but not yet its new state. Called on the thread.
+   ///</summary>
+   public void FinishResizing() => dispatcher.RunJobs(DispatcherPriority.Send);
+
    ///<summary>Lets the application run for <paramref name="time"/> as it does when nobody touches it, with its timers and what comes back from other threads. Called on the thread.</summary>
    public void Pump(TimeSpan time)
    {

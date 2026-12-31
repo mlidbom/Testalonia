@@ -122,7 +122,8 @@ sealed class WindowPlacement(Window window, UiThread uiThread)
          window.Height = clientSize.Height;
       }
 
-      uiThread.Settle(); // Avalonia passes the size on to the window as it lays it out.
+      window.UpdateLayout(); // This is when Avalonia passes the size on to its platform.
+      uiThread.FinishResizing();
    }
 
    void RememberWhatToRestore(WindowState before, WindowState after)
