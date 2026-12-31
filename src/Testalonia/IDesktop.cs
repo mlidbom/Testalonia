@@ -59,6 +59,7 @@ public interface IDesktop
    void WaitUntil(Func<bool> condition, string description, TimeSpan? timeout = null, Func<string>? getDetails = null);
 
    ///<summary>Runs <paramref name="function"/> on the UI thread, and returns its result. Runs it at once when called on that thread.</summary>
+   ///<remarks>Avalonia itself catches what a handler of a <c>DispatcherTimer</c> throws, and tells nobody. That is so in every application, and a specification can't see it either.</remarks>
    ///<exception cref="Exception">What <paramref name="function"/> throws, or what the application has thrown on the UI thread since the last call, with nobody there to catch it.</exception>
    TResult Run<TResult>(Func<TResult> function);
 

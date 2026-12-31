@@ -1,0 +1,97 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Threading;
+using Compze.Must;
+using Compze.xUnitBDD;
+using static Compze.Must.MustActions;
+
+namespace Testalonia.Specifications.Waiting;
+
+public class When_a_specification_waits : DesktopSpecification
+{
+   [XF] public void the_timers_of_the_application_run()
+   {
+      var ticks = 0;
+      Desktop.Run(() => DispatcherTimer.Run(() => ++ticks < 3, TimeSpan.FromMilliseconds(10)));
+      Desktop.WaitUntil(() => ticks == 3, "the timer ran");
+   }
+
+   [XF] public void what_comes_back_from_other_threads_is_done()
+   {
+      var text = "";
+      Desktop.Run(() => { _ = LoadAsync(); });
+      Desktop.WaitUntil(() => text == "loaded", "the text was loaded");
+
+      async Task LoadAsync() => text = await Task.Run(() => "loaded");
+   }
+
+   [XF] public void animations_run()
+   {
+      var window = Show("Animated", () => new Border { Opacity = 0, Transitions = [new Avalonia.Animation.DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(100) }] });
+      var border = Read(() => (Border)window.Content!);
+      Desktop.Run(() => border.Opacity = 1);
+      Read(() => border.Opacity).Must().BeLessThan(1);
+      Desktop.WaitUntil(() => border.Opacity == 1, "the animation ended");
+   }
+
+   [XF] public void it_can_wait_on_the_UI_thread_too() => Desktop.Run(() =>
+   {
+      var hasRun = false;
+      DispatcherTimer.RunOnce(() => hasRun = true, TimeSpan.FromMilliseconds(20));
+      Desktop.WaitUntil(() => hasRun, "the timer ran");
+   });
+
+   public class in_vain : When_a_specification_waits
+   {
+      readonly string _message;
+
+      public in_vain()
+      {
+         Show("The document");
+         _message = Invoking(() => Desktop.WaitUntil(() => false, "the document was saved", TimeSpan.FromMilliseconds(50), () => "Saved so far: 3 of 5 pages.")).Must().Throw<TimeoutException>().Which.Message;
+      }
+
+      [XF] public void the_exception_tells_what_was_waited_for() => _message.Must().StartWith("Waited in vain until the document was saved, for 0.1 seconds.");
+      [XF] public void it_tells_the_details_that_the_specification_gives() => _message.Must().Contain("Saved so far: 3 of 5 pages.");
+      [XF] public void it_tells_which_windows_are_shown() => _message.Must().Contain("Shown, from the front: the window \"The document\", active.");
+
+      [XF] public void it_tells_where_a_picture_of_the_desktop_is_saved()
+      {
+         const string label = "A picture of the desktop: ";
+         _message[(_message.IndexOf(label, StringComparison.Ordinal) + label.Length)..].Trim().Must().Satisfy(it => File.Exists(it));
+      }
+   }
+
+   public class and_the_application_throws : When_a_specification_waits
+   {
+      [XF] public void the_wait_throws_the_same_exception() => Invoking(() =>
+      {
+         Desktop.Run(LoadInVain);
+         Desktop.WaitUntil(() => false, "something that never happens", TimeSpan.FromSeconds(5));
+      }).Must().Throw<NotSupportedException>().Which.Message.Must().Be("from the application");
+
+#pragma warning disable VSTHRD100, S3168 // As an event handler of an application.
+      static async void LoadInVain()
+#pragma warning restore VSTHRD100, S3168
+      {
+         await Task.Delay(20);
+         throw new NotSupportedException("from the application");
+      }
+   }
+
+   public class not_and_the_application_throws_meanwhile : When_a_specification_waits
+   {
+      [XF] public void the_next_call_throws_the_same_exception()
+      {
+         Desktop.Run(() => Dispatcher.UIThread.Post(() => throw new NotSupportedException("from the application")));
+         Thread.Sleep(100);
+         Invoking(() => Desktop.Run(() => {})).Must().Throw<NotSupportedException>();
+      }
+
+      [XF] public void the_desktop_can_be_used_afterwards()
+      {
+         the_next_call_throws_the_same_exception();
+         Read(() => 42).Must().Be(42);
+      }
+   }
+}

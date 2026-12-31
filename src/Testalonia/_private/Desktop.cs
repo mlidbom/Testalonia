@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -127,7 +128,7 @@ sealed class Desktop : IDesktop
       var windows = _windows.ShownFromFront.Select(it => $"{ControlDescription.Describe(it.Window)}{(it.Window.IsActive ? ", active" : "")}{(it.IsOnScreen ? "" : ", minimized")}").ToList();
       return string.Join(Environment.NewLine,
       [
-         $"Waited in vain until {description}, for {timeout.TotalSeconds:0.#} seconds.",
+         $"Waited in vain until {description}, for {timeout.TotalSeconds.ToString("0.#", CultureInfo.InvariantCulture)} seconds.",
          ..getDetails is null ? Array.Empty<string>() : [getDetails()],
          windows.Count == 0 ? "No window is shown." : $"Shown, from the front: {string.Join("; ", windows)}.",
          .._draws && windows.Count > 0 ? [$"A picture of the desktop: {SavePicture($"Waited in vain until {description}")}"] : Array.Empty<string>()

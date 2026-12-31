@@ -1,0 +1,2 @@
+[*.cs]
+dotnet_diagnostic.CA2007.severity = none # Consider calling ConfigureAwait on the awaited task. What a specification awaits on the UI thread continues there, as in an application.

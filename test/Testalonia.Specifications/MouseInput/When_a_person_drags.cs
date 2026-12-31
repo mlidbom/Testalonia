@@ -1,0 +1,62 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Compze.Must;
+using Compze.xUnitBDD;
+using static Compze.Must.MustActions;
+
+namespace Testalonia.Specifications.MouseInput;
+
+public class When_a_person_drags : ButtonsSpecification
+{
+   readonly List<string> _events = [];
+
+   public When_a_person_drags() => Desktop.Run(() =>
+   {
+      Panel.AddHandler(InputElement.PointerPressedEvent, (_, _) => _events.Add("pressed"), RoutingStrategies.Tunnel);
+      Panel.AddHandler(InputElement.PointerMovedEvent, (_, moved) =>
+      {
+         if(moved.Properties.IsLeftButtonPressed) _events.Add($"dragged to {moved.GetPosition(Panel)}");
+      }, RoutingStrategies.Tunnel);
+      Panel.AddHandler(InputElement.PointerReleasedEvent, (_, _) => _events.Add("released"), RoutingStrategies.Tunnel);
+   });
+
+   public class one_control_onto_another : When_a_person_drags
+   {
+      public one_control_onto_another() => Mouse.Drag(Save, Other);
+
+      [XF] public void it_goes_there_in_steps() => _events.Must().SequenceEqual(["pressed", "dragged to 50, 40", "dragged to 50, 60", "released"]);
+      [XF] public void it_clicks_nothing() => Clicks.Must().Be(0);
+   }
+
+   public class a_control_out_of_the_window : When_a_person_drags
+   {
+      public a_control_out_of_the_window() => Mouse.Drag(Save, new Vector(-200, 0));
+
+      [XF] public void the_window_gets_the_moves_and_the_release_there_too() => _events.Must().SequenceEqual(["pressed", "dragged to -50, 20", "dragged to -150, 20", "released"]);
+   }
+
+   public class step_by_step : When_a_person_drags
+   {
+      public step_by_step() => Mouse.Press(Save);
+
+      [XF] public void the_button_is_held_down_until_it_is_released()
+      {
+         Read(() => Save.IsPressed).Must().BeTrue();
+         Mouse.Release();
+         Read(() => Save.IsPressed).Must().BeFalse();
+      }
+
+      [XF] public void the_mouse_can_be_moved_to_a_point_outside_of_a_control()
+      {
+         Mouse.MoveTo(Other, at: new Point(50, 200));
+         Mouse.Release();
+         _events[^2].Must().Be("dragged to 50, 240");
+      }
+
+      [XF] public void nothing_else_can_be_clicked_meanwhile() => Invoking(() => Mouse.Click(Other)).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Contain("held down already");
+   }
+
+   [XF] public void a_release_without_a_press_throws() => Invoking(() => Mouse.Release()).Must().Throw<InvalidOperationException>();
+}

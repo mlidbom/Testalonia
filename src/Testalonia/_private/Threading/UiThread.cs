@@ -28,9 +28,13 @@ sealed class UiThread(Dispatcher dispatcher, ApplicationFailures? failures)
    ///<summary>Lets the application finish what is waiting to be done on the thread, and draw. Called on the thread.</summary>
    public void Settle()
    {
+      const int frames = 2; // The first lays out and draws what has changed. Only from the second on does the mouse find it there.
       dispatcher.RunJobs();
-      AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-      dispatcher.RunJobs();
+      for(var frame = 0; frame < frames; frame++)
+      {
+         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+         dispatcher.RunJobs();
+      }
    }
 
    ///<summary>Lets the application run for <paramref name="time"/> as it does when nobody touches it, with its timers and what comes back from other threads. Called on the thread.</summary>

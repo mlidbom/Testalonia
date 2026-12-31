@@ -1,0 +1,123 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Compze.Must;
+using Compze.xUnitBDD;
+using static Compze.Must.MustActions;
+
+namespace Testalonia.Specifications.KeyboardInput;
+
+public class When_a_person_types : DesktopSpecification
+{
+   readonly Window _window;
+   readonly TextBox _textBox;
+   readonly List<string> _keys = [];
+
+   public When_a_person_types()
+   {
+      _window = Show("Editor", () => new TextBox { AcceptsReturn = true });
+      _textBox = Read(() => (TextBox)_window.Content!);
+      Desktop.Run(() =>
+      {
+         _textBox.AddHandler(InputElement.KeyDownEvent, (_, down) => _keys.Add($"{down.Key} down, {down.KeyModifiers}"), Avalonia.Interactivity.RoutingStrategies.Tunnel);
+         _textBox.AddHandler(InputElement.KeyUpEvent, (_, up) => _keys.Add($"{up.Key} up, {up.KeyModifiers}"), Avalonia.Interactivity.RoutingStrategies.Tunnel);
+      });
+      Mouse.Click(_textBox);
+   }
+
+   string? Text => Read(() => _textBox.Text);
+
+   [XF] public void letters_digits_and_symbols_are_typed()
+   {
+      Keyboard.Type("Hello, World! 42 + {x_1}?");
+      Text.Must().Be("Hello, World! 42 + {x_1}?");
+   }
+
+   [XF] public void a_line_break_is_typed_with_Enter()
+   {
+      Keyboard.Type("a\r\nb");
+      Text!.ReplaceLineEndings("|").Must().Be("a|b");
+      _keys.Must().Contain("Return down, None");
+   }
+
+   [XF] public void characters_that_the_keyboard_does_not_have_are_entered_without_a_key()
+   {
+      Keyboard.Type("要する å");
+      Text.Must().Be("要する å");
+   }
+
+   [XF] public void a_capital_letter_is_typed_with_Shift()
+   {
+      Keyboard.Type("A");
+      _keys.Must().SequenceEqual(["LeftShift down, Shift", "A down, Shift", "A up, Shift", "LeftShift up, None"]);
+   }
+
+   [XF] public void pressing_a_key_types_its_character()
+   {
+      Keyboard.Press(PhysicalKey.A);
+      Keyboard.Press(PhysicalKey.Digit1, KeyModifiers.Shift);
+      Text.Must().Be("a!");
+   }
+
+   [XF] public void a_shortcut_types_nothing_and_does_what_it_is_for()
+   {
+      Keyboard.Type("one two");
+      Keyboard.Press(PhysicalKey.A, KeyModifiers.Control);
+      Read(() => _textBox.SelectedText).Must().Be("one two");
+      Text.Must().Be("one two");
+   }
+
+   [XF] public void a_key_that_the_application_handles_types_nothing()
+   {
+      Desktop.Run(() => _window.KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.B), Command = new Command(() => {}) }));
+      Keyboard.Type("abc");
+      Text.Must().Be("ac");
+   }
+
+   [XF] public void a_key_that_is_held_down_can_be_released()
+   {
+      Keyboard.HoldDown(PhysicalKey.ShiftLeft);
+      Keyboard.Press(PhysicalKey.B);
+      Keyboard.Release(PhysicalKey.ShiftLeft);
+      Keyboard.Press(PhysicalKey.B);
+      Text.Must().Be("Bb");
+   }
+
+   [XF] public void releasing_a_key_that_is_not_held_down_throws() => Invoking(() => Keyboard.Release(PhysicalKey.A)).Must().Throw<InvalidOperationException>();
+
+   public class with_another_window_active : When_a_person_types
+   {
+      readonly TextBox _other;
+
+      public with_another_window_active()
+      {
+         var other = Show("Other", () => new TextBox(), new PixelPoint(800, 0));
+         _other = Read(() => (TextBox)other.Content!);
+         Mouse.Click(_other);
+         Keyboard.Type("there");
+      }
+
+      [XF] public void the_text_goes_to_that_window() => (Text ?? "", Read(() => _other.Text)).Must().Be(("", "there"));
+
+      [XF] public void it_goes_to_the_first_again_when_the_other_closes()
+      {
+         Desktop.GetFrame((Window)Read(() => TopLevel.GetTopLevel(_other))!).ClickCloseButton();
+         Keyboard.Type("here");
+         Text.Must().Be("here");
+      }
+   }
+
+   public class with_no_window_active : When_a_person_types
+   {
+      public with_no_window_active() => Desktop.GetFrame(_window).ClickMinimizeButton();
+
+      [XF] public void it_throws() => Invoking(() => Keyboard.Type("a")).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Contain("no window is active");
+   }
+
+   sealed class Command(Action execute) : System.Windows.Input.ICommand
+   {
+      public event EventHandler? CanExecuteChanged { add {} remove {} }
+      public bool CanExecute(object? parameter) => true;
+      public void Execute(object? parameter) => execute();
+   }
+}
