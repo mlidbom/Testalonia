@@ -6,15 +6,15 @@ using Testalonia._private.Windows;
 
 namespace Testalonia._private.Input;
 
-///<summary>Which keys are held down. Sends what the keyboard does to the active window.</summary>
+///<summary>Sends what the keyboard does to the active window.</summary>
 sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
 {
-   readonly List<PhysicalKey> _heldKeys = [];
+   readonly HeldKeys _heldKeys = new();
 
    ///<summary>The last press of a key that a control of the application got.</summary>
    KeyEventArgs? _lastKeyDown;
 
-   public RawInputModifiers HeldModifiers => _heldKeys.Aggregate(RawInputModifiers.None, (modifiers, key) => modifiers | UsKeyboard.GetModifier(key));
+   public RawInputModifiers HeldModifiers => _heldKeys.Modifiers;
 
    public bool IsHeldDown(PhysicalKey key) => _heldKeys.Contains(key);
 
@@ -23,7 +23,7 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
    public void Press(PhysicalKey key)
    {
       var window = GetActiveWindow();
-      if(!IsHeldDown(key)) _heldKeys.Add(key);
+      _heldKeys.Add(key);
       var modifiers = HeldModifiers;
       _lastKeyDown = null;
       window.KeyPress(key.ToQwertyKey(), modifiers, key, GetKeySymbol(key, modifiers));
@@ -44,10 +44,10 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
    ///</summary>
    public void RunWithKeysHeldDown(KeyModifiers modifiers, Action action)
    {
-      var keys = UsKeyboard.GetModifierKeys(modifiers).Where(it => !HeldModifiers.HasFlag(UsKeyboard.GetModifier(it))).ToList();
+      var keys = _heldKeys.GetMissingKeys(modifiers);
       try
       {
-         keys.ForEach(HoldDown);
+         foreach(var key in keys) HoldDown(key);
          action();
       }
       finally
