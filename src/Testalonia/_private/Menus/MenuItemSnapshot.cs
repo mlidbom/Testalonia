@@ -15,5 +15,5 @@ sealed record MenuItemSnapshot(string Text, string? Shortcut, bool IsEnabled, bo
    static string GetText(MenuItem item) =>
       item.Header is string header
          ? header.WithoutAccessKeyMarker()
-         : string.Join(" ", item.VisibleTextBlocks.Where(it => it.Name != "PART_InputGestureText").Select(it => it.ShownText));
+         : item.VisibleTextBlocks.Where(it => it.Name != "PART_InputGestureText").JoinShownTexts();
 }

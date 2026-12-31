@@ -57,5 +57,5 @@ static class VisualBX
       _                                                => null
    };
 
-   static string? GetTextOfContent(Control control) => control is ContentControl or MenuItem ? string.Join(" ", control.VisibleTextBlocks.Select(it => it.ShownText)) : null;
+   static string? GetTextOfContent(Control control) => control is ContentControl or MenuItem ? control.VisibleTextBlocks.JoinShownTexts() : null;
 }

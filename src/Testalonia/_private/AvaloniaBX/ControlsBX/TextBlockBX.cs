@@ -15,4 +15,10 @@ static class TextBlockBX
          _                                 => @this.Text
       } ?? "").Trim();
    }
+
+   extension(IEnumerable<TextBlock> @this)
+   {
+      ///<summary>What they show, as a person reads it: one after the other, with a space between them.</summary>
+      public string JoinShownTexts() => string.Join(" ", @this.Select(it => it.ShownText));
+   }
 }

@@ -25,7 +25,7 @@ sealed class ShownControl<TControl> where TControl : Control
       _texts = control is Window window ? [window.Title ?? ""] : [..textBlocks.Select(it => it.ShownText).Where(it => it.Length > 0)];
       _wholeText = string.Join(" ", _texts);
       _name = AutomationProperties.GetName(control);
-      _toolTip = ShowsWords ? null : GetToolTipText(control);
+      _toolTip = ShowsWords ? null : control.ToolTipText;
    }
 
    public TControl Control { get; }
@@ -45,11 +45,4 @@ sealed class ShownControl<TControl> where TControl : Control
    }
 
    public bool IsKnownBy(string text) => _texts.Contains(text) || new[] { _wholeText, _toolTip, _name }.Contains(text);
-
-   static string? GetToolTipText(Control control) => ToolTip.GetTip(control) switch
-   {
-      string text   => text,
-      Visual visual => string.Join(" ", visual.GetSelfAndVisualDescendants().OfType<TextBlock>().Select(it => it.ShownText)),
-      _             => null
-   };
 }
