@@ -31,9 +31,17 @@ public class When_a_person_clicks_a_button : ButtonsSpecification
 
    public class with_a_double_click : When_a_person_clicks_a_button
    {
-      public with_a_double_click() => Mouse.DoubleClick(Save);
+      int _doubleTaps;
+
+      public with_a_double_click()
+      {
+         Desktop.Run(() => Save.DoubleTapped += (_, _) => _doubleTaps++);
+         Mouse.Click(Save);
+         Mouse.DoubleClick(Save);
+      }
 
       [XF] public void the_second_press_belongs_to_a_double_click() => LastPress!.ClickCount.Must().Be(2);
+      [XF] public void Avalonia_raises_DoubleTapped_once() => _doubleTaps.Must().Be(1);
    }
 
    public class at_a_point_in_it : When_a_person_clicks_a_button

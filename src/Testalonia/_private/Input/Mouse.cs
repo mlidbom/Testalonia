@@ -1,14 +1,14 @@
-using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Testalonia._private.AvaloniaInternals;
 using Testalonia._private.Threading;
 using Testalonia._private.Windows;
 
 namespace Testalonia._private.Input;
 
-sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager windows, Keyboard keyboard) : IMouse
+sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager windows, Keyboard keyboard, DoubleClickTime doubleClickTime) : IMouse
 {
    static readonly Point OutsideOfWindow = new(-1, -1);
 
@@ -21,8 +21,6 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
 
    ///<summary>What gets all that the mouse does until the button is released, wherever the mouse is.</summary>
    TopLevel? _pressedIn;
-
-   (PixelPoint Position, MouseButton Button, long Time)? _lastPress;
 
    RawInputModifiers HeldInputs => keyboard.HeldModifiers | _heldButton switch
    {
@@ -47,7 +45,7 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
       PressOn(control, MouseButton.Left, at, "double-clicked");
       ReleaseHeldButton();
       if(targets.FindInFront(_position) is not {} inFront) return; // The first click closed the window.
-      PressHere(inFront, MouseButton.Left);
+      PressHere(inFront, MouseButton.Left, isSecondOfDoubleClick: true);
       ReleaseHeldButton();
    });
 
@@ -97,7 +95,7 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
    public void ScrollUp(Control control, int notches = 1) => Scroll(control, new Vector(0, 1), notches);
 
    ///<summary>Forgets what is held down, for the next specification.</summary>
-   public void Reset() => (_over, _heldButton, _pressedIn, _lastPress) = (null, null, null, null);
+   public void Reset() => (_over, _heldButton, _pressedIn) = (null, null, null);
 
    void Do(Action action) => uiThread.Run(() =>
    {
@@ -125,18 +123,16 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
       MoveOver(targets.Find(control, at, action, mustBeEnabled: true));
       var target = targets.Find(control, at, action, mustBeEnabled: true); // The application may have moved, covered or disabled it as the mouse got there.
       MoveOver(target);
-      WaitUntilNoDoubleClick(button);
       if(windows.Find(target.TopLevel) is {} window) windows.Activate(window);
       uiThread.Settle();
-      PressHere(target.TopLevel, button);
+      PressHere(target.TopLevel, button, isSecondOfDoubleClick: false);
    }
 
-   void PressHere(TopLevel topLevel, MouseButton button)
+   void PressHere(TopLevel topLevel, MouseButton button, bool isSecondOfDoubleClick)
    {
       var held = HeldInputs;
       (_heldButton, _pressedIn) = (button, topLevel);
-      _lastPress = (_position, button, Stopwatch.GetTimestamp());
-      topLevel.MouseDown(topLevel.PointToClient(_position), button, held);
+      doubleClickTime.Decide(isSecondOfDoubleClick, () => topLevel.MouseDown(topLevel.PointToClient(_position), button, held));
       uiThread.Settle();
    }
 
@@ -177,15 +173,5 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
    {
       if(_over is { IsVisible: true } left) left.MouseMove(OutsideOfWindow, HeldInputs);
       _over = null;
-   }
-
-   ///<summary>Two clicks in a specification are two clicks, as when a person takes their time, however fast the specification runs.</summary>
-   void WaitUntilNoDoubleClick(MouseButton button)
-   {
-      const int doubleClickDistance = 4;
-      if(_lastPress is not {} last || last.Button != button || Math.Abs(last.Position.X - _position.X) > doubleClickDistance || Math.Abs(last.Position.Y - _position.Y) > doubleClickDistance) return;
-      var doubleClickTime = Application.Current!.PlatformSettings!.GetDoubleTapTime(PointerType.Mouse);
-      var remaining = doubleClickTime - Stopwatch.GetElapsedTime(last.Time);
-      if(remaining > TimeSpan.Zero) uiThread.Pump(remaining + TimeSpan.FromMilliseconds(10));
    }
 }

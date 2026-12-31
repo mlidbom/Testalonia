@@ -6,7 +6,7 @@ namespace Testalonia;
 
 ///<summary>
 /// The mouse of an <see cref="IDesktop"/>. It does what a real one does: a click activates the window that it hits, and hits what is in front.<br/>
-/// The keys that <see cref="IKeyboard.HoldDown"/> holds down are held down while it's used.
+/// The keys that <see cref="IKeyboard.HoldDown"/> holds down are held down while it's used. Two clicks are never a double-click, however soon one follows the other: only <see cref="DoubleClick"/> is.
 ///</summary>
 ///<remarks>
 /// <b>Where it points:</b> <c>at</c> is a point in the control, from its upper left corner. Without it, the mouse points at the middle of the part of the control that can be seen.<br/>
