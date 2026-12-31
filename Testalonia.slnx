@@ -10,4 +10,6 @@
   <Project Path="test/Testalonia.DesktopScenarios/Testalonia.DesktopScenarios.csproj" />
   <Project Path="test/Testalonia.DesktopScenarios.Recorder/Testalonia.DesktopScenarios.Recorder.csproj" />
   <Project Path="test/Testalonia.Specifications/Testalonia.Specifications.csproj" />
+  <Project Path="test/Testalonia.Specifications.AvaloniaGaps/Testalonia.Specifications.AvaloniaGaps.csproj" />
+  <Project Path="test/Testalonia.Specifications.UsingHeadlessUnitTestSession/Testalonia.Specifications.UsingHeadlessUnitTestSession.csproj" />
 </Solution>

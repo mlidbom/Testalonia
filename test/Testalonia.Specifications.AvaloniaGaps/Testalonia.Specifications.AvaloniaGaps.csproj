@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+   <PropertyGroup>
+      <OutputType>Exe</OutputType>
+      <IsTestProject>true</IsTestProject>
+   </PropertyGroup>
+   <ItemGroup>
+      <PackageReference Include="Avalonia.Headless" />
+      <PackageReference Include="Compze.Must" />
+      <PackageReference Include="Compze.xUnitBDD" />
+      <PackageReference Include="xunit.v3" />
+   </ItemGroup>
+   <ItemGroup>
+      <ProjectReference Include="../Testalonia.DesktopScenarios/Testalonia.DesktopScenarios.csproj" />
+   </ItemGroup>
+   <ItemGroup>
+      <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+   </ItemGroup>
+</Project>

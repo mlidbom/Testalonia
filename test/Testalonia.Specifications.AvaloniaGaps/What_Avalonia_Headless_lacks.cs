@@ -1,0 +1,115 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Threading;
+using Compze.Must;
+using Compze.xUnitBDD;
+using Testalonia.DesktopScenarios;
+
+namespace Testalonia.Specifications.AvaloniaGaps;
+
+///<summary>
+/// Shows what Testalonia is for, without it. When one of these facts fails with a new version of Avalonia, Avalonia may have closed the gap itself, and what Testalonia does about it may no longer be<br/>
+/// necessary, or may now be wrong.
+///</summary>
+public class What_Avalonia_Headless_lacks
+{
+   static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(What_Avalonia_Headless_lacks));
+
+   ///<summary>The session finds it by its name.</summary>
+   // ReSharper disable once UnusedMember.Global
+   public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<ScenarioApplication>().UseHeadless(new AvaloniaHeadlessPlatformOptions { OverlayPopups = false });
+
+   static Task OnUiThread(Action specification) => Session.Dispatch(specification, CancellationToken.None);
+
+   static Window Show(Control? content = null)
+   {
+      var window = new Window { Content = content, Width = 200, Height = 100 };
+      window.Show();
+      Dispatcher.UIThread.RunJobs();
+      return window;
+   }
+
+   static Button CreateButton() => new() { Content = "Save", HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
+
+   static void Click(Window window)
+   {
+      window.MouseDown(new Point(50, 50), MouseButton.Left);
+      window.MouseUp(new Point(50, 50), MouseButton.Left);
+   }
+
+   [XF] public Task all_windows_are_active_at_once() => OnUiThread(() =>
+   {
+      var (first, second) = (Show(), Show());
+      (first.IsActive, second.IsActive).Must().Be((true, true));
+   });
+
+   [XF] public Task a_minimized_window_stays_active() => OnUiThread(() =>
+   {
+      var window = Show();
+      window.WindowState = WindowState.Minimized;
+      Dispatcher.UIThread.RunJobs();
+      window.IsActive.Must().BeTrue();
+   });
+
+   [XF] public Task a_maximized_window_keeps_its_size() => OnUiThread(() =>
+   {
+      var window = Show();
+      window.WindowState = WindowState.Maximized;
+      Dispatcher.UIThread.RunJobs();
+      window.ClientSize.Must().Be(new Size(200, 100));
+   });
+
+   [XF] public Task a_window_that_a_dialog_blocks_can_be_clicked() => OnUiThread(() =>
+   {
+      var clicks = 0;
+      var button = CreateButton();
+      button.Click += (_, _) => clicks++;
+      var owner = Show(button);
+      _ = new Window().ShowDialog(owner);
+      Click(owner);
+      clicks.Must().Be(1);
+   });
+
+   [XF] public Task a_window_can_be_clicked_through_another_in_front_of_it() => OnUiThread(() =>
+   {
+      var clicks = 0;
+      var button = CreateButton();
+      button.Click += (_, _) => clicks++;
+      var behind = Show(button);
+      Show();
+      Click(behind);
+      clicks.Must().Be(1);
+   });
+
+   [XF] public Task a_menu_becomes_the_active_window() => OnUiThread(() =>
+   {
+      var button = CreateButton();
+      Show(button);
+      var item = new MenuItem { Header = "Copy" };
+      new MenuFlyout { Items = { item } }.ShowAt(button);
+      Dispatcher.UIThread.RunJobs();
+      ((WindowBase)TopLevel.GetTopLevel(item)!).IsActive.Must().BeTrue();
+   });
+
+   [XF] public Task pressing_a_key_types_nothing() => OnUiThread(() =>
+   {
+      var textBox = new TextBox();
+      var window = Show(textBox);
+      textBox.Focus();
+      window.KeyPressQwerty(PhysicalKey.A, RawInputModifiers.None);
+      window.KeyReleaseQwerty(PhysicalKey.A, RawInputModifiers.None);
+      (textBox.Text ?? "").Must().Be("");
+   });
+
+   [XF] public Task running_the_waiting_jobs_does_not_run_the_timers_that_are_due() => OnUiThread(() =>
+   {
+      var hasRun = false;
+      DispatcherTimer.RunOnce(() => hasRun = true, TimeSpan.FromMilliseconds(1));
+      Thread.Sleep(50);
+      Dispatcher.UIThread.RunJobs();
+      hasRun.Must().BeFalse();
+   });
+}

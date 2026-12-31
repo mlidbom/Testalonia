@@ -9,6 +9,14 @@ namespace Testalonia.Specifications.Waiting;
 
 public class When_a_specification_waits : DesktopSpecification
 {
+#pragma warning disable VSTHRD100 // As an event handler of an application, which can't return a task.
+   static async void LoadInVain()
+#pragma warning restore VSTHRD100
+   {
+      await Task.Delay(50);
+      throw new NotSupportedException("from the application");
+   }
+
    [XF] public void the_timers_of_the_application_run()
    {
       var ticks = 0;
@@ -69,22 +77,14 @@ public class When_a_specification_waits : DesktopSpecification
          Desktop.Run(LoadInVain);
          Desktop.WaitUntil(() => false, "something that never happens", TimeSpan.FromSeconds(5));
       }).Must().Throw<NotSupportedException>().Which.Message.Must().Be("from the application");
-
-#pragma warning disable VSTHRD100, S3168 // As an event handler of an application.
-      static async void LoadInVain()
-#pragma warning restore VSTHRD100, S3168
-      {
-         await Task.Delay(20);
-         throw new NotSupportedException("from the application");
-      }
    }
 
    public class not_and_the_application_throws_meanwhile : When_a_specification_waits
    {
       [XF] public void the_next_call_throws_the_same_exception()
       {
-         Desktop.Run(() => Dispatcher.UIThread.Post(() => throw new NotSupportedException("from the application")));
-         Thread.Sleep(100);
+         Desktop.Run(LoadInVain);
+         Thread.Sleep(200);
          Invoking(() => Desktop.Run(() => {})).Must().Throw<NotSupportedException>();
       }
 
