@@ -36,7 +36,7 @@ sealed class Desktop : IDesktop
       KeyboardInput = new KeyboardInput(uiThread, WindowManager);
       _mouseInput = new MouseInput(uiThread, _topLevels, KeyboardInput, DoubleClickSettings.Install());
       Keyboard = new Keyboard(uiThread, KeyboardInput);
-      Mouse = new Mouse(uiThread, _mouseInput, new MouseTargetFinder(WindowManager, Popups, _topLevels, new LightDismissLayer()), WindowManager);
+      Mouse = new Mouse(uiThread, _mouseInput, KeyboardInput, new MouseTargetFinder(WindowManager, Popups, _topLevels, new LightDismissLayer()), WindowManager);
       _pictures = new DesktopPictures(new Painter(WindowManager, _topLevels), uiThread, picturesFolder, isAvailable: draws);
       _waiter = new ConditionWaiter(uiThread, WindowManager, _pictures);
    }
@@ -70,6 +70,8 @@ sealed class Desktop : IDesktop
    public IMenu GetMenu(Menu menu) => new ShownMenu(this, Popups, "the menu", menu);
 
    public void WaitUntil(Func<bool> condition, string description, TimeSpan? timeout = null, Func<string>? getDetails = null) => _waiter.WaitUntil(condition, description, timeout, getDetails);
+
+   public void WaitUntilIdle() => _uiThread.RunWait(_uiThread.Settle);
 
    public TResult Run<TResult>(Func<TResult> function) => _uiThread.Run(function);
 

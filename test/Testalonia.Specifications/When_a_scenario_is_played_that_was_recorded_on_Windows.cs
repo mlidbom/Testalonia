@@ -6,13 +6,11 @@ namespace Testalonia.Specifications;
 
 public class When_a_scenario_is_played_that_was_recorded_on_Windows : DesktopSpecification
 {
-   static readonly IReadOnlyList<DesktopScenario> All = [..WindowScenarios.All, ..PopupScenarios.All];
-
-   public static TheoryData<string> Scenarios => [..All.Select(it => it.Name)];
+   public static TheoryData<string> Scenarios => [..DesktopScenario.All.Select(it => it.Name)];
 
    [Theory, MemberData(nameof(Scenarios))] public void the_same_happens_as_on_Windows(string scenario)
    {
-      var played = All.Single(it => it.Name == scenario);
+      var played = DesktopScenario.All.Single(it => it.Name == scenario);
       var recorded = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "RecordedOnWindows", ScenarioRecording.GetFileName(played)));
       WithoutOpened(Desktop.Run(() => played.Play(new PersonAtDesktop(Desktop)))).Must().Be(WithoutOpened(recorded));
    }

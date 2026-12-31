@@ -24,14 +24,9 @@ sealed class Keyboard(UiThread uiThread, KeyboardInput input) : IKeyboard
       input.Release(key);
    });
 
-   ///<summary>Holds down the keys for <paramref name="modifiers"/> meanwhile, except those that are held down already.</summary>
-   void PressAndRelease(PhysicalKey key, KeyModifiers modifiers)
+   void PressAndRelease(PhysicalKey key, KeyModifiers modifiers) => input.RunWithKeysHeldDown(modifiers, () =>
    {
-      var modifierKeys = UsKeyboard.GetModifierKeys(modifiers).Where(it => !input.HeldModifiers.HasFlag(UsKeyboard.GetModifier(it))).ToList();
-      modifierKeys.ForEach(input.Press);
       input.Press(key);
       input.Release(key);
-      modifierKeys.Reverse();
-      modifierKeys.ForEach(input.Release);
-   }
+   });
 }

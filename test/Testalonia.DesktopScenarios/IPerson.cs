@@ -20,7 +20,8 @@ public interface IPerson
    ///<summary>Brings <paramref name="window"/> to the front, as by its button in the taskbar.</summary>
    void SwitchTo(Window window);
 
-   void Click(Control control, MouseButton button = MouseButton.Left);
+   ///<summary>Clicks while the keys for <paramref name="modifiers"/> are held down.</summary>
+   void Click(Control control, MouseButton button = MouseButton.Left, KeyModifiers modifiers = KeyModifiers.None);
 
    ///<summary>Clicks where <paramref name="control"/> is, whatever is in front of it.</summary>
    void ClickWhereItIs(Control control);

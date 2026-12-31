@@ -7,7 +7,7 @@ using Avalonia.Layout;
 namespace Testalonia.DesktopScenarios;
 
 ///<summary>What happens to windows as they open, close, and are hidden, minimized, maximized and switched between.</summary>
-public static class WindowScenarios
+static class WindowScenarios
 {
    public static IReadOnlyList<DesktopScenario> All { get; } =
    [

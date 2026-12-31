@@ -17,7 +17,7 @@ sealed class ConditionWaiter(UiThread uiThread, WindowManager windows, DesktopPi
    ///<param name="description">What is waited for, as the end of "Waited in vain until …".</param>
    ///<param name="timeout"><see cref="DefaultTimeout"/> when null.</param>
    ///<param name="getDetails">Returns what else to tell after the timeout.</param>
-   public void WaitUntil(Func<bool> condition, string description, TimeSpan? timeout, Func<string>? getDetails) => uiThread.Run(() =>
+   public void WaitUntil(Func<bool> condition, string description, TimeSpan? timeout, Func<string>? getDetails) => uiThread.RunWait(() =>
    {
       var maxWait = timeout ?? DefaultTimeout;
       var waited = Stopwatch.StartNew();

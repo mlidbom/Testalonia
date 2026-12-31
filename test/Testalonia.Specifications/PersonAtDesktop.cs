@@ -23,7 +23,7 @@ sealed class PersonAtDesktop(IDesktop desktop) : IPerson
    public void SnapToRightHalf(Window window) => desktop.GetFrame(window).SnapToRightHalf();
 
    public void SwitchTo(Window window) => desktop.SwitchTo(window);
-   public void Click(Control control, MouseButton button = MouseButton.Left) => desktop.Mouse.Click(control, button);
+   public void Click(Control control, MouseButton button = MouseButton.Left, KeyModifiers modifiers = KeyModifiers.None) => desktop.Mouse.Click(control, button, modifiers: modifiers);
 
    public void ClickWhereItIs(Control control)
    {

@@ -40,10 +40,13 @@ sealed class RealPerson : IPerson
       if(!User32.SetForegroundWindow(GetHandle(window))) throw new InvalidOperationException($"Windows refused to bring {window.Title} to the front.");
    }
 
-   public void Click(Control control, MouseButton button = MouseButton.Left)
+   public void Click(Control control, MouseButton button = MouseButton.Left, KeyModifiers modifiers = KeyModifiers.None)
    {
+      var keys = GetVirtualKeys(modifiers).ToList();
+      foreach(var key in keys) SendKey(key, KeyboardInputFlags.KeyDown);
       MoveMouseTo(control);
       Click(button);
+      foreach(var key in Enumerable.Reverse(keys)) SendKey(key, KeyboardInputFlags.KeyUp);
    }
 
    public void ClickWhereItIs(Control control) => Click(control);
@@ -92,6 +95,19 @@ sealed class RealPerson : IPerson
    {
       MoveMouseTo(getButton(User32.GetTitleBarInfo(GetHandle(window))).Center);
       Click(MouseButton.Left);
+   }
+
+   static IEnumerable<ushort> GetVirtualKeys(KeyModifiers modifiers)
+   {
+      const ushort shift = 0x10, control = 0x11;
+      if(modifiers.HasFlag(KeyModifiers.Control)) yield return control;
+      if(modifiers.HasFlag(KeyModifiers.Shift)) yield return shift;
+   }
+
+   static void SendKey(ushort virtualKey, KeyboardInputFlags flags)
+   {
+      User32.Send(Input.FromKey(virtualKey, flags));
+      Pump(BetweenPressAndRelease);
    }
 
    ///<summary>From another thread, because Windows runs a loop of its own on the UI thread from when a button of a title bar is pressed until it's released.</summary>

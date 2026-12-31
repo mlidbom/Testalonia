@@ -38,6 +38,30 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
       uiThread.Settle();
    }
 
+   ///<summary>
+   /// Runs <paramref name="action"/> while the keys for <paramref name="modifiers"/> are held down, and releases them also when it throws. Those that were held down before remain so.<br/>
+   /// A person can do it also when no window is active: then, no window is told of the press.
+   ///</summary>
+   public void RunWithKeysHeldDown(KeyModifiers modifiers, Action action)
+   {
+      var keys = UsKeyboard.GetModifierKeys(modifiers).Where(it => !HeldModifiers.HasFlag(UsKeyboard.GetModifier(it))).ToList();
+      try
+      {
+         keys.ForEach(HoldDown);
+         action();
+      }
+      finally
+      {
+         foreach(var key in keys.Where(IsHeldDown).Reverse().ToList()) Release(key);
+      }
+
+      void HoldDown(PhysicalKey key)
+      {
+         if(windows.Active is null) _heldKeys.Add(key);
+         else Press(key);
+      }
+   }
+
    ///<summary>Enters <paramref name="text"/> without a key, as an input method does.</summary>
    ///<exception cref="ImpossibleUserActionException">No window is active.</exception>
    public void EnterText(string text)

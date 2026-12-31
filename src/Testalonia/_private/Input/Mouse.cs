@@ -6,17 +6,17 @@ using Testalonia._private.Windows;
 
 namespace Testalonia._private.Input;
 
-sealed class Mouse(UiThread uiThread, MouseInput input, MouseTargetFinder targets, WindowManager windows) : IMouse
+sealed class Mouse(UiThread uiThread, MouseInput input, KeyboardInput keyboard, MouseTargetFinder targets, WindowManager windows) : IMouse
 {
-   public void Click(Control control, MouseButton button = MouseButton.Left, Point? at = null) => uiThread.RunUserAction(() =>
+   public void Click(Control control, MouseButton button = MouseButton.Left, Point? at = null, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () =>
    {
       PressOn(control, button, at, MouseAction.Click);
       input.Release();
    });
 
-   public void RightClick(Control control, Point? at = null) => Click(control, MouseButton.Right, at);
+   public void RightClick(Control control, Point? at = null, KeyModifiers modifiers = KeyModifiers.None) => Click(control, MouseButton.Right, at, modifiers);
 
-   public void DoubleClick(Control control, Point? at = null) => uiThread.RunUserAction(() =>
+   public void DoubleClick(Control control, Point? at = null, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () =>
    {
       PressOn(control, MouseButton.Left, at, MouseAction.DoubleClick);
       input.Release();
@@ -48,7 +48,7 @@ sealed class Mouse(UiThread uiThread, MouseInput input, MouseTargetFinder target
       input.Release();
    });
 
-   public void Drag(Control control, Control target) => uiThread.RunUserAction(() =>
+   public void Drag(Control control, Control target, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () =>
    {
       PressOn(control, MouseButton.Left, at: null, MouseAction.Drag);
       input.MoveHalfwayTo(MouseTargetFinder.GetPosition(target, at: null));
@@ -56,7 +56,7 @@ sealed class Mouse(UiThread uiThread, MouseInput input, MouseTargetFinder target
       input.Release();
    });
 
-   public void Drag(Control control, Vector offset) => uiThread.RunUserAction(() =>
+   public void Drag(Control control, Vector offset, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () =>
    {
       PressOn(control, MouseButton.Left, at: null, MouseAction.Drag);
       MoveBy(offset / 2);
@@ -64,17 +64,19 @@ sealed class Mouse(UiThread uiThread, MouseInput input, MouseTargetFinder target
       input.Release();
    });
 
-   public void ScrollDown(Control control, int notches = 1) => Scroll(control, new Vector(0, -1), notches);
+   public void ScrollDown(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None) => Scroll(control, new Vector(0, -1), notches, modifiers);
 
-   public void ScrollUp(Control control, int notches = 1) => Scroll(control, new Vector(0, 1), notches);
+   public void ScrollUp(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None) => Scroll(control, new Vector(0, 1), notches, modifiers);
 
-   void Scroll(Control control, Vector direction, int notches) => uiThread.RunUserAction(() =>
+   void Scroll(Control control, Vector direction, int notches, KeyModifiers modifiers) => RunWithKeysHeldDown(modifiers, () =>
    {
       ArgumentOutOfRangeException.ThrowIfNegativeOrZero(notches);
       var target = targets.Find(control, at: null, MouseAction.Scroll);
       input.MoveTo(target);
       for(var notch = 0; notch < notches; notch++) input.Scroll(target, direction);
    });
+
+   void RunWithKeysHeldDown(KeyModifiers modifiers, Action action) => uiThread.RunUserAction(() => keyboard.RunWithKeysHeldDown(modifiers, action));
 
    ///<summary>A press activates the window that it hits.</summary>
    void PressOn(Control control, MouseButton button, Point? at, MouseAction action)

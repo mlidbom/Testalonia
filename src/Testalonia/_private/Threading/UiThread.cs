@@ -8,21 +8,11 @@ namespace Testalonia._private.Threading;
 ///<param name="failures">Where the failures of the application are collected when the thread is <see cref="DesktopThread"/>'s. Null when something else runs it: that then gets them.</param>
 sealed class UiThread(Dispatcher dispatcher, ApplicationFailures? failures)
 {
+   ///<exception cref="EarlierUnhandledException">The application has thrown something since the last call.</exception>
    public TResult Run<TResult>(Func<TResult> function)
    {
-      if(dispatcher.CheckAccess())
-      {
-         failures?.ThrowIfAny();
-         return function();
-      }
-
-      if(failures is null)
-         throw new InvalidOperationException($"This must be called on the UI thread, such as in HeadlessUnitTestSession.Dispatch, because Testalonia doesn't run that thread. To use the desktop from any thread, start the application with {nameof(IDesktop)}.{nameof(IDesktop.Start)}.");
-
-      failures.ThrowIfAny();
-      var result = dispatcher.Invoke(function);
-      failures.ThrowIfAny();
-      return result;
+      failures?.ThrowEarlierIfAny();
+      return Invoke(function);
    }
 
    public void Run(Action action) => Run(() =>
@@ -30,6 +20,20 @@ sealed class UiThread(Dispatcher dispatcher, ApplicationFailures? failures)
       action();
       return true;
    });
+
+   ///<summary>
+   /// Runs <paramref name="wait"/>, which waits for what the application does. What the application throws meanwhile is thrown as it is, and also what it has thrown since the last call:<br/>
+   /// which of the two it is, only the speed of the machine decides, when what fails was started just before the wait.
+   ///</summary>
+   public void RunWait(Action wait)
+   {
+      failures?.ThrowIfAny();
+      Invoke(() =>
+      {
+         wait();
+         return true;
+      });
+   }
 
    ///<summary>Runs what a person does at the desktop: after the application has finished what it was doing, and until it has finished what comes of <paramref name="action"/>.</summary>
    public void RunUserAction(Action action) => Run(() =>
@@ -63,5 +67,17 @@ sealed class UiThread(Dispatcher dispatcher, ApplicationFailures? failures)
       var frame = new DispatcherFrame();
       using(DispatcherTimer.RunOnce(() => frame.Continue = false, time, DispatcherPriority.Send)) dispatcher.PushFrame(frame);
       failures?.ThrowIfAny();
+   }
+
+   TResult Invoke<TResult>(Func<TResult> function)
+   {
+      if(dispatcher.CheckAccess()) return function();
+
+      if(failures is null)
+         throw new InvalidOperationException($"This must be called on the UI thread, such as in HeadlessUnitTestSession.Dispatch, because Testalonia doesn't run that thread. To use the desktop from any thread, start the application with {nameof(IDesktop)}.{nameof(IDesktop.Start)}.");
+
+      var result = dispatcher.Invoke(function);
+      failures.ThrowIfAny();
+      return result;
    }
 }
