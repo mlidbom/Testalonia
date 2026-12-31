@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+   <PropertyGroup>
+      <TargetFramework>net11.0-windows</TargetFramework>
+      <OutputType>Exe</OutputType>
+      <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+   </PropertyGroup>
+   <ItemGroup>
+      <PackageReference Include="Avalonia.Desktop" />
+      <ProjectReference Include="../Testalonia.DesktopScenarios/Testalonia.DesktopScenarios.csproj" />
+   </ItemGroup>
+   <ItemGroup>
+      <AssemblyMetadata Include="RecordingsFolder" Value="$(MSBuildThisFileDirectory)../Testalonia.DesktopScenarios/RecordedOnWindows" />
+   </ItemGroup>
+</Project>

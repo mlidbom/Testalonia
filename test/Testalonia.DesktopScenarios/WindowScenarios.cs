@@ -1,0 +1,200 @@
+using Avalonia.Controls;
+
+namespace Testalonia.DesktopScenarios;
+
+///<summary>What happens to windows as they open, close, and are hidden, minimized, maximized and switched between.</summary>
+public static class WindowScenarios
+{
+   public static IReadOnlyList<DesktopScenario> All { get; } =
+   [
+      new("Opening windows", stage =>
+      {
+         var a = stage.CreateWindow("A");
+         var b = stage.CreateWindow("B");
+         var c = stage.CreateWindow("C, shown without being activated");
+         c.ShowActivated = false;
+         stage.Do("A is shown", a.Show);
+         stage.Do("B is shown", b.Show);
+         stage.Do("C is shown", c.Show);
+      }),
+      new("Switching between windows", stage =>
+      {
+         var windows = stage.Show("A", "B", "C");
+         stage.Do("The application activates A", windows[0].Activate);
+         stage.Do("The application activates A again", windows[0].Activate);
+         stage.Do("The person switches to B", () => stage.Person.SwitchTo(windows[1]));
+      }),
+      new("Closing the active window", stage =>
+      {
+         var windows = stage.Show("A", "B", "C", "D");
+         stage.Person.SwitchTo(windows[1]);
+         stage.Person.Wait();
+         stage.Person.SwitchTo(windows[3]);
+         stage.Do("After switching to B and then to D, the application closes D", windows[3].Close);
+         stage.Do("The person closes the active one", () => stage.Person.ClickCloseButton(windows.Single(it => it is { IsVisible: true, IsActive: true })));
+      }),
+      new("Closing a window that isn't active", stage =>
+      {
+         var windows = stage.Show("A", "B");
+         stage.Do("The application closes A", windows[0].Close);
+      }),
+      new("Refusing to close", stage =>
+      {
+         var window = stage.Show("A")[0];
+         var refuses = true;
+         window.Closing += (_, closing) => closing.Cancel = refuses;
+         stage.Do("The person clicks the close button, and the application refuses", () => stage.Person.ClickCloseButton(window));
+         refuses = false;
+         stage.Do("The person clicks it again", () => stage.Person.ClickCloseButton(window));
+      }),
+      new("Closing an owned window", stage =>
+      {
+         var windows = stage.Show("Owner", "Other");
+         var owned = stage.CreateWindow("Owned");
+         stage.Do("Owned is shown while Other is active", () => owned.Show(windows[0]));
+         stage.Do("The application closes Owned", owned.Close);
+      }),
+      new("Closing an owned window that isn't active", stage =>
+      {
+         var windows = stage.Show("Owner", "Other");
+         var owned = stage.CreateWindow("Owned");
+         owned.Show(windows[0]);
+         stage.Person.Wait();
+         stage.Person.SwitchTo(windows[1]);
+         stage.Person.Wait();
+         stage.Do("The application closes Owned while Other is active", owned.Close);
+      }),
+      new("Closing an owner", stage =>
+      {
+         var windows = stage.Show("Other", "Owner");
+         var owned = stage.CreateWindow("Owned");
+         owned.Show(windows[1]);
+         stage.Person.Wait();
+         stage.Do("The application closes Owner while Owned is active", windows[1].Close);
+      }),
+      new("Hiding the active window", stage =>
+      {
+         var windows = stage.Show("A", "B", "C");
+         stage.Do("The application hides C", windows[2].Hide);
+         stage.Do("The application shows C again", windows[2].Show);
+      }),
+      new("Hiding an owned window", stage =>
+      {
+         var windows = stage.Show("Owner", "Other");
+         var owned = stage.CreateWindow("Owned");
+         owned.Show(windows[0]);
+         stage.Person.Wait();
+         stage.Do("The application hides Owned", owned.Hide);
+      }),
+      new("Minimizing by the person", stage =>
+      {
+         var windows = stage.Show("A", "B");
+         stage.Do("The person minimizes B", () => stage.Person.ClickMinimizeButton(windows[1]));
+         stage.Do("The person restores B", () => stage.Person.Restore(windows[1]));
+         stage.Do("The person minimizes B", () => stage.Person.ClickMinimizeButton(windows[1]));
+         stage.Do("The person minimizes A", () => stage.Person.ClickMinimizeButton(windows[0]));
+      }),
+      new("Minimizing by the application", stage =>
+      {
+         var windows = stage.Show("A", "B");
+         stage.Do("The application minimizes B", () => windows[1].WindowState = WindowState.Minimized);
+         stage.Do("The application activates B", windows[1].Activate);
+         stage.Do("The application restores B", () => windows[1].WindowState = WindowState.Normal);
+      }),
+      new("Minimizing an owner", stage =>
+      {
+         var windows = stage.Show("Other", "Owner");
+         var owned = stage.CreateWindow("Owned");
+         owned.Show(windows[1]);
+         stage.Person.Wait();
+         stage.Do("The person minimizes Owner while Owned is active", () => stage.Person.ClickMinimizeButton(windows[1]));
+         stage.Do("The person restores Owner", () => stage.Person.Restore(windows[1]));
+      }),
+      new("Maximizing by the person", stage =>
+      {
+         var windows = stage.Show("A", "B");
+         stage.Do("The person maximizes B", () => stage.Person.ClickMaximizeButton(windows[1]));
+         stage.Do("The person minimizes B", () => stage.Person.ClickMinimizeButton(windows[1]));
+         stage.Do("The person restores B", () => stage.Person.Restore(windows[1]));
+         stage.Do("The person restores B again", () => stage.Person.Restore(windows[1]));
+      }),
+      new("Maximizing by the application", stage =>
+      {
+         var windows = stage.Show("A", "B");
+         stage.Do("The application maximizes A, which isn't active", () => windows[0].WindowState = WindowState.Maximized);
+         stage.Do("The application restores A", () => windows[0].WindowState = WindowState.Normal);
+      }),
+      new("Hiding a maximized window", stage =>
+      {
+         var window = stage.Show("A")[0];
+         stage.Do("The person maximizes A", () => stage.Person.ClickMaximizeButton(window));
+         stage.Do("The application hides A", window.Hide);
+         stage.Do("The application shows A again", window.Show);
+         stage.Do("The person restores A", () => stage.Person.Restore(window));
+      }),
+      new("Hiding a minimized window", stage =>
+      {
+         var window = stage.Show("A")[0];
+         stage.Do("The person minimizes A", () => stage.Person.ClickMinimizeButton(window));
+         stage.Do("The application hides A", window.Hide);
+         stage.Do("The application shows A again", window.Show);
+      }),
+      new("Opening a window maximized", stage =>
+      {
+         var window = stage.CreateWindow("A");
+         window.WindowState = WindowState.Maximized;
+         stage.Do("A is shown", window.Show);
+         stage.Do("The person restores A", () => stage.Person.Restore(window));
+      }),
+      new("Full screen", stage =>
+      {
+         var window = stage.Show("A")[0];
+         stage.Do("The application makes A fill the screen", () => window.WindowState = WindowState.FullScreen);
+         stage.Do("The application restores A", () => window.WindowState = WindowState.Normal);
+      }),
+      new("Closing a dialog", stage =>
+      {
+         var windows = stage.Show("Owner", "Other");
+         var dialog = stage.CreateWindow("Dialog");
+         stage.Do("Dialog is shown for Owner while Other is active", () => _ = dialog.ShowDialog(windows[0]));
+         stage.Do("The application activates Owner, which the dialog blocks", windows[0].Activate);
+         stage.Do("The person switches to Other", () => stage.Person.SwitchTo(windows[1]));
+         stage.Do("The person switches to Owner, which the dialog blocks", () => stage.Person.SwitchTo(windows[0]));
+         stage.Do("The application closes Dialog", dialog.Close);
+      }),
+      new("Clicking a window behind a dialog", stage =>
+      {
+         var button = new Button { Content = "A button" };
+         button.Click += (_, _) => stage.Record("The button was clicked");
+         var owner = stage.CreateWindow("Owner", button);
+         owner.Show();
+         stage.Person.Wait();
+         var dialog = stage.CreateWindow("Dialog");
+         dialog.Position = new(100, 300);
+         stage.Do("Dialog is shown for Owner", () => _ = dialog.ShowDialog(owner));
+         stage.Do("The person clicks a button in Owner", () => stage.Person.Click(button));
+         stage.Do("The person clicks the close button of Owner", () => stage.Person.ClickCloseButton(owner));
+         stage.Do("The person closes Dialog", () => stage.Person.ClickCloseButton(dialog));
+         stage.Do("The person clicks the button in Owner", () => stage.Person.Click(button));
+      }),
+      new("Clicking a window that isn't active", stage =>
+      {
+         var button = new Button { Content = "A button" };
+         button.AddHandler(Avalonia.Input.InputElement.PointerPressedEvent, (_, _) => stage.Record("The button was pressed"), Avalonia.Interactivity.RoutingStrategies.Tunnel);
+         button.Click += (_, _) => stage.Record("The button was clicked");
+         var a = stage.CreateWindow("A", new DockPanel { Children = { button }, LastChildFill = false });
+         a.Show();
+         stage.Person.Wait();
+         var b = stage.CreateWindow("B");
+         b.Position = new(100, 300);
+         stage.Do("B is shown", b.Show);
+         stage.Do("The person clicks a button in A", () => stage.Person.Click(button));
+      }),
+      new("Moving and resizing by the application", stage =>
+      {
+         var window = stage.Show("A")[0];
+         stage.Do("The application moves A", () => window.Position = new(300, 250));
+         stage.Do("The application resizes A", () => (window.Width, window.Height) = (500, 350));
+      })
+   ];
+}

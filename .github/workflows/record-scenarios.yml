@@ -1,0 +1,40 @@
+# Plays the desktop scenarios on the real windows of a CI machine, and offers what the windows did as the artifact RecordedOnWindows.
+# The specifications check that Testalonia does the same as test/Testalonia.DesktopScenarios/RecordedOnWindows. To update that folder, such as when a new version of Avalonia
+# comes, start this workflow, and replace the folder with the artifact.
+name: Record the desktop scenarios on Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      avalonia-version:
+        description: The version of Avalonia. The one in Directory.Packages.props when empty.
+        default: ''
+  push:
+    paths:
+      - 'test/Testalonia.DesktopScenarios/*.cs'
+      - 'test/Testalonia.DesktopScenarios.Recorder/**'
+      - '.github/workflows/record-scenarios.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      AvaloniaVersion: ${{ inputs.avalonia-version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Record
+        run: dotnet run --project test/Testalonia.DesktopScenarios.Recorder --configuration Release
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: RecordedOnWindows
+          path: test/Testalonia.DesktopScenarios/RecordedOnWindows

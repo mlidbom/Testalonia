@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="CHANGELOG.md" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="test/Testalonia.DesktopScenarios/Testalonia.DesktopScenarios.csproj" />
+  <Project Path="test/Testalonia.DesktopScenarios.Recorder/Testalonia.DesktopScenarios.Recorder.csproj" />
+</Solution>
