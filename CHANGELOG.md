@@ -4,6 +4,20 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
+### Added
+
+- `IWindowFrame.SnapToLeftHalf` and `IWindowFrame.SnapToRightHalf`: snap a window to half of the screen, as with Win+Left and
+  Win+Right.
+
+### Fixed
+
+- `IDesktop.Run` and the other members no longer throw an exception that the application has handled itself, in a handler of
+  `Dispatcher.UnhandledException`.
+- When a window is maximized, minimized or restored, nothing that the application has posted runs before the window has its new
+  state. It used to see a window with its new position and size, but its old state.
+
 ## [0.1.0] - 2026-12-31
 
 The first version.
