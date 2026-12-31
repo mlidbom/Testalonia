@@ -36,8 +36,8 @@ sealed class Desktop : IDesktop
    readonly WindowManager _windows;
    readonly Taskbar _taskbar;
    readonly OpenPopups _popups;
-   readonly Mouse _mouse;
-   readonly Keyboard _keyboard;
+   readonly MouseInput _mouseInput;
+   readonly KeyboardInput _keyboardInput;
    readonly Painter _painter;
 
    Desktop(DesktopOptions options, bool draws, UiThread uiThread)
@@ -48,8 +48,10 @@ sealed class Desktop : IDesktop
       _taskbar = new Taskbar(_windows, uiThread);
       _popups = new OpenPopups(platformWindowMembers);
       var topLevels = new TopLevelStack(_windows, _popups);
-      _keyboard = new Keyboard(uiThread, _windows);
-      _mouse = new Mouse(uiThread, new MouseTargetFinder(_windows, _popups, topLevels, new LightDismissLayer()), topLevels, _windows, _keyboard, DoubleClickSettings.Install());
+      _keyboardInput = new KeyboardInput(uiThread, _windows);
+      _mouseInput = new MouseInput(uiThread, topLevels, _keyboardInput, DoubleClickSettings.Install());
+      Keyboard = new Keyboard(uiThread, _keyboardInput);
+      Mouse = new Mouse(uiThread, _mouseInput, new MouseTargetFinder(_windows, _popups, topLevels, new LightDismissLayer()), _windows);
       _painter = new Painter(_windows, topLevels);
    }
 
@@ -81,12 +83,12 @@ sealed class Desktop : IDesktop
          if(change.NewValue.Value) _current?._popups.OnOpened(popup);
          else _current?._popups.OnClosed(popup);
       });
-      InputElement.KeyDownEvent.AddClassHandler<InputElement>((_, keyDown) => _current?._keyboard.OnKeyDown(keyDown), RoutingStrategies.Tunnel, handledEventsToo: true);
+      InputElement.KeyDownEvent.AddClassHandler<InputElement>((_, keyDown) => _current?._keyboardInput.OnKeyDown(keyDown), RoutingStrategies.Tunnel, handledEventsToo: true);
    }
 
-   public IMouse Mouse => _mouse;
+   public IMouse Mouse { get; }
 
-   public IKeyboard Keyboard => _keyboard;
+   public IKeyboard Keyboard { get; }
 
    public IReadOnlyList<Window> Windows => Run<IReadOnlyList<Window>>(() => [.._windows.ShownFromFront.Select(it => it.Window)]);
 
@@ -163,8 +165,8 @@ sealed class Desktop : IDesktop
       foreach(var window in _windows.ShownFromFront.ToList())
          if(window.IsShown) window.Window.Close();
       _uiThread.Settle();
-      _mouse.Reset();
-      _keyboard.Reset();
+      _mouseInput.Reset();
+      _keyboardInput.Reset();
       var remaining = _windows.ShownFromFront.Select(it => it.Window.Describe()).ToList();
       if(remaining.Count > 0) throw new InvalidOperationException($"The application refuses to close {string.Join(" and ", remaining)}.");
    });

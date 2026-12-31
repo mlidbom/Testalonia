@@ -23,10 +23,14 @@ static class UsKeyboard
       _    => KeysByCharacter.TryGetValue(character, out var key) ? key : null
    };
 
-   ///<summary>What <paramref name="key"/> types. Null when it types nothing, such as Enter.</summary>
-   public static string? GetText(PhysicalKey key, bool shift) => key.ToQwertyKeySymbol(shift) is { Length: > 0 } symbol && !symbol.Any(char.IsControl) ? symbol : null;
+   ///<summary>What <paramref name="key"/> types while <paramref name="modifiers"/> are held down. Null when it types nothing, such as Enter, or any key together with Ctrl.</summary>
+   public static string? FindText(PhysicalKey key, RawInputModifiers modifiers)
+   {
+      const RawInputModifiers shortcutModifiers = RawInputModifiers.Control | RawInputModifiers.Alt | RawInputModifiers.Meta;
+      return (modifiers & shortcutModifiers) == RawInputModifiers.None ? FindText(key, modifiers.HasFlag(RawInputModifiers.Shift)) : null;
+   }
 
-   public static IEnumerable<PhysicalKey> GetKeys(KeyModifiers modifiers) => ModifierKeys.Where(it => modifiers.HasFlag(it.Modifier)).Select(it => it.Key);
+   public static IEnumerable<PhysicalKey> GetModifierKeys(KeyModifiers modifiers) => ModifierKeys.Where(it => modifiers.HasFlag(it.Modifier)).Select(it => it.Key);
 
    public static RawInputModifiers GetModifier(PhysicalKey key) => key switch
    {
@@ -37,12 +41,14 @@ static class UsKeyboard
       _                                                   => RawInputModifiers.None
    };
 
+   static string? FindText(PhysicalKey key, bool shift) => key.ToQwertyKeySymbol(shift) is { Length: > 0 } symbol && !symbol.Any(char.IsControl) ? symbol : null;
+
    static Dictionary<char, (PhysicalKey Key, bool Shift)> MapKeys()
    {
       var keys = new Dictionary<char, (PhysicalKey Key, bool Shift)>();
       foreach(var shift in new[] { false, true })
          foreach(var key in Enum.GetValues<PhysicalKey>().Where(it => !it.ToString().StartsWith("NumPad", StringComparison.Ordinal)))
-            if(GetText(key, shift) is { Length: 1 } text) keys.TryAdd(text[0], (key, shift));
+            if(FindText(key, shift) is { Length: 1 } text) keys.TryAdd(text[0], (key, shift));
       return keys;
    }
 }

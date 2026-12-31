@@ -1,76 +1,37 @@
-using Avalonia.Controls;
-using Avalonia.Headless;
 using Avalonia.Input;
 using Testalonia._private.Threading;
-using Testalonia._private.Windows;
 
 namespace Testalonia._private.Input;
 
-sealed class Keyboard(UiThread uiThread, WindowManager windows) : IKeyboard
+sealed class Keyboard(UiThread uiThread, KeyboardInput input) : IKeyboard
 {
-   readonly List<PhysicalKey> _heldKeys = [];
-
-   ///<summary>The last press of a key that a control of the application got.</summary>
-   KeyEventArgs? _lastKeyDown;
-
-   public RawInputModifiers HeldModifiers => _heldKeys.Aggregate(RawInputModifiers.None, (modifiers, key) => modifiers | UsKeyboard.GetModifier(key));
-
    public void Type(string text) => uiThread.RunUserAction(() =>
    {
       foreach(var character in text.ReplaceLineEndings("\n"))
       {
-         if(UsKeyboard.FindKey(character) is var (key, shift)) PressWith(shift ? KeyModifiers.Shift : KeyModifiers.None, key);
-         else GetActiveWindow().KeyTextInput(character.ToString());
-         uiThread.Settle();
+         if(UsKeyboard.FindKey(character) is var (key, shift)) PressAndRelease(key, shift ? KeyModifiers.Shift : KeyModifiers.None);
+         else input.EnterText(character.ToString());
       }
    });
 
-   public void Press(PhysicalKey key, KeyModifiers modifiers = KeyModifiers.None) => uiThread.RunUserAction(() => PressWith(modifiers, key));
+   public void Press(PhysicalKey key, KeyModifiers modifiers = KeyModifiers.None) => uiThread.RunUserAction(() => PressAndRelease(key, modifiers));
 
-   public void HoldDown(PhysicalKey key) => uiThread.RunUserAction(() => PressDown(key));
+   public void HoldDown(PhysicalKey key) => uiThread.RunUserAction(() => input.Press(key));
 
    public void Release(PhysicalKey key) => uiThread.RunUserAction(() =>
    {
-      if(!_heldKeys.Contains(key)) throw new InvalidOperationException($"The key {key} isn't held down.");
-      ReleaseHeld(key);
+      if(!input.IsHeldDown(key)) throw new InvalidOperationException($"The key {key} isn't held down.");
+      input.Release(key);
    });
 
-   ///<summary>Called for each press of a key, before the application's own handlers.</summary>
-   public void OnKeyDown(KeyEventArgs keyDown) => _lastKeyDown = keyDown;
-
-   ///<summary>Forgets what is held down, for the next specification.</summary>
-   public void Reset() => _heldKeys.Clear();
-
-   void PressWith(KeyModifiers modifiers, PhysicalKey key)
+   ///<summary>Holds down the keys for <paramref name="modifiers"/> meanwhile, except those that are held down already.</summary>
+   void PressAndRelease(PhysicalKey key, KeyModifiers modifiers)
    {
-      var modifierKeys = UsKeyboard.GetKeys(modifiers).Where(it => !HeldModifiers.HasFlag(UsKeyboard.GetModifier(it))).ToList();
-      modifierKeys.ForEach(PressDown);
-      PressDown(key);
-      ReleaseHeld(key);
+      var modifierKeys = UsKeyboard.GetModifierKeys(modifiers).Where(it => !input.HeldModifiers.HasFlag(UsKeyboard.GetModifier(it))).ToList();
+      modifierKeys.ForEach(input.Press);
+      input.Press(key);
+      input.Release(key);
       modifierKeys.Reverse();
-      modifierKeys.ForEach(ReleaseHeld);
+      modifierKeys.ForEach(input.Release);
    }
-
-   ///<summary>As Windows does, sends the text that the key types after the press, unless the application has handled the press.</summary>
-   void PressDown(PhysicalKey key)
-   {
-      var window = GetActiveWindow();
-      if(!_heldKeys.Contains(key)) _heldKeys.Add(key);
-      var modifiers = HeldModifiers;
-      var shift = modifiers.HasFlag(RawInputModifiers.Shift);
-      _lastKeyDown = null;
-      window.KeyPress(key.ToQwertyKey(), modifiers, key, key.ToQwertyKeySymbol(shift));
-      var typesText = !modifiers.HasFlag(RawInputModifiers.Control) && !modifiers.HasFlag(RawInputModifiers.Alt) && !modifiers.HasFlag(RawInputModifiers.Meta);
-      if(typesText && _lastKeyDown is not { Handled: true } && window.IsVisible && UsKeyboard.GetText(key, shift) is {} text) window.KeyTextInput(text);
-      uiThread.Settle();
-   }
-
-   void ReleaseHeld(PhysicalKey key)
-   {
-      _heldKeys.Remove(key);
-      windows.Active?.Window.KeyRelease(key.ToQwertyKey(), HeldModifiers, key, key.ToQwertyKeySymbol(HeldModifiers.HasFlag(RawInputModifiers.Shift))); // The press may have closed the last window.
-      uiThread.Settle();
-   }
-
-   Window GetActiveWindow() => windows.Active?.Window ?? throw new ImpossibleUserActionException("Nothing gets what the keyboard types: no window is active.");
 }
