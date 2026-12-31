@@ -46,8 +46,11 @@ or hides, minimized windows go to another place, and the mouse and the keyboard 
 - **An open menu closes** when another window becomes active, and when the person clicks beside it. That click does nothing
   else.
 
-## The one known difference
+## The known differences
 
-On Windows, a window is active before Avalonia raises its event `Opened`. On Testalonia, it becomes active soon after it,
-because Avalonia's headless platform does it in that order. For the same reason, a window that the application activates with
-`Activate()` becomes active when the UI thread does its next work, and not before `Activate()` returns.
+- **As a window opens:** on Windows, it's active before Avalonia raises its event `Opened`. On Testalonia, it becomes active
+  soon after it, because Avalonia's headless platform does it in that order. For the same reason, a window that the application
+  activates with `Activate()` becomes active when the UI thread does its next work, and not before `Activate()` returns.
+- **While a window is hidden:** on Windows, `Window.WindowState` is the state that the application has set last. On Testalonia,
+  it's the state that the window was hidden in. No public or hidden member of Avalonia's headless platform changes that. It
+  makes a difference only for code that reads the state of a hidden window. The window is shown again in the right state.
