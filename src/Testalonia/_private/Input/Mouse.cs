@@ -33,6 +33,7 @@ sealed class Mouse(UiThread uiThread, MouseInput input, MouseTargetFinder target
 
    public void MoveBy(Vector offset) => uiThread.RunUserAction(() => input.MoveBy(offset));
 
+   //bug: While a button is held down, the window that it was pressed in is told that the mouse is at -1, -1 when the control is in another window. MoveTo doesn't do that. Scroll does too.
    public void RestOn(Control control, Point? at = null) => uiThread.RunUserAction(() =>
    {
       input.MoveTo(targets.Find(control, at, MouseAction.Point));

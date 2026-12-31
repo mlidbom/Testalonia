@@ -57,6 +57,7 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
 
    void OnShown(ManagedWindow window)
    {
+      //bug: A window with ShowActivated = false is put behind the active one also when that is its owner. On Windows, an owned window is always in front of its owner.
       if(window.Window.ShowActivated) Activate(window);
       else if(Active is {} active) _zOrder.MoveBehind(window, active);
 
