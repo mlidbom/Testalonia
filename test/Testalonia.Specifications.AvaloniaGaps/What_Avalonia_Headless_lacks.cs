@@ -32,7 +32,13 @@ public class What_Avalonia_Headless_lacks
       return window;
    }
 
-   static Button CreateButton() => new() { Content = "Save", HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
+   ///<summary>A button that fills its window.</summary>
+   static Button CreateButton(Action? onClick = null)
+   {
+      var button = new Button { Content = "Save", HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
+      button.Click += (_, _) => onClick?.Invoke();
+      return button;
+   }
 
    static void Click(Window window)
    {
@@ -65,9 +71,7 @@ public class What_Avalonia_Headless_lacks
    [XF] public Task a_window_that_a_dialog_blocks_can_be_clicked() => OnUiThread(() =>
    {
       var clicks = 0;
-      var button = CreateButton();
-      button.Click += (_, _) => clicks++;
-      var owner = Show(button);
+      var owner = Show(CreateButton(() => clicks++));
       _ = new Window().ShowDialog(owner);
       Click(owner);
       clicks.Must().Be(1);
@@ -76,9 +80,7 @@ public class What_Avalonia_Headless_lacks
    [XF] public Task a_window_can_be_clicked_through_another_in_front_of_it() => OnUiThread(() =>
    {
       var clicks = 0;
-      var button = CreateButton();
-      button.Click += (_, _) => clicks++;
-      var behind = Show(button);
+      var behind = Show(CreateButton(() => clicks++));
       Show();
       Click(behind);
       clicks.Must().Be(1);

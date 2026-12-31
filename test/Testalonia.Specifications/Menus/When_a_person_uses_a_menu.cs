@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Compze.Must;
 using Compze.xUnitBDD;
+using Xunit;
 using static Compze.Must.MustActions;
 
 namespace Testalonia.Specifications.Menus;
@@ -29,9 +30,22 @@ public class When_a_person_uses_a_menu : DesktopSpecification
       return [copy, cut, new Separator(), wrap, Item("Move to", Item("Top"), Item("Another place", Item("Here"), Item("There")))];
    }
 
+   void AddItemsTo(ItemCollection items)
+   {
+      foreach(var it in CreateItems()) items.Add(it);
+   }
+
+   MenuFlyout CreateFlyout()
+   {
+      var menu = new MenuFlyout();
+      AddItemsTo(menu.Items);
+      return menu;
+   }
+
+   ///<summary>What every kind of menu does. [Fact], and not [XF], so that each of them runs it.</summary>
    public abstract class that_is_open : When_a_person_uses_a_menu
    {
-      protected void the_items_are_as_shown() => Desktop.OpenMenu.Items.Select(it => (it.Text, it.Shortcut, it.IsEnabled, it.IsChecked)).Must().SequenceEqual(
+      [Fact] public void its_items_are_read_as_they_are_shown() => Desktop.OpenMenu.Items.Select(it => (it.Text, it.Shortcut, it.IsEnabled, it.IsChecked)).Must().SequenceEqual(
       [
          ("Copy", "Ctrl+C", true, false),
          ("Cut", null, false, false),
@@ -39,39 +53,25 @@ public class When_a_person_uses_a_menu : DesktopSpecification
          ("Move to", null, true, false)
       ]);
 
-      protected void choosing_an_item_clicks_it_and_closes_the_menu()
+      [Fact] public void choosing_an_item_clicks_it_and_closes_the_menu()
       {
          Desktop.OpenMenu.Choose("Copy");
          _chosen.Must().SequenceEqual(["_Copy"]);
          Invoking(() => Desktop.OpenMenu).Must().Throw<ImpossibleUserActionException>();
       }
 
-      protected void an_item_of_a_submenu_can_be_chosen()
+      [Fact] public void an_item_of_its_submenus_can_be_chosen()
       {
          Desktop.OpenMenu.Choose("Move to", "Another place", "There");
          _chosen.Must().SequenceEqual(["There"]);
       }
 
-      protected void the_items_of_a_submenu_can_be_read() => Desktop.OpenMenu.OpenSubmenu("Move to").Items.Select(it => it.Text).Must().SequenceEqual(["Top", "Another place"]);
+      [Fact] public void its_submenu_can_be_read() => Desktop.OpenMenu.OpenSubmenu("Move to").Items.Select(it => it.Text).Must().SequenceEqual(["Top", "Another place"]);
    }
 
    public class of_the_right_mouse_button : that_is_open
    {
-      public of_the_right_mouse_button()
-      {
-         var window = Show("Document", () =>
-         {
-            var menu = new MenuFlyout();
-            foreach(var it in CreateItems()) menu.Items.Add(it);
-            return new Button { Content = "Text", ContextFlyout = menu };
-         });
-         Mouse.RightClick(Read(() => (Control)window.Content!));
-      }
-
-      [XF] public void its_items_are_read_as_they_are_shown() => the_items_are_as_shown();
-      [XF] public void an_item_can_be_chosen() => choosing_an_item_clicks_it_and_closes_the_menu();
-      [XF] public void an_item_of_its_submenus_can_be_chosen() => an_item_of_a_submenu_can_be_chosen();
-      [XF] public void its_submenu_can_be_read() => the_items_of_a_submenu_can_be_read();
+      public of_the_right_mouse_button() => Mouse.RightClick(ShowControl("Document", () => new Button { Content = "Text", ContextFlyout = CreateFlyout() }));
 
       [XF] public void a_disabled_item_cannot_be_chosen() => Invoking(() => Desktop.OpenMenu.Choose("Cut")).Must().Throw<ImpossibleUserActionException>()
                                                                .Which.Message.Must().Be("""The item "Cut" of the open menu is disabled. It shows "Copy", "Cut" (disabled), "Wrap lines", "Move to".""");
@@ -84,48 +84,25 @@ public class When_a_person_uses_a_menu : DesktopSpecification
 
    public class of_the_older_kind_of_Avalonia : that_is_open
    {
-      public of_the_older_kind_of_Avalonia()
+      public of_the_older_kind_of_Avalonia() => Mouse.RightClick(ShowControl("Document", () =>
       {
-         var window = Show("Document", () =>
-         {
-            var menu = new ContextMenu();
-            foreach(var it in CreateItems()) menu.Items.Add(it);
-            return new Button { Content = "Text", ContextMenu = menu };
-         });
-         Mouse.RightClick(Read(() => (Control)window.Content!));
-      }
-
-      [XF] public void its_items_are_read_as_they_are_shown() => the_items_are_as_shown();
-      [XF] public void an_item_can_be_chosen() => choosing_an_item_clicks_it_and_closes_the_menu();
-      [XF] public void an_item_of_its_submenus_can_be_chosen() => an_item_of_a_submenu_can_be_chosen();
+         var menu = new ContextMenu();
+         AddItemsTo(menu.Items);
+         return new Button { Content = "Text", ContextMenu = menu };
+      }));
    }
 
    public class that_a_button_opens : that_is_open
    {
-      public that_a_button_opens()
-      {
-         var window = Show("Document", () =>
-         {
-            var menu = new MenuFlyout();
-            foreach(var it in CreateItems()) menu.Items.Add(it);
-            return new Button { Content = "More", Flyout = menu };
-         });
-         Mouse.Click(Read(() => (Control)window.Content!));
-      }
-
-      [XF] public void an_item_can_be_chosen() => choosing_an_item_clicks_it_and_closes_the_menu();
-      [XF] public void an_item_of_its_submenus_can_be_chosen() => an_item_of_a_submenu_can_be_chosen();
+      public that_a_button_opens() => Mouse.Click(ShowControl("Document", () => new Button { Content = "More", Flyout = CreateFlyout() }));
    }
 
    public class bar_of_a_window : When_a_person_uses_a_menu
    {
       readonly IMenu _menuBar;
 
-      public bar_of_a_window()
-      {
-         var window = Show("Document", () => new Menu { Items = { Item("_File", Item("_Open"), Item("Recent", Item("One"), Item("Two"))), Item("_Help", Item("About")) } });
-         _menuBar = Desktop.GetMenu(Read(() => (Menu)window.Content!));
-      }
+      public bar_of_a_window() =>
+         _menuBar = Desktop.GetMenu(ShowControl("Document", () => new Menu { Items = { Item("_File", Item("_Open"), Item("Recent", Item("One"), Item("Two"))), Item("_Help", Item("About")) } }));
 
       [XF] public void its_menus_can_be_read() => _menuBar.Items.Select(it => it.Text).Must().SequenceEqual(["File", "Help"]);
 
@@ -153,6 +130,22 @@ public class When_a_person_uses_a_menu : DesktopSpecification
          Keyboard.Press(PhysicalKey.F, KeyModifiers.Alt);
          Keyboard.Press(PhysicalKey.O);
          _chosen.Must().SequenceEqual(["_Open"]);
+      }
+   }
+
+   public class with_two_items_of_the_same_text : When_a_person_uses_a_menu
+   {
+      readonly IMenu _menuBar;
+
+      public with_two_items_of_the_same_text() => _menuBar = Desktop.GetMenu(ShowControl("Document", () => new Menu { Items = { Item("Copy"), Item("_Copy") } }));
+
+      [XF] public void choosing_by_the_text_throws_and_tells_what_to_do() => Invoking(() => _menuBar.Choose("Copy")).Must().Throw<ImpossibleUserActionException>()
+                                                                             .Which.Message.Must().Be("""The menu has several items "Copy". It shows "Copy", "Copy". Click the IMenuItem.Control of the right one.""");
+
+      [XF] public void the_control_of_the_right_one_can_be_clicked()
+      {
+         Mouse.Click(_menuBar.Items[1].Control);
+         _chosen.Must().SequenceEqual(["_Copy"]);
       }
    }
 

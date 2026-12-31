@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Compze.Must;
 using Compze.xUnitBDD;
 
@@ -101,7 +102,7 @@ public class When_a_person_clicks_a_button : ButtonsSpecification
    {
       public whose_press_disables_it()
       {
-         Desktop.Run(() => Save.AddHandler(InputElement.PointerPressedEvent, (_, _) => Save.IsEnabled = false, Avalonia.Interactivity.RoutingStrategies.Tunnel));
+         Desktop.Run(() => Save.AddHandler(InputElement.PointerPressedEvent, (_, _) => Save.IsEnabled = false, RoutingStrategies.Tunnel));
          Mouse.Click(Save);
       }
 

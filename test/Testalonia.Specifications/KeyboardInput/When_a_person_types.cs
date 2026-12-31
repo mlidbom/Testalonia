@@ -1,6 +1,8 @@
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Compze.Must;
 using Compze.xUnitBDD;
 using static Compze.Must.MustActions;
@@ -15,12 +17,12 @@ public class When_a_person_types : DesktopSpecification
 
    public When_a_person_types()
    {
-      _window = Show("Editor", () => new TextBox { AcceptsReturn = true });
-      _textBox = Read(() => (TextBox)_window.Content!);
+      _textBox = ShowControl("Editor", () => new TextBox { AcceptsReturn = true });
+      _window = Read(() => (Window)TopLevel.GetTopLevel(_textBox)!);
       Desktop.Run(() =>
       {
-         _textBox.AddHandler(InputElement.KeyDownEvent, (_, down) => _keys.Add($"{down.Key} down, {down.KeyModifiers}"), Avalonia.Interactivity.RoutingStrategies.Tunnel);
-         _textBox.AddHandler(InputElement.KeyUpEvent, (_, up) => _keys.Add($"{up.Key} up, {up.KeyModifiers}"), Avalonia.Interactivity.RoutingStrategies.Tunnel);
+         _textBox.AddHandler(InputElement.KeyDownEvent, (_, down) => _keys.Add($"{down.Key} down, {down.KeyModifiers}"), RoutingStrategies.Tunnel);
+         _textBox.AddHandler(InputElement.KeyUpEvent, (_, up) => _keys.Add($"{up.Key} up, {up.KeyModifiers}"), RoutingStrategies.Tunnel);
       });
       Mouse.Click(_textBox);
    }
@@ -91,8 +93,7 @@ public class When_a_person_types : DesktopSpecification
 
       public with_another_window_active()
       {
-         var other = Show("Other", () => new TextBox(), new PixelPoint(800, 0));
-         _other = Read(() => (TextBox)other.Content!);
+         _other = ShowControl("Other", () => new TextBox(), new PixelPoint(800, 0));
          Mouse.Click(_other);
          Keyboard.Type("there");
       }
@@ -114,7 +115,7 @@ public class When_a_person_types : DesktopSpecification
       [XF] public void it_throws() => Invoking(() => Keyboard.Type("a")).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Contain("no window is active");
    }
 
-   sealed class Command(Action execute) : System.Windows.Input.ICommand
+   sealed class Command(Action execute) : ICommand
    {
       public event EventHandler? CanExecuteChanged { add {} remove {} }
       public bool CanExecute(object? parameter) => true;

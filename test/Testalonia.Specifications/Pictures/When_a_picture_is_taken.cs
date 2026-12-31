@@ -14,11 +14,13 @@ public class When_a_picture_is_taken : DesktopSpecification
    static readonly Color Red = Colors.Red;
    static readonly Color Blue = Colors.Blue;
 
-   readonly Window _window;
+   readonly Window _window = Show("Red", () => new Border { Background = Brushes.Red }, new PixelPoint(100, 50));
 
-   public When_a_picture_is_taken() => _window = Show("Red", () => new Border { Background = Brushes.Red }, new PixelPoint(100, 50));
+   Control Content => Read(() => (Control)_window.Content!);
 
-   static unsafe Color ColorAt(Bitmap picture, int x, int y)
+   void GiveTheWindowAMenu() => Desktop.Run(() => Content.ContextFlyout = new MenuFlyout { Items = { new MenuItem { Header = "Copy" } } });
+
+   static unsafe Color GetColorAt(Bitmap picture, int x, int y)
    {
       using var pixel = new WriteableBitmap(new PixelSize(1, 1), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
       using var locked = pixel.Lock();
@@ -32,25 +34,25 @@ public class When_a_picture_is_taken : DesktopSpecification
       [XF] public void it_shows_the_window()
       {
          using var picture = Desktop.CapturePicture(_window);
-         (picture.PixelSize, ColorAt(picture, 200, 150)).Must().Be((new PixelSize(400, 300), Red));
+         (picture.PixelSize, GetColorAt(picture, 200, 150)).Must().Be((new PixelSize(400, 300), Red));
       }
 
       [XF] public void it_shows_the_menu_that_is_open_over_the_window()
       {
-         Desktop.Run(() => ((Control)_window.Content!).ContextFlyout = new MenuFlyout { Items = { new MenuItem { Header = "Copy" } } });
+         GiveTheWindowAMenu();
          using var before = Desktop.CapturePicture(_window);
-         Mouse.RightClick((Control)Read(() => _window.Content!));
+         Mouse.RightClick(Content);
          using var after = Desktop.CapturePicture(_window);
-         ColorAt(before, 215, 165).Must().Be(Red);
-         ColorAt(after, 215, 165).Must().NotBe(Red);
+         GetColorAt(before, 215, 165).Must().Be(Red);
+         GetColorAt(after, 215, 165).Must().NotBe(Red);
       }
 
       [XF] public void it_is_larger_than_the_window_when_a_menu_reaches_out_of_it()
       {
-         Desktop.Run(() => ((Control)_window.Content!).ContextFlyout = new MenuFlyout { Items = { new MenuItem { Header = "Copy" } } });
-         Mouse.Click((Control)Read(() => _window.Content!), Avalonia.Input.MouseButton.Right, at: new Point(395, 295));
+         GiveTheWindowAMenu();
+         Mouse.RightClick(Content, at: new Point(395, 295));
          using var picture = Desktop.CapturePicture(_window);
-         picture.PixelSize.Must().Satisfy(it => it.Width > 400 && it.Height > 300);
+         picture.PixelSize.Must().Satisfy(it => it is { Width: > 400, Height: > 300 });
       }
 
       [XF] public void there_is_none_of_a_minimized_window()
@@ -62,21 +64,19 @@ public class When_a_picture_is_taken : DesktopSpecification
 
    public class of_the_desktop : When_a_picture_is_taken
    {
-      readonly Window _blue;
-
-      public of_the_desktop() => _blue = Show("Blue", () => new Border { Background = Brushes.Blue }, new PixelPoint(300, 150));
+      public of_the_desktop() => Show("Blue", () => new Border { Background = Brushes.Blue }, new PixelPoint(300, 150));
 
       [XF] public void it_shows_all_windows_where_they_are_with_the_active_one_in_front()
       {
          using var picture = Desktop.CapturePicture();
-         (picture.PixelSize, OnlyRed: ColorAt(picture, 10, 10), Both: ColorAt(picture, 300, 200), OnlyBlue: ColorAt(picture, 590, 390)).Must().Be((new PixelSize(600, 400), Red, Blue, Blue));
+         (picture.PixelSize, OnlyRed: GetColorAt(picture, 10, 10), Both: GetColorAt(picture, 300, 200), OnlyBlue: GetColorAt(picture, 590, 390)).Must().Be((new PixelSize(600, 400), Red, Blue, Blue));
       }
 
       [XF] public void it_shows_another_window_in_front_after_switching_to_it()
       {
          Desktop.SwitchTo(_window);
          using var picture = Desktop.CapturePicture();
-         ColorAt(picture, 300, 200).Must().Be(Red);
+         GetColorAt(picture, 300, 200).Must().Be(Red);
       }
    }
 

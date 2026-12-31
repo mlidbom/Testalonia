@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Compze.Must;
@@ -35,8 +36,7 @@ public class When_a_specification_waits : DesktopSpecification
 
    [XF] public void animations_run()
    {
-      var window = Show("Animated", () => new Border { Opacity = 0, Transitions = [new Avalonia.Animation.DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(100) }] });
-      var border = Read(() => (Border)window.Content!);
+      var border = ShowControl("Animated", () => new Border { Opacity = 0, Transitions = [new DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(100) }] });
       Desktop.Run(() => border.Opacity = 1);
       Read(() => border.Opacity).Must().BeLessThan(1);
       Desktop.WaitUntil(() => border.Opacity == 1, "the animation ended");
@@ -66,7 +66,7 @@ public class When_a_specification_waits : DesktopSpecification
       [XF] public void it_tells_where_a_picture_of_the_desktop_is_saved()
       {
          const string label = "A picture of the desktop: ";
-         _message[(_message.IndexOf(label, StringComparison.Ordinal) + label.Length)..].Trim().Must().Satisfy(it => File.Exists(it));
+         _message[(_message.IndexOf(label, StringComparison.Ordinal) + label.Length)..].Trim().Must().Satisfy(File.Exists);
       }
    }
 

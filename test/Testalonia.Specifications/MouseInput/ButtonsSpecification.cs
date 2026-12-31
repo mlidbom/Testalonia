@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -10,10 +11,9 @@ public abstract class ButtonsSpecification : DesktopSpecification
 {
    protected ButtonsSpecification()
    {
-      Window = Show("Buttons", () => new StackPanel { Name = "Toolbar", HorizontalAlignment = HorizontalAlignment.Left, Children = { new Button { Content = "Save", Width = 100, Height = 40 }, new Button { Content = "Other", Width = 100, Height = 40 } } });
-      Panel = Read(() => (StackPanel)Window.Content!);
-      Save = Read(() => (Button)Panel.Children[0]);
-      Other = Read(() => (Button)Panel.Children[1]);
+      (Save, Other) = Read(() => (CreateButton("Save"), CreateButton("Other")));
+      Panel = ShowControl("Buttons", () => new StackPanel { Name = "Toolbar", HorizontalAlignment = HorizontalAlignment.Left, Children = { Save, Other } });
+      Window = Read(() => (Window)TopLevel.GetTopLevel(Panel)!);
       Desktop.Run(() =>
       {
          Save.Click += (_, _) => Clicks++;
@@ -31,5 +31,7 @@ public abstract class ButtonsSpecification : DesktopSpecification
    protected Button Other { get; }
    protected int Clicks { get; private set; }
    protected PointerPressedEventArgs? LastPress { get; private set; }
-   protected Avalonia.Point LastPressPoint { get; private set; }
+   protected Point LastPressPoint { get; private set; }
+
+   static Button CreateButton(string text) => new() { Content = text, Width = 100, Height = 40 };
 }

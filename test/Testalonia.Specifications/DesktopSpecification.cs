@@ -20,6 +20,14 @@ public abstract class DesktopSpecification : IDisposable
       return window;
    });
 
+   ///<summary>Shows a window with the control that <paramref name="create"/> returns, and returns the control.</summary>
+   protected static TControl ShowControl<TControl>(string title, Func<TControl> create, PixelPoint position = default) where TControl : Control
+   {
+      TControl? control = null;
+      Show(title, () => control = create(), position);
+      return control!;
+   }
+
    protected static TResult Read<TResult>(Func<TResult> read) => Desktop.Run(read);
 
    public virtual void Dispose() => Desktop.CloseAllWindows();

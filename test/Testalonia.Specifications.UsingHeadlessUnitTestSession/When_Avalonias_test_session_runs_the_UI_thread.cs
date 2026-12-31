@@ -9,7 +9,7 @@ using static Compze.Must.MustActions;
 
 namespace Testalonia.Specifications.UsingHeadlessUnitTestSession;
 
-///<summary>As in a fproj whose specifications run on the UI thread, each in an application of its own.</summary>
+///<summary>As in an fproj whose specifications run on the UI thread, each in an application of its own.</summary>
 public class When_Avalonias_test_session_runs_the_UI_thread
 {
    static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(When_Avalonias_test_session_runs_the_UI_thread));

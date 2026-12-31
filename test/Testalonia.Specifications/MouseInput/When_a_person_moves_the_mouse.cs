@@ -1,9 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Compze.Must;
 using Compze.xUnitBDD;
-using static Compze.Must.MustActions;
 
 namespace Testalonia.Specifications.MouseInput;
 
@@ -23,14 +21,20 @@ public class When_a_person_moves_the_mouse : ButtonsSpecification
          [XF] public void the_mouse_is_over_the_other() => Read(() => Other.IsPointerOver).Must().BeTrue();
       }
 
+      public class and_then_by_an_offset : to_a_button
+      {
+         public and_then_by_an_offset() => Mouse.MoveBy(new Vector(0, 40));
+
+         [XF] public void the_mouse_is_over_what_is_there() => Read(() => Other.IsPointerOver).Must().BeTrue();
+      }
+
       public class and_then_to_another_window : to_a_button
       {
          readonly Button _inOtherWindow;
 
          public and_then_to_another_window()
          {
-            var window = Show("Beside", () => new Button { Content = "Beside" }, new PixelPoint(800, 0));
-            _inOtherWindow = Read(() => (Button)window.Content!);
+            _inOtherWindow = ShowControl("Beside", () => new Button { Content = "Beside" }, new PixelPoint(800, 0));
             Mouse.MoveTo(_inOtherWindow);
          }
 
