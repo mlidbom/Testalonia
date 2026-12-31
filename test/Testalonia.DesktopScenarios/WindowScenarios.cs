@@ -45,11 +45,12 @@ public static class WindowScenarios
       new("Refusing to close", stage =>
       {
          var window = stage.Show("A")[0];
-         var refuses = true;
-         window.Closing += (_, closing) => closing.Cancel = refuses;
+         window.Closing += Refuse;
          stage.Do("The person clicks the close button, and the application refuses", () => stage.Person.ClickCloseButton(window));
-         refuses = false;
+         window.Closing -= Refuse;
          stage.Do("The person clicks it again", () => stage.Person.ClickCloseButton(window));
+
+         static void Refuse(object? sender, WindowClosingEventArgs closing) => closing.Cancel = true;
       }),
       new("Closing an owned window", stage =>
       {

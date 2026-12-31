@@ -10,9 +10,8 @@ namespace Testalonia.Specifications.Waiting;
 
 public class When_a_specification_waits : DesktopSpecification
 {
-#pragma warning disable VSTHRD100 // As an event handler of an application, which can't return a task.
+   ///<summary>Returns no task, as an event handler of an application, so that what it throws has nobody to go to.</summary>
    static async void LoadInVain()
-#pragma warning restore VSTHRD100
    {
       await Task.Delay(50);
       throw new NotSupportedException("from the application");
@@ -39,7 +38,7 @@ public class When_a_specification_waits : DesktopSpecification
       var border = ShowControl("Animated", () => new Border { Opacity = 0, Transitions = [new DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(100) }] });
       Desktop.Run(() => border.Opacity = 1);
       Read(() => border.Opacity).Must().BeLessThan(1);
-      Desktop.WaitUntil(() => border.Opacity == 1, "the animation ended");
+      Desktop.WaitUntil(() => border.Opacity >= 1, "the animation ended");
    }
 
    [XF] public void it_can_wait_on_the_UI_thread_too() => Desktop.Run(() =>

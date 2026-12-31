@@ -26,10 +26,11 @@ public class When_all_windows_are_closed : DesktopSpecification
 
    [XF] public void it_throws_when_the_application_refuses()
    {
-      var refuses = true;
       var window = Show("Stubborn");
-      Desktop.Run(() => window.Closing += (_, closing) => closing.Cancel = refuses);
+      Desktop.Run(() => window.Closing += Refuse);
       Invoking(() => Desktop.CloseAllWindows()).Must().Throw<InvalidOperationException>().Which.Message.Must().Contain("Stubborn");
-      refuses = false;
+      Desktop.Run(() => window.Closing -= Refuse);
+
+      static void Refuse(object? sender, WindowClosingEventArgs closing) => closing.Cancel = true;
    }
 }

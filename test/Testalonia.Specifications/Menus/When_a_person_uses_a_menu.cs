@@ -82,6 +82,7 @@ public class When_a_person_uses_a_menu : DesktopSpecification
       [XF] public void an_item_without_a_submenu_opens_none() => Invoking(() => Desktop.GetOpenMenu().OpenSubmenu("Copy")).Must().Throw<ImpossibleUserActionException>();
    }
 
+   // ReSharper disable once UnusedMember.Global xUnit runs it: it inherits all its facts, and has none of its own.
    public class of_the_older_kind_of_Avalonia : that_is_open
    {
       public of_the_older_kind_of_Avalonia() => Mouse.RightClick(ShowControl("Document", () =>
@@ -92,6 +93,7 @@ public class When_a_person_uses_a_menu : DesktopSpecification
       }));
    }
 
+   // ReSharper disable once UnusedMember.Global xUnit runs it: it inherits all its facts, and has none of its own.
    public class that_a_button_opens : that_is_open
    {
       public that_a_button_opens() => Mouse.Click(ShowControl("Document", () => new Button { Content = "More", Flyout = CreateFlyout() }));

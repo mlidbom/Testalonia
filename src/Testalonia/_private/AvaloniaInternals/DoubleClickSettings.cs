@@ -10,9 +10,9 @@ namespace Testalonia._private.AvaloniaInternals;
 /// a slow machine takes longer than a person, and each window of the headless platform has a clock of its own.
 ///</summary>
 ///<remarks>For that, it takes the place of Avalonia's <see cref="IPlatformSettings"/>, and passes on everything but the time that Avalonia asks for during such a press.</remarks>
-#pragma warning disable CA1812, CA1852 // DispatchProxy derives a class from it, and creates that.
+#pragma warning disable CA1812 // Avoid uninstantiated internal classes: DispatchProxy derives a class from it, and creates that.
 class DoubleClickSettings : DispatchProxy
-#pragma warning restore CA1812, CA1852
+#pragma warning restore CA1812
 {
    static readonly TimeSpan Never = TimeSpan.FromMilliseconds(-1);
    static readonly TimeSpan Always = TimeSpan.FromDays(1);

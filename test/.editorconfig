@@ -1,2 +1,4 @@
 [*.cs]
 dotnet_diagnostic.CA2007.severity = none # Consider calling ConfigureAwait on the awaited task. What a specification awaits on the UI thread continues there, as in an application.
+dotnet_diagnostic.CS1591.severity = none # Missing XML comment for publicly visible type or member. Only the public API of the package needs one on every member. The names of specifications are their documentation.
+resharper_inconsistent_naming_highlighting = none # Specification names are sentences, which no ReSharper naming style accepts

@@ -78,21 +78,19 @@ public class When_a_person_clicks_a_button : ButtonsSpecification
       public that_is_partly_scrolled_out_of_sight()
       {
          const double hidden = 30;
+         const double below = 500;
+         var scrollViewer = Read(() => new ScrollViewer { Height = 60 });
          Desktop.Run(() =>
          {
             Window.Content = null;
-            Window.Content = new ScrollViewer { Height = 60, Content = Panel, Offset = new Vector(0, hidden) };
-            Panel.Margin = new Thickness(0, 0, 0, 500);
+            Panel.Margin = new Thickness(0, 0, 0, below);
+            scrollViewer.Content = Panel;
+            Window.Content = scrollViewer;
          });
-         Desktop.WaitUntil(() => ((ScrollViewer)Window.Content!).Offset.Y == hidden || Scroll(hidden), "the button was scrolled partly out of sight");
+         Desktop.WaitUntil(() => scrollViewer.Extent.Height > below, "there was something to scroll");
+         Desktop.Run(() => scrollViewer.Offset = new Vector(0, hidden));
          _heightInSight = 40 - hidden;
          Mouse.Click(Save);
-      }
-
-      bool Scroll(double offset)
-      {
-         ((ScrollViewer)Window.Content!).Offset = new Vector(0, offset);
-         return false;
       }
 
       [XF] public void it_is_pressed_in_the_middle_of_what_is_seen_of_it() => LastPressPoint.Y.Must().Be(40 - _heightInSight / 2);
