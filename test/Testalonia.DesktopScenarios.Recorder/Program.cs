@@ -16,7 +16,15 @@ var folder = Directory.CreateDirectory(typeof(RealPerson).Assembly.GetCustomAttr
 using var isDone = new CancellationTokenSource();
 Dispatcher.UIThread.Post(() =>
 {
-   foreach(var scenario in WindowScenarios.All.Concat(PopupScenarios.All)) File.WriteAllText(Path.Combine(folder, ScenarioRecording.GetFileName(scenario)), Play(scenario));
+   foreach(var scenario in WindowScenarios.All.Concat(PopupScenarios.All))
+   {
+      Console.WriteLine($"=== {scenario.Name}");
+      using var watchdog = new Timer(_ => Environment.FailFast($"The scenario \"{scenario.Name}\" hangs."), null, TimeSpan.FromSeconds(30), Timeout.InfiniteTimeSpan);
+      var recording = Play(scenario);
+      Console.WriteLine(recording);
+      File.WriteAllText(Path.Combine(folder, ScenarioRecording.GetFileName(scenario)), recording);
+   }
+
    isDone.Cancel();
 });
 Dispatcher.UIThread.MainLoop(isDone.Token);

@@ -52,9 +52,8 @@ sealed unsafe partial class RealPerson : IPerson
          _                     => throw new ArgumentOutOfRangeException(nameof(key), key, "No scenario has needed it until now.")
       };
       const uint release = 2;
-      Send(new Input { Type = 1, Data = new InputData { Keyboard = new KeyboardInput { VirtualKey = virtualKey } } });
-      Pump(BetweenPressAndRelease);
-      Send(new Input { Type = 1, Data = new InputData { Keyboard = new KeyboardInput { VirtualKey = virtualKey, Flags = release } } });
+      SendBoth(new Input { Type = 1, Data = new InputData { Keyboard = new KeyboardInput { VirtualKey = virtualKey } } },
+               new Input { Type = 1, Data = new InputData { Keyboard = new KeyboardInput { VirtualKey = virtualKey, Flags = release } } });
    }
 
    public void Wait() => Pump(HardlyNoticeable);
@@ -62,9 +61,7 @@ sealed unsafe partial class RealPerson : IPerson
    static void Click(MouseButton button)
    {
       var (press, release) = button == MouseButton.Left ? (0x0002u, 0x0004u) : (0x0008u, 0x0010u);
-      Send(new Input { Data = new InputData { Mouse = new MouseInput { Flags = press } } });
-      Pump(BetweenPressAndRelease);
-      Send(new Input { Data = new InputData { Mouse = new MouseInput { Flags = release } } });
+      SendBoth(new Input { Data = new InputData { Mouse = new MouseInput { Flags = press } } }, new Input { Data = new InputData { Mouse = new MouseInput { Flags = release } } });
    }
 
    static void MoveMouseTo(int x, int y)
@@ -81,6 +78,21 @@ sealed unsafe partial class RealPerson : IPerson
       var bounds = button(titleBar);
       MoveMouseTo((bounds.Left + bounds.Right) / 2, (bounds.Top + bounds.Bottom) / 2);
       Click(MouseButton.Left);
+   }
+
+   ///<summary>From another thread, because Windows runs a loop of its own on the UI thread from when a button of a title bar is pressed until it's released.</summary>
+   static void SendBoth(Input press, Input release)
+   {
+      var frame = new DispatcherFrame();
+      Task.Run(async () =>
+      {
+         Send(press);
+         await Task.Delay(BetweenPressAndRelease).ConfigureAwait(false);
+         Send(release);
+         await Task.Delay(BetweenPressAndRelease).ConfigureAwait(false);
+         frame.Continue = false;
+      });
+      Dispatcher.UIThread.PushFrame(frame);
    }
 
    static void Send(Input input)

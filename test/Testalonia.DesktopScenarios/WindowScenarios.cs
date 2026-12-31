@@ -124,6 +124,16 @@ public static class WindowScenarios
          stage.Do("The application maximizes A, which isn't active", () => windows[0].WindowState = WindowState.Maximized);
          stage.Do("The application restores A", () => windows[0].WindowState = WindowState.Normal);
       }),
+      new("Restoring by the application what was maximized and then minimized", stage =>
+      {
+         var windows = stage.Show("A", "B");
+         stage.Person.ClickMaximizeButton(windows[1]);
+         stage.Person.Wait();
+         stage.Person.ClickMinimizeButton(windows[1]);
+         stage.Person.Wait();
+         stage.Do("The application restores B", () => windows[1].WindowState = WindowState.Normal);
+         stage.Do("The application restores B again", () => windows[1].WindowState = WindowState.Normal);
+      }),
       new("Hiding a maximized window", stage =>
       {
          var window = stage.Show("A")[0];
