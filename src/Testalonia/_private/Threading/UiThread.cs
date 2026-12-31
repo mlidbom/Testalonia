@@ -15,10 +15,18 @@ sealed class UiThread(Dispatcher dispatcher, ApplicationFailures? failures)
       return Invoke(function);
    }
 
-   public void Run(Action action) => Run(() =>
+   ///<exception cref="EarlierUnhandledException">The application has thrown something since the last call.</exception>
+   public void Run(Action action)
    {
-      action();
-      return true;
+      failures?.ThrowEarlierIfAny();
+      Invoke(action);
+   }
+
+   ///<summary>Runs <paramref name="function"/>, which reads what is on the desktop, after the application has finished what it was doing.</summary>
+   public TResult SettleAndRun<TResult>(Func<TResult> function) => Run(() =>
+   {
+      Settle();
+      return function();
    });
 
    ///<summary>
@@ -28,11 +36,7 @@ sealed class UiThread(Dispatcher dispatcher, ApplicationFailures? failures)
    public void RunWait(Action wait)
    {
       failures?.ThrowIfAny();
-      Invoke(() =>
-      {
-         wait();
-         return true;
-      });
+      Invoke(wait);
    }
 
    ///<summary>Runs what a person does at the desktop: after the application has finished what it was doing, and until it has finished what comes of <paramref name="action"/>.</summary>
@@ -68,6 +72,12 @@ sealed class UiThread(Dispatcher dispatcher, ApplicationFailures? failures)
       using(DispatcherTimer.RunOnce(() => frame.Continue = false, time, DispatcherPriority.Send)) dispatcher.PushFrame(frame);
       failures?.ThrowIfAny();
    }
+
+   void Invoke(Action action) => Invoke(() =>
+   {
+      action();
+      return true;
+   });
 
    TResult Invoke<TResult>(Func<TResult> function)
    {

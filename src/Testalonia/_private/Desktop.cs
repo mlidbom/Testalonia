@@ -64,17 +64,9 @@ sealed class Desktop : IDesktop
 
    public void SwitchTo(Window window) => _taskbar.SwitchTo(window);
 
-   public TControl Find<TControl>(string text, Window? window = null) where TControl : Control => Run(() =>
-   {
-      _uiThread.Settle();
-      return _controlFinder.Find<TControl>(text, window);
-   });
+   public TControl Find<TControl>(string text, Window? window = null) where TControl : Control => _uiThread.SettleAndRun(() => _controlFinder.Find<TControl>(text, window));
 
-   public IMenu GetOpenMenu() => Run(() =>
-   {
-      _uiThread.Settle();
-      return ShownMenu.FindOpen(this, Popups) ?? throw new ImpossibleUserActionException("No menu is open.");
-   });
+   public IMenu GetOpenMenu() => _uiThread.SettleAndRun(() => ShownMenu.FindOpen(this, Popups) ?? throw new ImpossibleUserActionException("No menu is open."));
 
    public IMenu GetMenu(Menu menu) => new ShownMenu(this, Popups, "the menu", menu);
 
