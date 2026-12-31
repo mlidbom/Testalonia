@@ -84,12 +84,12 @@ sealed unsafe partial class RealPerson : IPerson
    static void SendBoth(Input press, Input release)
    {
       var frame = new DispatcherFrame();
-      Task.Run(async () =>
+      Task.Run(() =>
       {
          Send(press);
-         await Task.Delay(BetweenPressAndRelease).ConfigureAwait(false);
+         Thread.Sleep(BetweenPressAndRelease);
          Send(release);
-         await Task.Delay(BetweenPressAndRelease).ConfigureAwait(false);
+         Thread.Sleep(BetweenPressAndRelease);
          frame.Continue = false;
       });
       Dispatcher.UIThread.PushFrame(frame);
