@@ -1,0 +1,12 @@
+The person clicks One
+   in the end: active: A
+   selected: One
+The person clicks Three with Ctrl held down
+   in the end: active: A
+   selected: One, Three
+The person clicks Four with Shift held down
+   in the end: active: A
+   selected: Three, Four
+The person clicks Two
+   in the end: active: A
+   selected: Two

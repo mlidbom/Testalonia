@@ -1,0 +1,8 @@
+The person clicks the button in A with Ctrl held down
+   Other is told that LeftCtrl is pressed, with Control
+   Other was deactivated
+   A was activated
+   A is told of LeftButtonPressed, with Control
+   A is told of LeftButtonReleased, with Control
+   A is told that LeftCtrl is released, with None
+   in the end: active: A; Other is Normal, to 130, 400, as large as at the start

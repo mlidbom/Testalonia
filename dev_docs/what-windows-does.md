@@ -43,6 +43,8 @@ or hides, minimized windows go to another place, and the mouse and the keyboard 
 - **A window that a dialog blocks** gets nothing from the mouse, and neither do its title bar buttons. But the application can
   activate it, and so can the person from the taskbar.
 - **Menus, lists and tooltips** don't become the active window. The keys go to what has the focus in them.
+- **A click in another window while Ctrl is held down:** the window that was active is told that the key is pressed. The clicked
+  window is told of the click, with Ctrl, and that the key is released.
 - **An open menu closes** when another window becomes active, and when the person clicks beside it. That click does nothing
   else.
 

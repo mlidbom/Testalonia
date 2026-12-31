@@ -1,0 +1,14 @@
+The person clicks the button with Ctrl held down
+   A is told that LeftCtrl is pressed, with Control
+   A is told of LeftButtonPressed, with Control
+   A is told of LeftButtonReleased, with Control
+   A is told that LeftCtrl is released, with None
+   in the end: active: A
+The person clicks the button with Ctrl and Shift held down
+   A is told that LeftCtrl is pressed, with Control
+   A is told that LeftShift is pressed, with Control, Shift
+   A is told of LeftButtonPressed, with Control, Shift
+   A is told of LeftButtonReleased, with Control, Shift
+   A is told that LeftShift is released, with Control
+   A is told that LeftCtrl is released, with None
+   in the end: active: A
