@@ -12,16 +12,15 @@ sealed class OpenPopups(PlatformWindowMembers platformWindowMembers)
    ///<summary>From the one that was opened first.</summary>
    public IReadOnlyList<OpenPopup> All => [.._popups.Where(it => it.Root.IsVisible)];
 
-   public OpenPopup? Find(TopLevel root) => _popups.SingleOrDefault(it => it.Root == root);
-
    ///<summary>Those that are shown over <paramref name="window"/>, and those over them, from the one that was opened first.</summary>
-   public IEnumerable<OpenPopup> Over(TopLevel window) => All.Where(it => WindowOf(it) == window);
+   public IEnumerable<OpenPopup> GetOver(TopLevel window) => All.Where(it => FindWindow(it.Root) == window);
 
-   public TopLevel? WindowOf(OpenPopup popup)
+   ///<summary>The window that <paramref name="topLevel"/> is shown over, or that it is. Null for a popup that is shown over none.</summary>
+   public TopLevel? FindWindow(TopLevel topLevel)
    {
-      var parent = popup.Parent;
-      while(parent is PopupRoot root && Find(root) is {} outer) parent = outer.Parent;
-      return parent;
+      TopLevel? window = topLevel;
+      while(window is PopupRoot root && Find(root) is {} popup) window = popup.Parent;
+      return window;
    }
 
    public void OnOpened(Popup popup)
@@ -36,4 +35,6 @@ sealed class OpenPopups(PlatformWindowMembers platformWindowMembers)
    }
 
    public void OnClosed(Popup popup) => _popups.RemoveAll(it => it.Popup == popup);
+
+   OpenPopup? Find(PopupRoot root) => _popups.SingleOrDefault(it => it.Root == root);
 }

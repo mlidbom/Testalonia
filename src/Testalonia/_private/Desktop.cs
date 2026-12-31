@@ -16,6 +16,7 @@ using Testalonia._private.Menus;
 using Testalonia._private.Pictures;
 using Testalonia._private.Popups;
 using Testalonia._private.Threading;
+using Testalonia._private.TopLevels;
 using Testalonia._private.Windows;
 
 namespace Testalonia._private;
@@ -46,9 +47,10 @@ sealed class Desktop : IDesktop
       _windows = new WindowManager(platformWindowMembers, uiThread);
       _taskbar = new Taskbar(_windows, uiThread);
       _popups = new OpenPopups(platformWindowMembers);
+      var topLevels = new TopLevelStack(_windows, _popups);
       _keyboard = new Keyboard(uiThread, _windows);
-      _mouse = new Mouse(uiThread, new MouseTargetFinder(_windows, _popups, new LightDismissLayer()), _windows, _keyboard, DoubleClickSettings.Install());
-      _painter = new Painter(_windows, _popups);
+      _mouse = new Mouse(uiThread, new MouseTargetFinder(_windows, _popups, topLevels, new LightDismissLayer()), topLevels, _windows, _keyboard, DoubleClickSettings.Install());
+      _painter = new Painter(_windows, topLevels);
    }
 
    public static Desktop Current => _current ?? throw new InvalidOperationException($"No application runs on a desktop of Testalonia. Start one with {nameof(IDesktop)}.{nameof(IDesktop.Start)}, or call {nameof(AppBuilderExtensions.UseTestalonia)} where the application is configured.");

@@ -4,11 +4,12 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Testalonia._private.AvaloniaInternals;
 using Testalonia._private.Threading;
+using Testalonia._private.TopLevels;
 using Testalonia._private.Windows;
 
 namespace Testalonia._private.Input;
 
-sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager windows, Keyboard keyboard, DoubleClickSettings doubleClickSettings) : IMouse
+sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, TopLevelStack topLevels, WindowManager windows, Keyboard keyboard, DoubleClickSettings doubleClickSettings) : IMouse
 {
    static readonly Point OutsideOfWindow = new(-1, -1);
 
@@ -34,7 +35,7 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
 
    public void Click(Control control, MouseButton button = MouseButton.Left, Point? at = null) => uiThread.RunUserAction(() =>
    {
-      PressOn(control, button, at, "clicked");
+      PressOn(control, button, at, MouseAction.Click);
       ReleaseHeldButton();
    });
 
@@ -42,29 +43,29 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
 
    public void DoubleClick(Control control, Point? at = null) => uiThread.RunUserAction(() =>
    {
-      PressOn(control, MouseButton.Left, at, "double-clicked");
+      PressOn(control, MouseButton.Left, at, MouseAction.DoubleClick);
       ReleaseHeldButton();
-      if(targets.FindInFront(_position) is not {} inFront) return; // The first click closed the window.
+      if(topLevels.FindInFront(_position) is not {} inFront) return; // The first click closed the window.
       PressHere(inFront, MouseButton.Left, isSecondOfDoubleClick: true);
       ReleaseHeldButton();
    });
 
    public void MoveTo(Control control, Point? at = null) => uiThread.RunUserAction(() =>
    {
-      if(_heldButton is null) MoveOver(targets.Find(control, at, "pointed at", mustBeEnabled: false));
-      else MoveTo(MouseTargetFinder.FindPosition(control, at));
+      if(_heldButton is null) MoveOver(targets.Find(control, at, MouseAction.Point));
+      else MoveTo(MouseTargetFinder.GetPosition(control, at));
    });
 
    public void MoveBy(Vector offset) => uiThread.RunUserAction(() => MoveTo(_position + PixelPoint.FromPoint(new Point(offset.X, offset.Y), (_pressedIn ?? _over)?.RenderScaling ?? 1)));
 
    public void RestOn(Control control, Point? at = null) => uiThread.RunUserAction(() =>
    {
-      MoveOver(targets.Find(control, at, "pointed at", mustBeEnabled: false));
+      MoveOver(targets.Find(control, at, MouseAction.Point));
       const int margin = 100;
       uiThread.Pump(TimeSpan.FromMilliseconds(ToolTip.GetShowDelay(control) + margin));
    });
 
-   public void Press(Control control, MouseButton button = MouseButton.Left, Point? at = null) => uiThread.RunUserAction(() => PressOn(control, button, at, "clicked"));
+   public void Press(Control control, MouseButton button = MouseButton.Left, Point? at = null) => uiThread.RunUserAction(() => PressOn(control, button, at, MouseAction.Click));
 
    public void Release() => uiThread.RunUserAction(() =>
    {
@@ -74,17 +75,17 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
 
    public void Drag(Control control, Control target) => uiThread.RunUserAction(() =>
    {
-      PressOn(control, MouseButton.Left, at: null, "dragged");
+      PressOn(control, MouseButton.Left, at: null, MouseAction.Drag);
       var start = _position;
-      var end = MouseTargetFinder.FindPosition(target, at: null);
+      var end = MouseTargetFinder.GetPosition(target, at: null);
       MoveTo(new PixelPoint((start.X + end.X) / 2, (start.Y + end.Y) / 2));
-      MoveTo(MouseTargetFinder.FindPosition(target, at: null)); // The application may have moved it since the drag began.
+      MoveTo(MouseTargetFinder.GetPosition(target, at: null)); // The application may have moved it since the drag began.
       ReleaseHeldButton();
    });
 
    public void Drag(Control control, Vector offset) => uiThread.RunUserAction(() =>
    {
-      PressOn(control, MouseButton.Left, at: null, "dragged");
+      PressOn(control, MouseButton.Left, at: null, MouseAction.Drag);
       MoveBy(offset / 2);
       MoveBy(offset / 2);
       ReleaseHeldButton();
@@ -100,7 +101,7 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
    void Scroll(Control control, Vector direction, int notches) => uiThread.RunUserAction(() =>
    {
       ArgumentOutOfRangeException.ThrowIfNegativeOrZero(notches);
-      var target = targets.Find(control, at: null, "scrolled", mustBeEnabled: false);
+      var target = targets.Find(control, at: null, MouseAction.Scroll);
       MoveOver(target);
       for(var notch = 0; notch < notches; notch++)
       {
@@ -109,11 +110,11 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
       }
    });
 
-   void PressOn(Control control, MouseButton button, Point? at, string action)
+   void PressOn(Control control, MouseButton button, Point? at, MouseAction action)
    {
       if(_heldButton is not null) throw new ImpossibleUserActionException($"The mouse can't press a button: the {_heldButton} button is held down already.");
-      MoveOver(targets.Find(control, at, action, mustBeEnabled: true));
-      var target = targets.Find(control, at, action, mustBeEnabled: true); // The application may have moved, covered or disabled it as the mouse got there.
+      MoveOver(targets.Find(control, at, action));
+      var target = targets.Find(control, at, action); // The application may have moved, covered or disabled it as the mouse got there.
       MoveOver(target);
       if(windows.Find(target.TopLevel) is {} window) windows.Activate(window);
       uiThread.Settle();
@@ -133,7 +134,7 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
    {
       var (button, pressedIn) = (_heldButton!.Value, _pressedIn!);
       (_heldButton, _pressedIn) = (null, null);
-      var topLevel = pressedIn.IsVisible ? pressedIn : targets.FindInFront(_position);
+      var topLevel = pressedIn.IsVisible ? pressedIn : topLevels.FindInFront(_position);
       topLevel?.MouseUp(topLevel.PointToClient(_position), button, HeldInputs);
       uiThread.Settle();
    }
@@ -145,7 +146,7 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
 
    void MoveTo(PixelPoint position)
    {
-      if((_pressedIn is { IsVisible: true } pressedIn ? pressedIn : targets.FindInFront(position)) is {} topLevel) Move(topLevel, position);
+      if((_pressedIn is { IsVisible: true } pressedIn ? pressedIn : topLevels.FindInFront(position)) is {} topLevel) Move(topLevel, position);
       else
       {
          LeaveWindow();
