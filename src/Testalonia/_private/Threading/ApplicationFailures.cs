@@ -14,19 +14,21 @@ sealed class ApplicationFailures
    ///<exception cref="EarlierUnhandledException">There are some.</exception>
    public void ThrowEarlierIfAny()
    {
-      if(Take() is {} failure) throw new EarlierUnhandledException(failure);
+      if(TakeAll() is { Count: > 0 } failures) throw new EarlierUnhandledException(failures);
    }
 
    ///<summary>Throws what the application threw as it was, for a call that may have caused it.</summary>
    public void ThrowIfAny()
    {
-      if(Take() is {} failure) ExceptionDispatchInfo.Throw(failure);
+      var failures = TakeAll();
+      if(failures.Count == 1) ExceptionDispatchInfo.Throw(failures[0]);
+      if(failures.Count > 1) throw new AggregateException("The application threw several exceptions on the UI thread.", failures);
    }
 
-   Exception? Take()
+   List<Exception> TakeAll()
    {
       List<Exception> failures = [];
       while(_failures.TryDequeue(out var failure)) failures.Add(failure);
-      return failures.Count > 1 ? new AggregateException("The application threw several exceptions on the UI thread.", failures) : failures.SingleOrDefault();
+      return failures;
    }
 }

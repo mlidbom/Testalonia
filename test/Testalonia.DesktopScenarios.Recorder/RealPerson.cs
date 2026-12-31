@@ -90,8 +90,14 @@ sealed class RealPerson : IPerson
    {
       var keys = VirtualKeys.GetAll(modifiers).ToList();
       foreach(var key in keys) SendKey(key, KeyboardInputFlags.KeyDown);
-      action(); //bug: When this throws, the keys stay held down on the real desktop. KeyboardInput.RunWithKeysHeldDown releases them in a finally.
-      foreach(var key in Enumerable.Reverse(keys)) SendKey(key, KeyboardInputFlags.KeyUp);
+      try
+      {
+         action();
+      }
+      finally
+      {
+         foreach(var key in Enumerable.Reverse(keys)) SendKey(key, KeyboardInputFlags.KeyUp);
+      }
    }
 
    static void SendKey(ushort virtualKey, KeyboardInputFlags flags)

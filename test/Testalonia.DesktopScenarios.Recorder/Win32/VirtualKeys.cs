@@ -23,7 +23,7 @@ static class VirtualKeys
    ///<summary>The keys for <paramref name="modifiers"/>, in the order in which a person presses them.</summary>
    public static IEnumerable<ushort> GetAll(KeyModifiers modifiers)
    {
-      //bug: Alt and Meta are left out without a word, so that a scenario with them would be recorded without them. VirtualKeys.Get throws for a key that it doesn't know.
+      if((modifiers & ~(KeyModifiers.Control | KeyModifiers.Shift)) != KeyModifiers.None) throw new ArgumentOutOfRangeException(nameof(modifiers), modifiers, "No scenario has needed it until now.");
       if(modifiers.HasFlag(KeyModifiers.Control)) yield return Control;
       if(modifiers.HasFlag(KeyModifiers.Shift)) yield return Shift;
    }
