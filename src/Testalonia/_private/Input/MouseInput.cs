@@ -27,7 +27,11 @@ sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInpu
    ///<summary>The window or popup that the mouse is over. Null when nothing is there.</summary>
    public TopLevel? FindInFront() => topLevels.FindInFront(_position);
 
-   public void MoveTo(MouseTarget target) => Move(target.TopLevel, target.Position);
+   public void MoveTo(MouseTarget target)
+   {
+      if(_held is null) Move(target.TopLevel, target.Position);
+      else MoveTo(target.Position);
+   }
 
    public void MoveTo(PixelPoint position)
    {

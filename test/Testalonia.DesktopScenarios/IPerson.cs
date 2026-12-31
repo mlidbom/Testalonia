@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 
@@ -20,6 +21,9 @@ public interface IPerson
 
    ///<summary>Clicks where <paramref name="control"/> is, whatever is in front of it.</summary>
    void ClickWhereItIs(Control control);
+
+   ///<summary>Clicks what is in front at <paramref name="position"/> on the screen.</summary>
+   void ClickAt(PixelPoint position);
 
    void MoveMouseTo(Control control);
    void Press(PhysicalKey key);

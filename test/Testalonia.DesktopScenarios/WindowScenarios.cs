@@ -1,6 +1,8 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 
 namespace Testalonia.DesktopScenarios;
 
@@ -202,6 +204,50 @@ public static class WindowScenarios
          stage.Do("B is shown", b.Show);
          stage.Do("The person clicks a button in A", () => stage.Person.Click(button));
       }),
+      new("Showing a window in front of the active one without activating it", stage =>
+      {
+         ShowWindowWithButton(stage, "A");
+         var b = CreateWindowWithButton(stage, "B");
+         b.ShowActivated = false;
+         stage.Do("B is shown", b.Show);
+         stage.Do("The person clicks where both are", () => stage.Person.ClickAt(InAllWindows));
+      }),
+      new("Showing an owned window in front of its owner without activating it", stage =>
+      {
+         var owner = ShowWindowWithButton(stage, "Owner");
+         var owned = CreateWindowWithButton(stage, "Owned");
+         owned.ShowActivated = false;
+         stage.Do("Owned is shown", () => owned.Show(owner));
+         stage.Do("The person clicks where both are", () => stage.Person.ClickAt(InAllWindows));
+      }),
+      new("Showing a dialog of a topmost window", stage =>
+      {
+         var owner = ShowWindowWithButton(stage, "Owner");
+         owner.Topmost = true;
+         var dialog = CreateWindowWithButton(stage, "Dialog");
+         stage.Do("Dialog is shown", () => _ = dialog.ShowDialog(owner));
+         stage.Do("The person clicks where both are", () => stage.Person.ClickAt(InAllWindows));
+      }),
+      new("Switching to an owner", stage =>
+      {
+         var owner = ShowWindowWithButton(stage, "Owner");
+         var other = ShowWindowWithButton(stage, "Other");
+         ShowWindowWithButton(stage, "Owned", owner);
+         stage.Person.SwitchTo(other);
+         stage.Person.Wait();
+         stage.Do("The person switches to Owner", () => stage.Person.SwitchTo(owner));
+         stage.Do("The person clicks where all three are", () => stage.Person.ClickAt(InAllWindows));
+      }),
+      new("Switching to an owned window", stage =>
+      {
+         var owner = ShowWindowWithButton(stage, "Owner");
+         var other = ShowWindowWithButton(stage, "Other");
+         var owned = ShowWindowWithButton(stage, "Owned", owner);
+         stage.Person.SwitchTo(other);
+         stage.Person.Wait();
+         stage.Do("The person switches to Owned", () => stage.Person.SwitchTo(owned));
+         stage.Do("The person clicks where Owner and Other are, and Owned isn't", () => stage.Person.ClickAt(InFirstTwoWindows));
+      }),
       new("Moving and resizing by the application", stage =>
       {
          var window = stage.Show("A")[0];
@@ -209,4 +255,27 @@ public static class WindowScenarios
          stage.Do("The application resizes A", () => (window.Width, window.Height) = (500, 350));
       })
    ];
+
+   ///<summary>Where the first three windows of a scenario are.</summary>
+   static readonly PixelPoint InAllWindows = new(300, 245);
+
+   ///<summary>Where the first two windows of a scenario are, and the third isn't.</summary>
+   static readonly PixelPoint InFirstTwoWindows = new(300, 170);
+
+   ///<summary>The button fills the window.</summary>
+   static Window CreateWindowWithButton(ScenarioStage stage, string name)
+   {
+      var button = new Button { Content = name, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
+      button.Click += (_, _) => stage.Record($"The button in {name} was clicked");
+      return stage.CreateWindow(name, button);
+   }
+
+   static Window ShowWindowWithButton(ScenarioStage stage, string name, Window? owner = null)
+   {
+      var window = CreateWindowWithButton(stage, name);
+      if(owner is null) window.Show();
+      else window.Show(owner);
+      stage.Person.Wait();
+      return window;
+   }
 }

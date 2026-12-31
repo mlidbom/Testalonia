@@ -7,7 +7,9 @@ namespace Testalonia.Specifications;
 ///<summary>A specification of what happens on a desktop. All of them share one, since a process can have only one, and each starts with no window on it.</summary>
 public abstract class DesktopSpecification : IDisposable
 {
-   protected static IDesktop Desktop { get; } = IDesktop.Start(() => AppBuilder.Configure<ScenarioApplication>().UseSkia());
+   protected static string PicturesFolder { get; } = Path.Combine(AppContext.BaseDirectory, "DesktopPictures", "Of the specifications");
+
+   protected static IDesktop Desktop { get; } = IDesktop.Start(() => AppBuilder.Configure<ScenarioApplication>().UseSkia(), new DesktopOptions { PicturesFolder = PicturesFolder });
 
    protected static IMouse Mouse => Desktop.Mouse;
    protected static IKeyboard Keyboard => Desktop.Keyboard;

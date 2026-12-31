@@ -82,6 +82,8 @@ public class When_a_picture_is_taken : DesktopSpecification
 
    public class and_saved : When_a_picture_is_taken
    {
+      [XF] public void it_is_in_the_folder_that_the_options_of_the_desktop_say() => Path.GetDirectoryName(Desktop.SavePicture("Anything")).Must().Be(PicturesFolder);
+
       [XF] public void it_is_a_PNG_file_with_that_name()
       {
          var file = Desktop.SavePicture(_window, "A red window");

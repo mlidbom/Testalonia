@@ -32,6 +32,9 @@ sealed class ManagedWindow
    ///<summary>Windows takes the windows that a minimized window owns off the screen too.</summary>
    public bool IsOnScreen => IsShown && !GetSelfAndOwners(Window).Any(it => it is { IsVisible: true, WindowState: WindowState.Minimized });
 
+   ///<summary>Whether it stays in front of the windows that aren't topmost. Windows keeps those that a topmost window owns there too.</summary>
+   public bool IsTopmost => GetSelfAndOwners(Window).Any(it => it.Topmost);
+
    ///<summary>Whether the application is showing it for the second time or later, after hiding it.</summary>
    public bool IsShownAgain { get; set; }
 

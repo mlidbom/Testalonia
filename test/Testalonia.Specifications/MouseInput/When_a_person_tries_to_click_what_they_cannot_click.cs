@@ -101,4 +101,10 @@ public class When_a_person_tries_to_click_what_they_cannot_click : ButtonsSpecif
 
    [XF] public void a_point_outside_of_the_button() =>
       Invoking(() => Mouse.Click(Save, at: new Point(200, 5))).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Contain("outside of it");
+
+   [XF] public void a_button_with_an_access_key_is_described_as_it_is_shown()
+   {
+      Desktop.Run(() => (Save.Content, Save.IsEnabled) = ("_Save all__files_", false));
+      Invoking(() => Mouse.Click(Save)).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Be("The Button \"Save all_files_\" can't be clicked: it's disabled.");
+   }
 }

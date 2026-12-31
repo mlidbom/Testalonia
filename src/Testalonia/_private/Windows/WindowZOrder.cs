@@ -9,9 +9,8 @@ sealed class WindowZOrder
 
    public IEnumerable<ManagedWindow> FromFront => Enumerable.Reverse(_fromBack);
 
-   ///<summary>Those that are shown. One that is topmost is in front of all that aren't.</summary>
-   //bug: A window whose owner is topmost is behind its owner, unless it's topmost itself. So nothing in a dialog of a topmost window can be clicked. On Windows, an owned window is always in front of its owner.
-   public IEnumerable<ManagedWindow> ShownFromFront => FromFront.Where(it => it.IsShown).OrderByDescending(it => it.Window.Topmost);
+   ///<summary>Those that are shown. One that is topmost, or that a topmost one owns, is in front of all others.</summary>
+   public IEnumerable<ManagedWindow> ShownFromFront => FromFront.Where(it => it.IsShown).OrderByDescending(it => it.IsTopmost);
 
    public void AddInFront(ManagedWindow window) => _fromBack.Add(window);
 
@@ -23,6 +22,13 @@ sealed class WindowZOrder
       _fromBack.Remove(window);
       _fromBack.Add(window);
       foreach(var owned in _fromBack.Where(it => it.Window.Owner == window.Window).ToList()) BringToFront(owned);
+   }
+
+   ///<summary>In front of its owner, but behind all that are in front of that already.</summary>
+   public void MoveInFrontOf(ManagedWindow window, ManagedWindow owner)
+   {
+      _fromBack.Remove(window);
+      _fromBack.Insert(_fromBack.IndexOf(owner) + 1, window);
    }
 
    public void MoveBehind(ManagedWindow window, ManagedWindow other)

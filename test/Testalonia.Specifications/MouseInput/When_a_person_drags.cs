@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Compze.Must;
@@ -38,7 +39,7 @@ public class When_a_person_drags : ButtonsSpecification
 
    public class step_by_step : When_a_person_drags
    {
-      public step_by_step() => Mouse.Press(Save);
+      public step_by_step() => Mouse.HoldDown(Save);
 
       [XF] public void the_button_is_held_down_until_it_is_released()
       {
@@ -52,6 +53,15 @@ public class When_a_person_drags : ButtonsSpecification
          Mouse.MoveTo(Other, at: new Point(50, 200));
          Mouse.Release();
          _events[^2].Must().Be("dragged to 50, 240");
+      }
+
+      [XF] public void resting_on_a_control_in_another_window_only_moves_the_mouse_there()
+      {
+         var beside = Show("Beside", () => new Button { Content = "Beside" }, new PixelPoint(800, 0));
+         _events.Clear();
+         Mouse.RestOn(Read(() => (Button)beside.Content!));
+         _events.Count.Must().Be(1);
+         Mouse.Release();
       }
 
       [XF] public void nothing_else_can_be_clicked_meanwhile() => Invoking(() => Mouse.Click(Other)).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Contain("held down already");

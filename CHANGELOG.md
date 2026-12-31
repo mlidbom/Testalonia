@@ -12,7 +12,7 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 - `IDesktop.Mouse` and `IDesktop.Keyboard`: do what a person can do, and throw an `ImpossibleUserActionException` that tells
   why when a person couldn't do it.
 - `IDesktop.GetFrame`: the title bar and the edges of a window.
-- `IDesktop.OpenMenu` and `IDesktop.GetMenu`: choose from a menu by its texts.
+- `IDesktop.GetOpenMenu` and `IDesktop.GetMenu`: choose from a menu by its texts.
 - `IDesktop.WaitUntil`: waits while the application runs, with its timers and animations.
 - `IDesktop.CapturePicture` and `IDesktop.SavePicture`: pictures of a window with its open menus, and of the whole desktop.
 - `AppBuilderExtensions.UseTestalonia`: for specifications that run in Avalonia's `HeadlessUnitTestSession`.

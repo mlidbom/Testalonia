@@ -29,6 +29,12 @@ sealed class PersonAtDesktop(IDesktop desktop) : IPerson
       desktop.Mouse.Click(window, at: control.TranslatePoint(new Rect(control.Bounds.Size).Center, window));
    }
 
+   public void ClickAt(PixelPoint position)
+   {
+      var inFront = desktop.TopLevels.First(it => new PixelRect(it.PointToScreen(default), PixelSize.FromSize(it.ClientSize, it.RenderScaling)).Contains(position));
+      desktop.Mouse.Click(inFront, at: inFront.PointToClient(position));
+   }
+
    public void TryTo(Action action) => Invoking(action).Must().Throw<ImpossibleUserActionException>();
 
    public void MoveMouseTo(Control control) => desktop.Mouse.RestOn(control);

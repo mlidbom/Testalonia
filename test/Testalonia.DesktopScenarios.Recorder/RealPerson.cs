@@ -35,6 +35,12 @@ sealed class RealPerson : IPerson
 
    public void ClickWhereItIs(Control control) => Click(control);
 
+   public void ClickAt(PixelPoint position)
+   {
+      MoveMouseTo(position);
+      Click(MouseButton.Left);
+   }
+
    public void TryTo(Action action) => action();
 
    public void MoveMouseTo(Control control) => MoveMouseTo(control.PointToScreen(new Rect(control.Bounds.Size).Center));

@@ -45,7 +45,7 @@ public class When_a_person_uses_a_menu : DesktopSpecification
    ///<summary>What every kind of menu does. [Fact], and not [XF], so that each of them runs it.</summary>
    public abstract class that_is_open : When_a_person_uses_a_menu
    {
-      [Fact] public void its_items_are_read_as_they_are_shown() => Desktop.OpenMenu.Items.Select(it => (it.Text, it.Shortcut, it.IsEnabled, it.IsChecked)).Must().SequenceEqual(
+      [Fact] public void its_items_are_read_as_they_are_shown() => Desktop.GetOpenMenu().Items.Select(it => (it.Text, it.Shortcut, it.IsEnabled, it.IsChecked)).Must().SequenceEqual(
       [
          ("Copy", "Ctrl+C", true, false),
          ("Cut", null, false, false),
@@ -55,31 +55,31 @@ public class When_a_person_uses_a_menu : DesktopSpecification
 
       [Fact] public void choosing_an_item_clicks_it_and_closes_the_menu()
       {
-         Desktop.OpenMenu.Choose("Copy");
+         Desktop.GetOpenMenu().Choose("Copy");
          _chosen.Must().SequenceEqual(["_Copy"]);
-         Invoking(() => Desktop.OpenMenu).Must().Throw<ImpossibleUserActionException>();
+         Invoking(() => Desktop.GetOpenMenu()).Must().Throw<ImpossibleUserActionException>();
       }
 
       [Fact] public void an_item_of_its_submenus_can_be_chosen()
       {
-         Desktop.OpenMenu.Choose("Move to", "Another place", "There");
+         Desktop.GetOpenMenu().Choose("Move to", "Another place", "There");
          _chosen.Must().SequenceEqual(["There"]);
       }
 
-      [Fact] public void its_submenu_can_be_read() => Desktop.OpenMenu.OpenSubmenu("Move to").Items.Select(it => it.Text).Must().SequenceEqual(["Top", "Another place"]);
+      [Fact] public void its_submenu_can_be_read() => Desktop.GetOpenMenu().OpenSubmenu("Move to").Items.Select(it => it.Text).Must().SequenceEqual(["Top", "Another place"]);
    }
 
    public class of_the_right_mouse_button : that_is_open
    {
       public of_the_right_mouse_button() => Mouse.RightClick(ShowControl("Document", () => new Button { Content = "Text", ContextFlyout = CreateFlyout() }));
 
-      [XF] public void a_disabled_item_cannot_be_chosen() => Invoking(() => Desktop.OpenMenu.Choose("Cut")).Must().Throw<ImpossibleUserActionException>()
+      [XF] public void a_disabled_item_cannot_be_chosen() => Invoking(() => Desktop.GetOpenMenu().Choose("Cut")).Must().Throw<ImpossibleUserActionException>()
                                                                .Which.Message.Must().Be("""The item "Cut" of the open menu is disabled. It shows "Copy", "Cut" (disabled), "Wrap lines", "Move to".""");
 
-      [XF] public void an_item_that_is_not_there_cannot_be_chosen() => Invoking(() => Desktop.OpenMenu.Choose("Paste")).Must().Throw<ImpossibleUserActionException>()
+      [XF] public void an_item_that_is_not_there_cannot_be_chosen() => Invoking(() => Desktop.GetOpenMenu().Choose("Paste")).Must().Throw<ImpossibleUserActionException>()
                                                                          .Which.Message.Must().Be("""The open menu has no item "Paste". It shows "Copy", "Cut" (disabled), "Wrap lines", "Move to".""");
 
-      [XF] public void an_item_without_a_submenu_opens_none() => Invoking(() => Desktop.OpenMenu.OpenSubmenu("Copy")).Must().Throw<ImpossibleUserActionException>();
+      [XF] public void an_item_without_a_submenu_opens_none() => Invoking(() => Desktop.GetOpenMenu().OpenSubmenu("Copy")).Must().Throw<ImpossibleUserActionException>();
    }
 
    public class of_the_older_kind_of_Avalonia : that_is_open
@@ -149,5 +149,5 @@ public class When_a_person_uses_a_menu : DesktopSpecification
       }
    }
 
-   [XF] public void that_is_not_open_it_throws() => Invoking(() => Desktop.OpenMenu).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Be("No menu is open.");
+   [XF] public void that_is_not_open_it_throws() => Invoking(() => Desktop.GetOpenMenu()).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Be("No menu is open.");
 }

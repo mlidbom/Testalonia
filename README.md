@@ -39,7 +39,7 @@ beside an open menu.
 | `IDesktop.Keyboard` | Type text, press keys and shortcuts, and hold keys down |
 | `IDesktop.GetFrame(window)` | Close, minimize and maximize a window by its title bar, and move and resize it |
 | `IDesktop.SwitchTo(window)` | Bring a window to the front, as from the taskbar |
-| `IDesktop.OpenMenu`, `GetMenu(menu)` | Read a menu, and choose from it: `desktop.OpenMenu.Choose("Move to", "Another folder")` |
+| `IDesktop.GetOpenMenu()`, `GetMenu(menu)` | Read a menu, and choose from it: `desktop.GetOpenMenu().Choose("Move to", "Another folder")` |
 | `IDesktop.WaitUntil(condition, description)` | Wait while the application runs, with its timers and animations. After a timeout, the message tells what was waited for, and where a picture of the desktop is |
 | `IDesktop.SavePicture(window, name)` | Save a picture of a window with its open menus. Without a window, of the whole desktop |
 | `IDesktop.CloseAllWindows()` | Clean up at the end of a test |

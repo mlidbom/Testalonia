@@ -40,7 +40,7 @@ public interface IMouse
 
    ///<summary>Presses the button on <paramref name="control"/>, and holds it down until <see cref="Release"/>.</summary>
    ///<exception cref="ImpossibleUserActionException">A person couldn't press the button there.</exception>
-   void Press(Control control, MouseButton button = MouseButton.Left, Point? at = null);
+   void HoldDown(Control control, MouseButton button = MouseButton.Left, Point? at = null);
 
    ///<summary>Releases the button that is held down, where the mouse is.</summary>
    ///<exception cref="InvalidOperationException">No button is held down.</exception>

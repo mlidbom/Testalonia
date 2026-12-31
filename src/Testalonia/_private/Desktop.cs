@@ -16,6 +16,7 @@ namespace Testalonia._private;
 sealed class Desktop : IDesktop
 {
    readonly UiThread _uiThread;
+   readonly TopLevelStack _topLevels;
    readonly Taskbar _taskbar;
    readonly MouseInput _mouseInput;
    readonly DesktopPictures _pictures;
@@ -30,13 +31,13 @@ sealed class Desktop : IDesktop
       var platformWindowMembers = new PlatformWindowMembers();
       WindowManager = new WindowManager(platformWindowMembers, uiThread);
       Popups = new OpenPopups(platformWindowMembers);
-      var topLevels = new TopLevelStack(WindowManager, Popups);
+      _topLevels = new TopLevelStack(WindowManager, Popups);
       _taskbar = new Taskbar(WindowManager, uiThread);
       KeyboardInput = new KeyboardInput(uiThread, WindowManager);
-      _mouseInput = new MouseInput(uiThread, topLevels, KeyboardInput, DoubleClickSettings.Install());
+      _mouseInput = new MouseInput(uiThread, _topLevels, KeyboardInput, DoubleClickSettings.Install());
       Keyboard = new Keyboard(uiThread, KeyboardInput);
-      Mouse = new Mouse(uiThread, _mouseInput, new MouseTargetFinder(WindowManager, Popups, topLevels, new LightDismissLayer()), WindowManager);
-      _pictures = new DesktopPictures(new Painter(WindowManager, topLevels), uiThread, picturesFolder, isAvailable: draws);
+      Mouse = new Mouse(uiThread, _mouseInput, new MouseTargetFinder(WindowManager, Popups, _topLevels, new LightDismissLayer()), WindowManager);
+      _pictures = new DesktopPictures(new Painter(WindowManager, _topLevels), uiThread, picturesFolder, isAvailable: draws);
       _waiter = new ConditionWaiter(uiThread, WindowManager, _pictures);
    }
 
@@ -52,13 +53,15 @@ sealed class Desktop : IDesktop
 
    public IReadOnlyList<Window> Windows => Run<IReadOnlyList<Window>>(() => [..WindowManager.ShownFromFront.Select(it => it.Window)]);
 
+   public IReadOnlyList<TopLevel> TopLevels => Run<IReadOnlyList<TopLevel>>(() => [.._topLevels.FromBack.Reverse()]);
+
    public Window? ActiveWindow => Run(() => WindowManager.Active?.Window);
 
    public IWindowFrame GetFrame(Window window) => new WindowFrame(window, WindowManager, _uiThread);
 
    public void SwitchTo(Window window) => _taskbar.SwitchTo(window);
 
-   public IMenu OpenMenu => Run(() =>
+   public IMenu GetOpenMenu() => Run(() =>
    {
       _uiThread.Settle();
       return ShownMenu.FindOpen(this, Popups) ?? throw new ImpossibleUserActionException("No menu is open.");

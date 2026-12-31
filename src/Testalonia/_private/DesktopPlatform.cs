@@ -24,7 +24,7 @@ static class DesktopPlatform
    public static AppBuilder Configure(AppBuilder builder, DesktopOptions options, Func<ApplicationFailures>? collectFailures)
    {
       var draws = builder.RenderingSubsystemInitializer is not null;
-      return builder.UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = !draws, OverlayPopups = false, UseSharedMouseDevice = true, Fps = options.FramesPerSecond })
+      return builder.UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = !draws, OverlayPopups = false, UseSharedMouseDevice = true })
                     .AfterPlatformServicesSetup(_ =>
                      {
                         ForwardEventsOnce();

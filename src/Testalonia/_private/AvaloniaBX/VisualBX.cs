@@ -46,13 +46,12 @@ static class VisualBX
    ///<summary>The text that a person sees on the control, or else its automation name. Null when there is none.</summary>
    static string? GetText(Control control) => GetOwnText(control) ?? AutomationProperties.GetName(control) ?? GetTextOfContent(control);
 
-   //bug: "_Save" is described with the underscore that marks an access key, and that a person doesn't see. MenuItemSnapshot.WithoutAccessKey removes it from the text of a menu item.
    static string? GetOwnText(Control control) => control switch
    {
       TextBlock textBlock                              => textBlock.Text,
-      HeaderedItemsControl { Header: string header }   => header,
-      HeaderedContentControl { Header: string header } => header,
-      ContentControl { Content: string content }       => content,
+      HeaderedItemsControl { Header: string header }   => header.WithoutAccessKeyMarker(),
+      HeaderedContentControl { Header: string header } => header.WithoutAccessKeyMarker(),
+      ContentControl { Content: string content }       => content.WithoutAccessKeyMarker(),
       _                                                => null
    };
 

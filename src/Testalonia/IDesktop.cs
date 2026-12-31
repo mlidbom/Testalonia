@@ -37,6 +37,10 @@ public interface IDesktop
    ///<summary>The windows that are shown, also those that are minimized, from the one in front to the one at the back.</summary>
    IReadOnlyList<Window> Windows { get; }
 
+   ///<summary>All that is on the screen, from what is in front: the windows, and the menus, lists, tooltips and other popups that are open over them, which each have a top level of their own.</summary>
+   ///<remarks>What is in a popup is found here, such as the text of a tooltip. It isn't found by searching the window that the popup is open over.</remarks>
+   IReadOnlyList<TopLevel> TopLevels { get; }
+
    ///<summary>The window that has the keyboard. Null when none has.</summary>
    Window? ActiveWindow { get; }
 
@@ -49,7 +53,7 @@ public interface IDesktop
 
    ///<summary>The menu that is open: the one that a click with the right button, or a button, has opened.</summary>
    ///<exception cref="ImpossibleUserActionException">No menu is open.</exception>
-   IMenu OpenMenu { get; }
+   IMenu GetOpenMenu();
 
    ///<summary>A menu that is always shown, such as the menu bar of a window.</summary>
    IMenu GetMenu(Menu menu);
