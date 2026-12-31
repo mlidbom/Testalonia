@@ -9,6 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Testalonia._private.AvaloniaBX;
 using Testalonia._private.AvaloniaInternals;
 using Testalonia._private.Input;
 using Testalonia._private.Menus;
@@ -92,7 +93,7 @@ sealed class Desktop : IDesktop
    public void SwitchTo(Window window) => Run(() =>
    {
       _uiThread.Settle();
-      if(_windows.Find(window) is not { IsShown: true } managed) throw new ImpossibleUserActionException($"A person can't switch to {ControlDescription.Describe(window)}: it isn't shown.");
+      if(_windows.Find(window) is not { IsShown: true } managed) throw new ImpossibleUserActionException($"A person can't switch to {window.Describe()}: it isn't shown.");
       _windows.Activate(managed);
       if(window.WindowState == WindowState.Minimized) managed.ChangeState(managed.RestoredState);
       _uiThread.Settle();
@@ -125,7 +126,7 @@ sealed class Desktop : IDesktop
 
    string DescribeTimeout(string description, TimeSpan timeout, Func<string>? getDetails)
    {
-      var windows = _windows.ShownFromFront.Select(it => $"{ControlDescription.Describe(it.Window)}{(it.Window.IsActive ? ", active" : "")}{(it.IsOnScreen ? "" : ", minimized")}").ToList();
+      var windows = _windows.ShownFromFront.Select(it => $"{it.Window.Describe()}{(it.Window.IsActive ? ", active" : "")}{(it.IsOnScreen ? "" : ", minimized")}").ToList();
       return string.Join(Environment.NewLine,
       [
          $"Waited in vain until {description}, for {timeout.TotalSeconds.ToString("0.#", CultureInfo.InvariantCulture)} seconds.",
@@ -171,7 +172,7 @@ sealed class Desktop : IDesktop
       _uiThread.Settle();
       _mouse.Reset();
       _keyboard.Reset();
-      var remaining = _windows.ShownFromFront.Select(it => ControlDescription.Describe(it.Window)).ToList();
+      var remaining = _windows.ShownFromFront.Select(it => it.Window.Describe()).ToList();
       if(remaining.Count > 0) throw new InvalidOperationException($"The application refuses to close {string.Join(" and ", remaining)}.");
    });
 }

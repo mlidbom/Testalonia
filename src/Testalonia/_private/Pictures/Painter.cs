@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Testalonia._private.AvaloniaBX.ControlsBX;
 using Testalonia._private.Popups;
 using Testalonia._private.Windows;
 
@@ -39,7 +40,7 @@ sealed class Painter(WindowManager windows, OpenPopups popups)
       if(background is not null) drawing.FillRectangle(background, new Rect(area.Size.ToSize(1)));
       foreach(var topLevel in topLevels)
       {
-         var bounds = GetBounds(topLevel).Translate(new PixelVector(-area.X, -area.Y)).ToRect(1);
+         var bounds = topLevel.ScreenBounds.Translate(new PixelVector(-area.X, -area.Y)).ToRect(1);
          using var frame = CaptureFrame(topLevel);
          drawing.DrawImage(frame, bounds);
          if(background is not null && topLevel is Window) drawing.DrawRectangle(null, WindowOutline, bounds);
@@ -50,7 +51,5 @@ sealed class Painter(WindowManager windows, OpenPopups popups)
 
    static WriteableBitmap CaptureFrame(TopLevel topLevel) => topLevel.CaptureRenderedFrame() ?? throw new InvalidOperationException($"{topLevel.GetType().Name} has drawn nothing.");
 
-   static PixelRect GetArea(IReadOnlyList<TopLevel> topLevels) => topLevels.Select(GetBounds).Aggregate((area, bounds) => area.Union(bounds));
-
-   static PixelRect GetBounds(TopLevel topLevel) => new(topLevel.PointToScreen(default), PixelSize.FromSize(topLevel.ClientSize, topLevel.RenderScaling));
+   static PixelRect GetArea(IReadOnlyList<TopLevel> topLevels) => topLevels.Select(it => it.ScreenBounds).Aggregate((area, bounds) => area.Union(bounds));
 }

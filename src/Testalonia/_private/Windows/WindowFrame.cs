@@ -1,6 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
-using Testalonia._private.Input;
+using Testalonia._private.AvaloniaBX;
 using Testalonia._private.Threading;
 
 namespace Testalonia._private.Windows;
@@ -35,7 +35,7 @@ sealed class WindowFrame(Window window, WindowManager windows, UiThread uiThread
       uiThread.Settle();
       if(windows.Find(window) is not { IsShown: true } managed) throw Impossible(action, "it isn't shown.");
       if(!managed.IsOnScreen) throw Impossible(action, $"it's minimized. Restore it first, with {nameof(IDesktop)}.{nameof(IDesktop.SwitchTo)}.");
-      if(managed.BlockingDialog is {} dialog) throw Impossible(action, $"{ControlDescription.Describe(dialog)} is open and blocks it.");
+      if(managed.BlockingDialog is {} dialog) throw Impossible(action, $"{dialog.Describe()} is open and blocks it.");
       if(window.WindowDecorations == WindowDecorations.None) throw Impossible(action, "it has no title bar and no edges: WindowDecorations is None.");
       windows.Activate(managed);
       uiThread.Settle();
@@ -44,5 +44,5 @@ sealed class WindowFrame(Window window, WindowManager windows, UiThread uiThread
       return true;
    });
 
-   ImpossibleUserActionException Impossible(string action, string reason) => new($"A person can't {action} {ControlDescription.Describe(window)}: {reason}");
+   ImpossibleUserActionException Impossible(string action, string reason) => new($"A person can't {action} {window.Describe()}: {reason}");
 }

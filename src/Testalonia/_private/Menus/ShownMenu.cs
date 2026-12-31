@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using Testalonia._private.SystemBX;
 
 namespace Testalonia._private.Menus;
 
@@ -34,10 +35,10 @@ sealed class ShownMenu(Desktop desktop, string name, Control content) : IMenu
       var shown = $"It shows {(items.Count == 0 ? "no items" : string.Join(", ", items.Select(it => it.Describe())))}.";
       return items.Where(it => it.Text == text).ToList() switch
       {
-         []                              => throw new ImpossibleUserActionException($"{char.ToUpperInvariant(name[0])}{name[1..]} has no item \"{text}\". {shown}"),
+         []                              => throw new ImpossibleUserActionException($"{name.Capitalize()} has no item \"{text}\". {shown}"),
          [{ IsEnabled: false }]          => throw new ImpossibleUserActionException($"The item \"{text}\" of {name} is disabled. {shown}"),
          [var item]                      => item.Control,
-         _                               => throw new ImpossibleUserActionException($"{char.ToUpperInvariant(name[0])}{name[1..]} has several items \"{text}\". {shown} Click the {nameof(IMenuItem)}.{nameof(IMenuItem.Control)} of the right one.")
+         _                               => throw new ImpossibleUserActionException($"{name.Capitalize()} has several items \"{text}\". {shown} Click the {nameof(IMenuItem)}.{nameof(IMenuItem.Control)} of the right one.")
       };
    }
 }
