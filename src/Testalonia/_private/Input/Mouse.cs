@@ -8,7 +8,7 @@ using Testalonia._private.Windows;
 
 namespace Testalonia._private.Input;
 
-sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager windows, Keyboard keyboard, DoubleClickTime doubleClickTime) : IMouse
+sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager windows, Keyboard keyboard, DoubleClickSettings doubleClickSettings) : IMouse
 {
    static readonly Point OutsideOfWindow = new(-1, -1);
 
@@ -124,7 +124,7 @@ sealed class Mouse(UiThread uiThread, MouseTargetFinder targets, WindowManager w
    {
       var held = HeldInputs;
       (_heldButton, _pressedIn) = (button, topLevel);
-      doubleClickTime.Decide(isSecondOfDoubleClick, () => topLevel.MouseDown(topLevel.PointToClient(_position), button, held));
+      doubleClickSettings.RunPress(isSecondOfDoubleClick, () => topLevel.MouseDown(topLevel.PointToClient(_position), button, held));
       uiThread.Settle();
    }
 

@@ -1,5 +1,4 @@
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 
 namespace Testalonia._private.AvaloniaInternals;
@@ -9,8 +8,7 @@ sealed class LightDismissLayer
 {
    const string TypeName = "Avalonia.Controls.Primitives.LightDismissOverlayLayer";
 
-   readonly Type _type = typeof(Popup).Assembly.GetType(TypeName)
-                      ?? throw new NotSupportedException($"This version of Testalonia doesn't work with Avalonia {typeof(Window).Assembly.GetName().Version}: the type {TypeName} is missing. Look for a newer version of Testalonia.");
+   readonly Type _type = typeof(Popup).Assembly.GetType(TypeName) ?? throw MissingMember.CreateException($"the type {TypeName}");
 
    public bool Is(Visual visual) => _type.IsInstanceOfType(visual);
 }

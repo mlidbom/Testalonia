@@ -45,7 +45,7 @@ sealed class Desktop : IDesktop
       _windows = new WindowManager(platformWindowMembers, uiThread);
       _popups = new OpenPopups(platformWindowMembers);
       _keyboard = new Keyboard(uiThread, _windows);
-      _mouse = new Mouse(uiThread, new MouseTargetFinder(_windows, _popups, new LightDismissLayer()), _windows, _keyboard, DoubleClickTime.Install());
+      _mouse = new Mouse(uiThread, new MouseTargetFinder(_windows, _popups, new LightDismissLayer()), _windows, _keyboard, DoubleClickSettings.Install());
       _painter = new Painter(_windows, _popups);
    }
 

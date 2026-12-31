@@ -32,6 +32,6 @@ sealed class PlatformWindowMembers
       var property = platformWindow.GetProperty(name);
       return property is not null && property.PropertyType == type && property is { CanRead: true, CanWrite: true }
                 ? property
-                : throw new NotSupportedException($"This version of Testalonia doesn't work with Avalonia {typeof(Window).Assembly.GetName().Version}: {platformWindow.Name}.{name}, of the type {type}, is missing. Look for a newer version of Testalonia.");
+                : throw MissingMember.CreateException($"{platformWindow.Name}.{name}, of the type {type},");
    }
 }
