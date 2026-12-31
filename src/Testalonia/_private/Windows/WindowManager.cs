@@ -4,32 +4,42 @@ using Testalonia._private.Threading;
 
 namespace Testalonia._private.Windows;
 
-///<summary>Does with the application's windows what Windows does: orders them from the back to the front, has one of them active, and gives minimized and maximized ones their place.</summary>
+///<summary>Does with the application's windows what Windows does as they are shown, activated, minimized, hidden and closed: decides which one is active, and which is in front.</summary>
 ///<remarks>What Windows does is recorded in the folder <c>RecordedOnWindows</c> of the csproj <c>Testalonia.DesktopScenarios</c>.</remarks>
 sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread uiThread)
 {
-   ///<summary>From the one at the back to the one in front.</summary>
-   readonly List<ManagedWindow> _windows = [];
+   readonly WindowZOrder _zOrder = new();
 
-   public IEnumerable<ManagedWindow> ShownFromFront => _windows.Where(it => it.IsShown).Reverse().OrderByDescending(it => it.Window.Topmost);
+   public IEnumerable<ManagedWindow> ShownFromFront => _zOrder.ShownFromFront;
 
-   public ManagedWindow? Active => _windows.LastOrDefault(it => it.IsShown && it.Window.IsActive);
+   public ManagedWindow? Active => _zOrder.FromFront.FirstOrDefault(it => it.IsShown && it.Window.IsActive);
 
-   public ManagedWindow? Find(TopLevel? window) => _windows.SingleOrDefault(it => it.Window == window);
+   public ManagedWindow? Find(TopLevel? window) => _zOrder.FromFront.SingleOrDefault(it => it.Window == window);
+
+   ///<summary>Activates <paramref name="window"/> and brings it to the front. The one that was active is deactivated first.</summary>
+   public void Activate(ManagedWindow window)
+   {
+      if(!window.IsShown) return; // The application closed or hid it before the platform got to activate it.
+      _zOrder.BringToFront(window);
+      if(window.Window.IsActive) return;
+      foreach(var active in _zOrder.FromFront.Where(it => it.Window.IsActive).ToList()) active.Deactivate();
+      window.Activate();
+   }
 
    ///<summary>Called as the window begins to show, for the first time or again.</summary>
    public void OnShowing(Window window)
    {
-      if(Find(window) is {} known)
-      {
-         known.IsShownAgain = true;
-         return;
-      }
+      if(Find(window) is {} known) known.IsShownAgain = true;
+      else Manage(window);
+   }
 
+   public void OnClosed(Window window) => _zOrder.Remove(window);
+
+   ///<summary>Listens to the events of the window itself, and not of its class, so that the application's handlers get them first.</summary>
+   void Manage(Window window)
+   {
       var managed = new ManagedWindow(window, platformWindowMembers, uiThread, Activate);
-      _windows.Add(managed);
-
-      // Events of the window itself, and not of its class, so that the application's handlers get them first.
+      _zOrder.AddInFront(managed);
       window.Opened += (_, _) => OnShown(managed);
       window.Deactivated += (_, _) => OnDeactivated(managed);
       window.PropertyChanged += (_, change) =>
@@ -38,50 +48,23 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
       };
    }
 
-   public void OnClosed(Window window) => _windows.RemoveAll(it => it.Window == window);
-
    void OnShown(ManagedWindow window)
    {
       if(window.Window.ShowActivated) Activate(window);
-      else MoveBehindActive(window);
+      else if(Active is {} active) _zOrder.MoveBehind(window, active);
 
       var state = window.Window.WindowState;
       if(state == WindowState.Normal) return;
-      if(window.IsShownAgain) window.ChangeState(WindowState.Normal); // Windows shows a hidden window in its normal state, whatever state it was hidden in.
-      else window.OnStateChanged(WindowState.Normal, state);
+      if(window.IsShownAgain) window.Placement.ChangeState(WindowState.Normal); // Windows shows a hidden window in its normal state, whatever state it was hidden in.
+      else window.Placement.OnStateChanged(WindowState.Normal, state);
    }
 
    void OnStateChanged(ManagedWindow window, WindowState before, WindowState after)
    {
       if(!window.IsShown) return;
       if(after != WindowState.Minimized) Activate(window);
-      window.OnStateChanged(before, after);
+      window.Placement.OnStateChanged(before, after);
       if(Active is { IsOnScreen: false } && after == WindowState.Minimized) ActivateNextInFront();
-   }
-
-   ///<summary>Activates <paramref name="window"/> and brings it to the front. The one that was active is deactivated first.</summary>
-   public void Activate(ManagedWindow window)
-   {
-      if(!window.IsShown) return; // The application closed or hid it before the platform got to activate it.
-      BringToFront(window);
-      if(window.Window.IsActive) return;
-      foreach(var active in _windows.Where(it => it.Window.IsActive).ToList()) active.Deactivate();
-      window.Activate();
-   }
-
-   ///<summary>The windows that it owns come along, because an owned window is always in front of its owner. Its own owner stays where it is.</summary>
-   void BringToFront(ManagedWindow window)
-   {
-      _windows.Remove(window);
-      _windows.Add(window);
-      foreach(var owned in _windows.Where(it => it.Window.Owner == window.Window).ToList()) BringToFront(owned);
-   }
-
-   void MoveBehindActive(ManagedWindow window)
-   {
-      if(Active is not {} active) return;
-      _windows.Remove(window);
-      _windows.Insert(_windows.IndexOf(active), window);
    }
 
    ///<summary>What Windows does when the active window closes or hides: the owner of a window that closes becomes active, and otherwise the next window in front.</summary>

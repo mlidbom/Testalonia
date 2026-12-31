@@ -33,6 +33,7 @@ sealed class Desktop : IDesktop
    readonly bool _draws;
    readonly UiThread _uiThread;
    readonly WindowManager _windows;
+   readonly Taskbar _taskbar;
    readonly OpenPopups _popups;
    readonly Mouse _mouse;
    readonly Keyboard _keyboard;
@@ -43,6 +44,7 @@ sealed class Desktop : IDesktop
       (_options, _draws, _uiThread) = (options, draws, uiThread);
       var platformWindowMembers = new PlatformWindowMembers();
       _windows = new WindowManager(platformWindowMembers, uiThread);
+      _taskbar = new Taskbar(_windows, uiThread);
       _popups = new OpenPopups(platformWindowMembers);
       _keyboard = new Keyboard(uiThread, _windows);
       _mouse = new Mouse(uiThread, new MouseTargetFinder(_windows, _popups, new LightDismissLayer()), _windows, _keyboard, DoubleClickSettings.Install());
@@ -90,12 +92,7 @@ sealed class Desktop : IDesktop
 
    public IWindowFrame GetFrame(Window window) => new WindowFrame(window, _windows, _uiThread);
 
-   public void SwitchTo(Window window) => _uiThread.RunUserAction(() =>
-   {
-      if(_windows.Find(window) is not { IsShown: true } managed) throw new ImpossibleUserActionException($"A person can't switch to {window.Describe()}: it isn't shown.");
-      _windows.Activate(managed);
-      if(window.WindowState == WindowState.Minimized) managed.ChangeState(managed.RestoredState);
-   });
+   public void SwitchTo(Window window) => _taskbar.SwitchTo(window);
 
    public IMenu OpenMenu => Run(() =>
    {
