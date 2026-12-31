@@ -13,6 +13,7 @@ sealed class RecordedWindow
    readonly Size _startSize;
    PixelPoint _position;
    Size _size;
+   bool _isActive;
 
    public RecordedWindow(Window window, PixelPoint startPosition, Size startSize, Action<string> record)
    {
@@ -22,9 +23,14 @@ sealed class RecordedWindow
       window.Opened += (_, _) => Record("opened");
       window.Activated += (_, _) =>
       {
-         if(!window.IsActive) Record("was activated"); // Avalonia raises it again for some windows that are active already.
+         if(!_isActive) Record("was activated"); // Avalonia raises it again for some windows that are active already.
+         _isActive = true;
       };
-      window.Deactivated += (_, _) => Record("was deactivated");
+      window.Deactivated += (_, _) =>
+      {
+         Record("was deactivated");
+         _isActive = false;
+      };
       window.PositionChanged += (_, moved) =>
       {
          if(moved.Point == _position) return;
