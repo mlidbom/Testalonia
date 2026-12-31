@@ -31,7 +31,7 @@ sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInpu
 
    public void MoveTo(PixelPoint position)
    {
-      if((_held is { PressedIn: { IsVisible: true } pressedIn } ? pressedIn : topLevels.FindInFront(position)) is {} topLevel) Move(topLevel, position);
+      if(FindReceiver(position) is {} topLevel) Move(topLevel, position);
       else
       {
          Leave();
@@ -52,12 +52,12 @@ sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInpu
       uiThread.Settle();
    }
 
-   ///<summary>Releases the button that is held down. What it was pressed in gets the release too. If the press closed that, what is in front there gets it.</summary>
+   ///<summary>Releases the button that is held down.</summary>
    public void Release()
    {
-      var (button, pressedIn) = _held!;
+      var button = _held!.Button;
+      var topLevel = FindReceiver(_position);
       _held = null;
-      var topLevel = pressedIn.IsVisible ? pressedIn : FindInFront();
       topLevel?.MouseUp(topLevel.PointToClient(_position), button, HeldInputs);
       uiThread.Settle();
    }
@@ -73,6 +73,9 @@ sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInpu
    public void Reset() => (_over, _held) = (null, null);
 
    RawInputModifiers HeldInputs => keyboard.HeldModifiers | (_held?.Button.ToRawInputModifiers() ?? RawInputModifiers.None);
+
+   ///<summary>Finds what gets what the mouse does at <paramref name="position"/>: what the button that is held down was pressed in, unless the press closed that, or else what is in front there.</summary>
+   TopLevel? FindReceiver(PixelPoint position) => _held is { PressedIn: { IsVisible: true } pressedIn } ? pressedIn : topLevels.FindInFront(position);
 
    void Move(TopLevel topLevel, PixelPoint position)
    {
