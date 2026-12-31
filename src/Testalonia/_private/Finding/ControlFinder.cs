@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Testalonia._private.AvaloniaBX;
-using Testalonia._private.SystemBX;
 using Testalonia._private.TopLevels;
 
 namespace Testalonia._private.Finding;
@@ -14,12 +13,12 @@ sealed class ControlFinder(TopLevelStack topLevels)
    public TControl Find<TControl>(string text, Window? window) where TControl : Control
    {
       ArgumentException.ThrowIfNullOrWhiteSpace(text);
-      var shown = GetTopLevels(window).Reverse().SelectMany(ShownControl<TControl>.GetAll).ToList();
+      var shown = new ShownControls<TControl>(GetTopLevels(window).Reverse());
       var wanted = $"{typeof(TControl).Name} \"{text}\"";
       var place = window is null ? "" : $" in {window.Describe()}";
-      return shown.Where(it => it.IsKnownBy(text)).ToList() switch
+      return shown.GetKnownBy(text) switch
       {
-         [var found] => found.Control,
+         [var found] => found,
          []          => throw new ImpossibleUserActionException($"No {wanted} is shown{place}. {DescribeOthers(shown)}"),
          var several => throw new ImpossibleUserActionException($"The {wanted} is shown {several.Count} times{place}. Find the right one with Avalonia's own methods, such as GetVisualDescendants{(window is null ? ", or look only in the window that it's in" : "")}.")
       };
@@ -32,15 +31,8 @@ sealed class ControlFinder(TopLevelStack topLevels)
       return topLevels.GetWithPopups(window);
    }
 
-   static string DescribeOthers<TControl>(IReadOnlyCollection<ShownControl<TControl>> shown) where TControl : Control
-   {
-      if(shown.Count == 0) return $"No other {typeof(TControl).Name} is shown either.";
-      const int maxTexts = 50;
-      var texts = shown.Select(it => it.Text).OfType<string>().Select(it => $"\"{it.Shorten()}\"").ToList();
-      var withoutText = shown.Count - texts.Count;
-      List<string> described = [..texts.Take(maxTexts)];
-      if(texts.Count > maxTexts) described.Add($"{texts.Count - maxTexts} more");
-      if(withoutText > 0) described.Add($"{withoutText} without a text");
-      return $"These are: {string.Join(", ", described)}.";
-   }
+   static string DescribeOthers<TControl>(ShownControls<TControl> shown) where TControl : Control =>
+      shown.IsEmpty
+         ? $"No other {typeof(TControl).Name} is shown either."
+         : $"These are: {shown.DescribeTexts()}.";
 }

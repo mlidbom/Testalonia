@@ -1,8 +1,6 @@
 using System.Text;
-using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.VisualTree;
 using Testalonia._private.AvaloniaBX.ControlsBX;
 
 namespace Testalonia._private.Finding;
@@ -19,7 +17,7 @@ sealed class ShownControl<TControl> where TControl : Control
 
    ///<param name="control">The control.</param>
    ///<param name="textBlocks">Those that it shows. What another <typeparamref name="TControl"/> in it shows isn't among them.</param>
-   ShownControl(TControl control, IEnumerable<TextBlock> textBlocks)
+   public ShownControl(TControl control, IEnumerable<TextBlock> textBlocks)
    {
       Control = control;
       _texts = control is Window window ? [window.Title ?? ""] : [..textBlocks.Select(it => it.ShownText).Where(it => it.Length > 0)];
@@ -35,14 +33,6 @@ sealed class ShownControl<TControl> where TControl : Control
 
    ///<summary>Whether it shows more than symbols, such as an icon from a font.</summary>
    bool ShowsWords => _wholeText.EnumerateRunes().Any(Rune.IsLetterOrDigit);
-
-   ///<summary>Those in <paramref name="topLevel"/>, which can be one itself.</summary>
-   public static IEnumerable<ShownControl<TControl>> GetAll(TopLevel topLevel)
-   {
-      var shown = topLevel.GetSelfAndVisualDescendants().Where(it => it.IsEffectivelyVisible).ToList();
-      var textBlocks = shown.OfType<TextBlock>().ToLookup(it => it.FindAncestorOfType<TControl>(includeSelf: true));
-      return shown.OfType<TControl>().Select(it => new ShownControl<TControl>(it, textBlocks[it]));
-   }
 
    public bool IsKnownBy(string text) => _texts.Contains(text) || new[] { _wholeText, _toolTip, _name }.Contains(text);
 }
