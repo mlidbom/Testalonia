@@ -11,7 +11,7 @@ on:
         default: ''
   push:
     paths:
-      - 'test/Testalonia.DesktopScenarios/*.cs'
+      - 'test/Testalonia.DesktopScenarios/**/*.cs'
       - 'test/Testalonia.DesktopScenarios.Recorder/**'
       - '.github/workflows/record-scenarios.yml'
 
