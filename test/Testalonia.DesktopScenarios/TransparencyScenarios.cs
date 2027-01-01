@@ -13,27 +13,28 @@ static class TransparencyScenarios
    [
       new("Opening a popup with transparent parts", context =>
       {
-         ShowWindow(context, "Blue", Brushes.Blue);
-         var redWindow = ShowWindow(context, "Red", Brushes.Red, PositionBesideBlue);
+         ShowBlueWindow(context);
          var stripes = new TransparencyStripes(context);
          var popup = new Popup
          {
             Child = stripes.Control,
-            PlacementTarget = (Control)redWindow.Content!,
             Placement = PlacementMode.AnchorAndGravity,
             PlacementAnchor = PopupAnchor.TopLeft,
             PlacementGravity = PopupGravity.BottomRight,
             HorizontalOffset = -TransparencyStripes.Width / 2,
             VerticalOffset = 20
          };
+         var redWindow = context.CreateWindow("Red", new Panel { Background = Brushes.Red, Children = { popup } });
+         redWindow.Position = PositionBesideBlue;
+         redWindow.Show();
+         context.User.Wait();
          context.RunStep("A popup opens, half of it in front of Red, the other half beside Red and in front of Blue", popup.Open);
          stripes.RecordColors("in front of Red", TransparencyStripes.Width * 3 / 4);
          stripes.RecordColors("in front of Blue", TransparencyStripes.Width / 4);
-         popup.Close();
       }),
       new("Showing a transparent window", context =>
       {
-         ShowWindow(context, "Blue", Brushes.Blue);
+         ShowBlueWindow(context);
          var stripes = new TransparencyStripes(context);
          var window = context.CreateWindow("Transparent", stripes.Control);
          window.Position = PositionBesideBlue;
@@ -47,12 +48,9 @@ static class TransparencyScenarios
    ///<summary>The position of a window that covers only the right half of Blue.</summary>
    static PixelPoint PositionBesideBlue => new(300, 120);
 
-   static Window ShowWindow(ScenarioContext context, string name, IBrush color, PixelPoint? position = null)
+   static void ShowBlueWindow(ScenarioContext context)
    {
-      var window = context.CreateWindow(name, new Border { Background = color });
-      if(position is {} newPosition) window.Position = newPosition;
-      window.Show();
+      context.CreateWindow("Blue", new Panel { Background = Brushes.Blue }).Show();
       context.User.Wait();
-      return window;
    }
 }
