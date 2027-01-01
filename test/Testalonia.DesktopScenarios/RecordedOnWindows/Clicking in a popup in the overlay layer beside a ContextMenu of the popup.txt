@@ -1,0 +1,5 @@
+The user clicks another button of the popup
+   the menu closed
+   Another was clicked
+   in the end: active: A
+   the popup is open, the mouse pointer is not over the box
