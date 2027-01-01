@@ -4,6 +4,21 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.7.0] - 2027-01-01
+
+### Added
+
+- **`DesktopOptions.ScreenSize`** specifies the size of the screen, for `IDesktop.Start` and `UseTestalonia`:
+  `new DesktopOptions { ScreenSize = new PixelSize(3840, 2160) }`. The default remains 1920 x 1280. The size applies to what the
+  application reads from `Window.Screens`, to maximized, full-screen and snapped windows, and to the windows and popups that Avalonia
+  places on the screen. It does not change the maximum size of a window or popup that is sized to its content, which remains
+  1920 x 1080.
+
+### Changed
+
+- **Testalonia uses two more members of Avalonia's private API,** the setters of `Screen.Bounds` and `Screen.WorkingArea`. When the
+  desktop is created, it checks that they exist.
+
 ## [0.6.2] - 2027-01-01
 
 ### Changed

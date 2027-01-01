@@ -26,11 +26,12 @@ sealed class Desktop : IDesktop
    readonly ConditionWaiter _waiter;
 
    ///<param name="uiThread">The UI thread of the application.</param>
-   ///<param name="screenshotsFolder">The folder in which screenshots are saved.</param>
+   ///<param name="options">The options of the desktop.</param>
    ///<param name="hasRenderingSubsystem">Whether the application has a rendering subsystem, which screenshots require.</param>
-   public Desktop(UiThread uiThread, string screenshotsFolder, bool hasRenderingSubsystem)
+   public Desktop(UiThread uiThread, DesktopOptions options, bool hasRenderingSubsystem)
    {
       _uiThread = uiThread;
+      Screen = new DesktopScreen(options.ScreenSize);
       var platformWindowMembers = new PlatformWindowMembers();
       WindowManager = new WindowManager(platformWindowMembers, uiThread);
       Popups = new OpenPopups(platformWindowMembers);
@@ -41,9 +42,11 @@ sealed class Desktop : IDesktop
       _mouseInput = new MouseInput(uiThread, _topLevels, KeyboardInput, DoubleClickSettings.Install());
       Keyboard = new Keyboard(uiThread, KeyboardInput);
       Mouse = new Mouse(uiThread, _mouseInput, KeyboardInput, new MouseTargetFinder(WindowManager, Popups, _topLevels, new LightDismissLayerType()), WindowManager);
-      _screenshots = new DesktopScreenshots(new ScreenshotRenderer(WindowManager, _topLevels), uiThread, screenshotsFolder, isAvailable: hasRenderingSubsystem);
+      _screenshots = new DesktopScreenshots(new ScreenshotRenderer(WindowManager, _topLevels), uiThread, options.ScreenshotsFolder, isAvailable: hasRenderingSubsystem);
       _waiter = new ConditionWaiter(uiThread, WindowManager, _screenshots);
    }
+
+   public DesktopScreen Screen { get; }
 
    public WindowManager WindowManager { get; }
 

@@ -68,6 +68,12 @@ public class When_Avalonias_test_session_runs_the_UI_thread
       await RunOnUiThread(() => (IDesktop.Current == first, IDesktop.Current.Windows.Count).Must().Be((false, 0)));
    }
 
+   [XF] public Task the_screen_has_1920_x_1280_pixels_by_default() => RunOnUiThread(() =>
+   {
+      var screen = ShowButton().Window.Screens.All.Single();
+      (screen.Bounds, screen.WorkingArea).Must().Be((new PixelRect(0, 0, 1920, 1280), new PixelRect(0, 0, 1920, 1280)));
+   });
+
    [XF] public Task there_are_no_screenshots_without_a_rendering_subsystem() => RunOnUiThread(() =>
    {
       var window = ShowButton().Window;
