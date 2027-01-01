@@ -12,10 +12,10 @@ using Testalonia._private.Windows;
 namespace Testalonia._private.Input;
 
 ///<summary>Determines the target position of a mouse action on a control, or the obstacle that makes the action impossible.</summary>
-sealed class MouseTargetFinder(WindowManager windows, OpenPopups popups, TopLevelStack topLevels, LightDismissLayerType lightDismissLayerType)
+sealed class MouseTargetFinder(DesktopScreen screen, WindowManager windows, OpenPopups popups, TopLevelStack topLevels, LightDismissLayerType lightDismissLayerType)
 {
    ///<param name="control">The control on which the action is performed.</param>
-   ///<param name="position">The target position in the control. The center of the visible part of the control when null.</param>
+   ///<param name="position">The target position in the control. The center of the part of the control that is visible and on the screen when null.</param>
    ///<param name="action">The action.</param>
    ///<exception cref="ImpossibleUserActionException">The action is not possible.</exception>
    public MouseTarget Find(Control control, Point? position, MouseAction action)
@@ -24,17 +24,41 @@ sealed class MouseTargetFinder(WindowManager windows, OpenPopups popups, TopLeve
       var window = windows.Find(popups.FindWindow(topLevel));
       if((FindWindowObstacle(window) ?? FindStateObstacle(control, action) ?? FindBoundsObstacle(control, position)) is {} controlObstacle) throw CreateImpossibleUserActionException(controlObstacle);
 
-      var target = new MouseTarget(topLevel, control.TranslatePoint(position ?? control.VisibleBounds.Center, topLevel)!.Value);
-      if((FindTopLevelObstacle(window, target) ?? FindElementObstacle(control, target, action)) is {} targetObstacle) throw CreateImpossibleUserActionException(targetObstacle);
+      var target = new MouseTarget(topLevel, control.TranslatePoint(position ?? GetCenterOfReachablePart(control, topLevel), topLevel)!.Value);
+      if((FindScreenObstacle(target) ?? FindTopLevelObstacle(window, target) ?? FindElementObstacle(control, target, action)) is {} targetObstacle) throw CreateImpossibleUserActionException(targetObstacle);
       return target;
 
       ImpossibleUserActionException CreateImpossibleUserActionException(string reason) => new($"{control.Describe().Capitalize()} cannot be {action.Participle}: {reason}");
    }
 
-   ///<summary>The position of <paramref name="control"/> on the screen, for a mouse move while a button is held down. The mouse pointer can then reach any position.</summary>
-   public static PixelPoint GetPosition(Control control, Point? position) => TopLevel.GetTopLevel(control) is { IsVisible: true }
-                                                                                ? control.PointToScreen(position ?? control.LocalBounds.Center)
-                                                                                : throw new ImpossibleUserActionException($"The mouse pointer cannot be moved to {control.Describe()}: the control is not in a window or popup that is shown.");
+   ///<summary>The position at which the mouse pointer stops when it is moved to <paramref name="control"/> while a button is held down. It can then reach any position on the screen, such as a covered control.</summary>
+   ///<param name="control">The control to which the mouse pointer is moved.</param>
+   ///<param name="position">The target position in the control, or outside it. The center of the control when null.</param>
+   ///<exception cref="ImpossibleUserActionException">The control is not shown. Or <paramref name="position"/> is null, and the entire control is outside the screen.</exception>
+   public PixelPoint GetDragPosition(Control control, Point? position)
+   {
+      if(TopLevel.GetTopLevel(control) is not { IsVisible: true } topLevel) throw CreateImpossibleUserActionException("it is not in a window or popup that is shown.");
+      if(position is null && !GetMouseArea(control, topLevel).Intersects(control.LocalBounds)) throw CreateImpossibleUserActionException(screen.OutsideReason);
+      return screen.StopAtEdge(control.PointToScreen(position ?? control.LocalBounds.Center));
+
+      ImpossibleUserActionException CreateImpossibleUserActionException(string reason) => new($"The mouse pointer cannot be moved to {control.Describe()}: {reason}");
+   }
+
+   ///<summary>The center of the part of <paramref name="control"/> that is visible and on the screen. The center of the visible part when none of it is on the screen.</summary>
+   Point GetCenterOfReachablePart(Control control, TopLevel topLevel)
+   {
+      var reachablePart = control.VisibleBounds.Intersect(GetMouseArea(control, topLevel));
+      return (reachablePart is { Width: > 0, Height: > 0 } ? reachablePart : control.VisibleBounds).Center;
+   }
+
+   ///<summary>The positions that the mouse pointer can reach, in the coordinates of <paramref name="control"/>.</summary>
+   Rect GetMouseArea(Control control, TopLevel topLevel)
+   {
+      var mouseArea = new Rect(topLevel.PointToClient(screen.MouseArea.TopLeft), topLevel.PointToClient(screen.MouseArea.BottomRight));
+      return topLevel.TransformToVisual(control) is {} transform ? mouseArea.TransformToAABB(transform) : control.LocalBounds;
+   }
+
+   string? FindScreenObstacle(MouseTarget target) => screen.MouseArea.ContainsExclusive(target.Position) ? null : screen.OutsideReason;
 
    static string? FindWindowObstacle(ManagedWindow? window) => window switch
    {

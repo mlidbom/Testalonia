@@ -24,6 +24,8 @@ sealed class TestaloniaDesktopUser(IDesktop desktop) : IDesktopUser
 
    public void SnapToRightHalf(Window window) => desktop.GetFrame(window).SnapToRightHalf();
 
+   public void ResizeTo(Window window, Size clientSize) => desktop.GetFrame(window).ResizeTo(clientSize);
+
    public void SwitchTo(Window window) => desktop.SwitchTo(window);
    public void Click(Control control, MouseButton button = MouseButton.Left, KeyModifiers modifiers = KeyModifiers.None) => desktop.Mouse.Click(control, button, modifiers: modifiers);
 

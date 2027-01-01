@@ -49,6 +49,17 @@ active window is closed or hidden, minimized windows have another position, and 
   application changes the state, they change after it. In both cases, no operation that the application has posted to the dispatcher
   is executed in between.
 
+### The edge of the screen
+
+- **The mouse pointer stops at the edge,** also while a button is held down: the last position is one pixel inside the screen.
+- **The user drags the lower right corner of a window:** the corner stops at the edge of the screen, because the mouse pointer does.
+- **When the user resizes a window that is partly above the screen,** Windows also moves it down, so that its title bar is at the upper
+  edge. The position changes before the size.
+- **The user cannot resize a maximized or full-screen window.** An attempt has no effect.
+- **Windows limits the size of a window,** including its frame, to that of the screen plus 20 pixels in each direction. That is noticeable
+  when a part of the window is to the left of the screen or above it. On a screen of 1024 x 768 pixels, the client area became 1028
+  pixels wide and 749 pixels high.
+
 ### Dialogs
 
 - **A window that a modal dialog blocks** receives no mouse input, and its title bar buttons have no effect. But the application can
@@ -109,6 +120,12 @@ the window with a transparent overlay while such a popup is open.
 - **When a popup closes during a press:** Windows sends an additional mouse move to the control that received the press, without a change of
   position, if the popup has its own window. Testalonia does not. An application that starts a drag on any move while the button is held
   down would therefore start it on Windows, and not on Testalonia.
+- **A window that the application makes larger than the screen:** on Windows, the limit above also applies to the application. A window
+  that set its size to 2024 x 1768 on a screen of 1024 x 768 pixels got a client area of 1028 x 749. On Testalonia, the application can
+  give its windows any size. Recorded on 2027-01-01 for a window that can be resized. No scenario contains it, because the results differ.
+- **When the user drags the lower border of a window to the lower edge of the screen,** Windows snaps the window: it moves to the upper
+  edge and becomes as high as the working area. `IWindowFrame.ResizeTo` does not do that. It corresponds to a user who stops before the
+  edge.
 - **While a window is hidden:** on Windows, `Window.WindowState` is the state that the application set last. On Testalonia, it is the
   state in which the window was hidden. No public or private API of Avalonia's headless platform can change that. Only code that reads
   the state of a hidden window is affected. The window is shown again in the correct state.

@@ -34,6 +34,20 @@ sealed class RealDesktopUser : IDesktopUser
       SendInputs(Input.FromKey(VirtualKeys.ArrowRight, KeyboardInputFlags.KeyUp), Input.FromKey(VirtualKeys.Windows, KeyboardInputFlags.KeyUp));
    }
 
+   public void ResizeTo(Window window, Size clientSize)
+   {
+      const int distanceToBorder = 4; // To the middle of the border, which begins at the edge of the client area.
+      var workingArea = window.Screens.Primary!.WorkingArea;
+      var border = window.PointToScreen(new Point(window.ClientSize.Width, window.ClientSize.Height)) + new PixelPoint(distanceToBorder, distanceToBorder);
+      var corner = new PixelPoint(Math.Min(border.X, workingArea.Right - 1), Math.Min(border.Y, workingArea.Bottom - 1)); // The borders of a maximized window are outside the screen. The user then attempts to drag the corner that is visible.
+      var target = corner + PixelPoint.FromPoint(new Point(clientSize.Width - window.ClientSize.Width, clientSize.Height - window.ClientSize.Height), window.RenderScaling);
+      var lowestTarget = workingArea.Bottom - 2; // At the lower edge, Windows would snap the window instead: it would move to the upper edge and become as high as the screen.
+      MoveMouseTo(corner);
+      SendInputs(() => User32.Send(Input.FromMouse(MouseInputFlags.LeftDown)), () => User32.SetCursorPosition(target.WithY(Math.Min(target.Y, lowestTarget))), () => User32.Send(Input.FromMouse(MouseInputFlags.LeftUp)));
+      _lastClickTimestamp = Stopwatch.GetTimestamp();
+      Console.WriteLine($"Resized \"{window.Title}\" at {window.Position} to {window.ClientSize}. Requested: {clientSize}. Screen: {window.Screens.Primary.Bounds}, working area: {workingArea}.");
+   }
+
    public void SwitchTo(Window window)
    {
       if(!User32.SetForegroundWindow(GetHandle(window))) throw new InvalidOperationException($"Windows did not bring {window.Title} to the front.");
@@ -160,16 +174,20 @@ sealed class RealDesktopUser : IDesktopUser
       Pump(InputInterval);
    }
 
-   ///<summary>Sends the input from another thread, because Windows runs its own message loop on the UI thread while a title bar button is pressed.</summary>
-   static void SendInputs(Input first, Input second)
+   static void SendInputs(Input first, Input second) => SendInputs(() => User32.Send(first), () => User32.Send(second));
+
+   ///<summary>Sends each input from another thread, because Windows runs its own message loop on the UI thread while a title bar button is pressed or a border is dragged.</summary>
+   static void SendInputs(params Action[] inputs)
    {
       var frame = new DispatcherFrame();
       Task.Run(() =>
       {
-         User32.Send(first);
-         Thread.Sleep(InputInterval);
-         User32.Send(second);
-         Thread.Sleep(InputInterval);
+         foreach(var sendInput in inputs)
+         {
+            sendInput();
+            Thread.Sleep(InputInterval);
+         }
+
          frame.Continue = false;
       });
       Dispatcher.UIThread.PushFrame(frame);
