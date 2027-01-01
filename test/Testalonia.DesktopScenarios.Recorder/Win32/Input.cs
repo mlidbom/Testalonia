@@ -14,6 +14,14 @@ struct Input
 
    public static Input FromMouse(MouseInputFlags flags) => new() { _type = MouseType, _data = new InputData { Mouse = new MouseInput { Flags = flags } } };
 
+   ///<param name="flags"><see cref="MouseInputFlags.Wheel"/> or <see cref="MouseInputFlags.HorizontalWheel"/>.</param>
+   ///<param name="notches">Positive values scroll up or to the right.</param>
+   public static Input FromMouseWheel(MouseInputFlags flags, int notches)
+   {
+      const int wheelDelta = 120; // WHEEL_DELTA: one notch.
+      return new Input { _type = MouseType, _data = new InputData { Mouse = new MouseInput { Flags = flags, Data = unchecked((uint)(notches * wheelDelta)) } } };
+   }
+
    public static Input FromKey(ushort virtualKey, KeyboardInputFlags flags) => new() { _type = KeyboardType, _data = new InputData { Keyboard = new KeyboardInput { VirtualKey = virtualKey, Flags = flags } } };
 
    [StructLayout(LayoutKind.Explicit)]

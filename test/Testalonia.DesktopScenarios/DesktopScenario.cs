@@ -4,7 +4,7 @@ namespace Testalonia.DesktopScenarios;
 public sealed class DesktopScenario(string name, Action<ScenarioContext> play)
 {
    ///<summary>The scenarios that are recorded on Windows. The specifications compare the behavior of Testalonia with these recordings.</summary>
-   public static IReadOnlyList<DesktopScenario> All { get; } = [..WindowScenarios.All, ..PopupScenarios.All, ..HeldKeyScenarios.All];
+   public static IReadOnlyList<DesktopScenario> All { get; } = [..WindowScenarios.All, ..PopupScenarios.All, ..HeldKeyScenarios.All, ..ScrollingScenarios.All];
 
    public string Name { get; } = name;
 

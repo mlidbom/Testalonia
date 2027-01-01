@@ -64,7 +64,7 @@ sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInpu
       uiThread.RunUntilIdle();
    }
 
-   ///<summary>Turns the mouse wheel by one notch.</summary>
+   ///<summary>Turns or tilts the mouse wheel by one notch.</summary>
    public void Scroll(MouseTarget target, Vector direction)
    {
       target.TopLevel.MouseWheel(target.Point, direction, HeldInputModifiers);

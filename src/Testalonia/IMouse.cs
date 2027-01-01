@@ -69,4 +69,17 @@ public interface IMouse
    ///<exception cref="ImpossibleUserActionException">The control cannot be scrolled.</exception>
    ///<exception cref="ArgumentOutOfRangeException"><paramref name="notches"/> is less than 1.</exception>
    void ScrollUp(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None);
+
+   ///<summary>Tilts the mouse wheel to the left by <paramref name="notches"/> over <paramref name="control"/>: content to the left of the visible part comes into view.</summary>
+   ///<inheritdoc cref="ScrollRight" path="/remarks|/exception"/>
+   void ScrollLeft(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None);
+
+   ///<summary>Tilts the mouse wheel to the right by <paramref name="notches"/> over <paramref name="control"/>: content to the right of the visible part comes into view.</summary>
+   ///<remarks>
+   /// A horizontal movement on a touchpad has the same effect. With a mouse wheel that cannot be tilted, a user scrolls horizontally by holding Shift down:<br/>
+   /// <c>ScrollDown(control, modifiers: KeyModifiers.Shift)</c>. The application then receives a vertical <see cref="PointerWheelEventArgs.Delta"/> with the modifier Shift.
+   ///</remarks>
+   ///<exception cref="ImpossibleUserActionException">The control cannot be scrolled.</exception>
+   ///<exception cref="ArgumentOutOfRangeException"><paramref name="notches"/> is less than 1.</exception>
+   void ScrollRight(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None);
 }

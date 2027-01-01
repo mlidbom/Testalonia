@@ -68,6 +68,10 @@ sealed class Mouse(UiThread uiThread, MouseInput input, KeyboardInput keyboard, 
 
    public void ScrollUp(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None) => Scroll(control, new Vector(0, 1), notches, modifiers);
 
+   public void ScrollLeft(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None) => Scroll(control, new Vector(1, 0), notches, modifiers);
+
+   public void ScrollRight(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None) => Scroll(control, new Vector(-1, 0), notches, modifiers);
+
    void Scroll(Control control, Vector direction, int notches, KeyModifiers modifiers) => RunWithKeysHeldDown(modifiers, () =>
    {
       ArgumentOutOfRangeException.ThrowIfNegativeOrZero(notches);

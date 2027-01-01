@@ -40,6 +40,19 @@ sealed class TestaloniaDesktopUser(IDesktop desktop) : IDesktopUser
    public void AttemptImpossibleAction(Action action) => Invoking(action).Must().Throw<ImpossibleUserActionException>();
 
    public void MoveMouseTo(Control control) => desktop.Mouse.Hover(control);
+
+   public void Scroll(Control control, ScrollDirection direction, KeyModifiers modifiers = KeyModifiers.None)
+   {
+      switch(direction)
+      {
+         case ScrollDirection.Up:    desktop.Mouse.ScrollUp(control, modifiers: modifiers); break;
+         case ScrollDirection.Down:  desktop.Mouse.ScrollDown(control, modifiers: modifiers); break;
+         case ScrollDirection.Left:  desktop.Mouse.ScrollLeft(control, modifiers: modifiers); break;
+         case ScrollDirection.Right: desktop.Mouse.ScrollRight(control, modifiers: modifiers); break;
+         default:                    throw new ArgumentOutOfRangeException(nameof(direction), direction, null);
+      }
+   }
+
    public void Press(PhysicalKey key) => desktop.Keyboard.Press(key);
 
    public void Wait()

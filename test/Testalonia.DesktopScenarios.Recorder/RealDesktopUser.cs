@@ -56,6 +56,20 @@ sealed class RealDesktopUser : IDesktopUser
 
    public void MoveMouseTo(Control control) => MoveMouseTo(control.PointToScreen(new Rect(control.Bounds.Size).Center));
 
+   public void Scroll(Control control, ScrollDirection direction, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () =>
+   {
+      MoveMouseTo(control);
+      User32.Send(direction switch
+      {
+         ScrollDirection.Up    => Input.FromMouseWheel(MouseInputFlags.Wheel, notches: 1),
+         ScrollDirection.Down  => Input.FromMouseWheel(MouseInputFlags.Wheel, notches: -1),
+         ScrollDirection.Right => Input.FromMouseWheel(MouseInputFlags.HorizontalWheel, notches: 1),
+         ScrollDirection.Left  => Input.FromMouseWheel(MouseInputFlags.HorizontalWheel, notches: -1),
+         _                     => throw new ArgumentOutOfRangeException(nameof(direction), direction, null)
+      });
+      Pump(InputInterval);
+   });
+
    public void Press(PhysicalKey key)
    {
       var virtualKey = VirtualKeys.Get(key);

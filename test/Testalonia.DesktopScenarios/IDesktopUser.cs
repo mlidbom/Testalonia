@@ -29,6 +29,10 @@ public interface IDesktopUser
    void ClickAt(PixelPoint position);
 
    void MoveMouseTo(Control control);
+
+   ///<summary>Turns the mouse wheel by one notch over <paramref name="control"/>, or tilts it to scroll to the left or right.</summary>
+   void Scroll(Control control, ScrollDirection direction, KeyModifiers modifiers = KeyModifiers.None);
+
    void Press(PhysicalKey key);
 
    ///<summary>Attempts a user action that Windows does not allow. On real windows, the action has no effect. On the desktop of Testalonia, it throws an exception.</summary>
