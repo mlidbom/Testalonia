@@ -4,6 +4,8 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.9.0] - 2027-01-01
+
 ### Added
 
 - **`IDesktop.IsMenuOpen`** is true when a context menu or menu flyout is open, which `IDesktop.GetOpenMenu` then returns. A test can
