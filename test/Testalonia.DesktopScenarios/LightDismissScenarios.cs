@@ -57,6 +57,8 @@ static class LightDismissScenarios
          context.RunStep("The user clicks another button of the window", () => context.User.Click(otherButton));
          context.Record($"the menu is {(menu.IsOpen ? "open" : "closed")}");
       }),
+      new("Clicking in a popup beside a ContextMenu of the popup", context => PlayClickBesideContextMenuOf(new Popup { Name = "the popup" }, context)),
+      new("Clicking in a popup in the overlay layer beside a ContextMenu of the popup", context => PlayClickBesideContextMenuOf(new Popup { Name = "the popup", ShouldUseOverlayLayer = true }, context)),
       new("Clicking the element that the overlay of a popup excludes", context =>
       {
          var popup = new Popup { Name = "the popup" };
@@ -107,6 +109,22 @@ static class LightDismissScenarios
       context.RunStep("The user clicks the box", () => context.User.Click(window.Box));
       window.RecordState();
       context.RunStep("The user clicks the box again", () => context.User.ClickControlPosition(window.Box));
+      window.RecordState();
+   }
+
+   static void PlayClickBesideContextMenuOf(Popup popup, ScenarioContext context)
+   {
+      var menu = new ContextMenu { Items = { new MenuItem { Header = "One" } } };
+      menu.Closed += (_, _) => context.Record("the menu closed");
+      var button = new Button { Content = "With a menu", ContextMenu = menu };
+      var otherButton = new Button { Content = "Another" };
+      otherButton.Click += (_, _) => context.Record("Another was clicked");
+      popup.Child = new StackPanel { Background = Brushes.LightGray, Spacing = 100, Children = { button, otherButton } };
+      var window = new PopupWindow(context, popup);
+      window.OpenPopups();
+      context.User.Click(button, MouseButton.Right);
+      context.User.Wait();
+      context.RunStep("The user clicks another button of the popup", () => context.User.Click(otherButton));
       window.RecordState();
    }
 
