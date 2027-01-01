@@ -60,6 +60,14 @@ active window is closed or hidden, minimized windows have another position, and 
 - **An open menu closes** when another window becomes active, and when the user clicks outside the menu. In the same window, that
   click has no other effect. In another window, it also activates that window and clicks the control under the mouse pointer.
 
+### Transparency
+
+- **The transparent parts of a popup** show what is behind them: its window, and beside it the other windows. Partly transparent parts
+  are blended with what is behind them. Avalonia's themes make popups transparent, including the corners of a menu.
+- **A popup that is not in the logical tree of a window** has no theme, and is opaque with a white background.
+- **A window with a transparent background** and `WindowTransparencyLevel.Transparent` in its `TransparencyLevelHint` shows what is
+  behind it in the same way.
+
 ### Modifier keys
 
 - **A click in another window while Ctrl is held down:** the previously active window receives the key press. The clicked window

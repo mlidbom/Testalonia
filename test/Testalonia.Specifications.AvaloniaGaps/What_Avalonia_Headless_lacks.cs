@@ -1,8 +1,11 @@
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using Compze.Must;
 using Compze.xUnitBDD;
@@ -20,7 +23,7 @@ public class What_Avalonia_Headless_lacks
 
    ///<summary>The session finds this method by its name.</summary>
    // ReSharper disable once UnusedMember.Global
-   public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<ScenarioApplication>().UseHeadless(new AvaloniaHeadlessPlatformOptions { OverlayPopups = false });
+   public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<ScenarioApplication>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { OverlayPopups = false, UseHeadlessDrawing = false });
 
    static Task RunOnUiThread(Action specification) => Session.Dispatch(specification, CancellationToken.None);
 
@@ -96,6 +99,15 @@ public class What_Avalonia_Headless_lacks
       new MenuFlyout { Items = { item } }.ShowAt(button);
       Dispatcher.UIThread.RunJobs();
       ((WindowBase)TopLevel.GetTopLevel(item)!).IsActive.Must().BeTrue();
+   });
+
+   [XF] public Task the_transparent_pixels_of_a_frame_are_marked_as_opaque() => RunOnUiThread(() =>
+   {
+      var window = new Window { TransparencyLevelHint = [WindowTransparencyLevel.Transparent], Background = Brushes.Transparent, Width = 200, Height = 100 };
+      window.Show();
+      using var frame = window.CaptureRenderedFrame()!;
+      using var pixels = frame.Lock();
+      (FirstPixel: Marshal.ReadInt32(pixels.Address), pixels.AlphaFormat).Must().Be((0, AlphaFormat.Opaque));
    });
 
    [XF] public Task pressing_a_key_types_nothing() => RunOnUiThread(() =>
