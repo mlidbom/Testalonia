@@ -44,6 +44,25 @@ sealed class RealDesktopUser : IDesktopUser
       Click(button);
    });
 
+   public void DoubleClick(Control control)
+   {
+      MoveMouseTo(control);
+      Click(MouseButton.Left);
+      PressAndRelease(MouseButton.Left);
+   }
+
+   public void Drag(Control control, Control target)
+   {
+      var (start, end) = (GetCenter(control), GetCenter(target));
+      MoveMouseTo(start);
+      WaitUntilNextClickIsSeparate();
+      SendMouseInput(MouseInputFlags.LeftDown);
+      MoveMouseTo(new PixelPoint((start.X + end.X) / 2, (start.Y + end.Y) / 2));
+      MoveMouseTo(end);
+      SendMouseInput(MouseInputFlags.LeftUp);
+      _lastClickTimestamp = Stopwatch.GetTimestamp();
+   }
+
    public void ClickControlPosition(Control control) => Click(control);
 
    public void ClickAt(PixelPoint position)
@@ -54,7 +73,7 @@ sealed class RealDesktopUser : IDesktopUser
 
    public void AttemptImpossibleAction(Action action) => action();
 
-   public void MoveMouseTo(Control control) => MoveMouseTo(control.PointToScreen(new Rect(control.Bounds.Size).Center));
+   public void MoveMouseTo(Control control) => MoveMouseTo(GetCenter(control));
 
    public void Scroll(Control control, ScrollDirection direction, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () =>
    {
@@ -80,12 +99,25 @@ sealed class RealDesktopUser : IDesktopUser
 
    static void Click(MouseButton button)
    {
-      var elapsed = Stopwatch.GetElapsedTime(_lastClickTimestamp);
-      if(elapsed < MinimumClickInterval) Pump(MinimumClickInterval - elapsed); // Otherwise, Windows can interpret two clicks as a double-click.
+      WaitUntilNextClickIsSeparate();
+      PressAndRelease(button);
+   }
+
+   static void PressAndRelease(MouseButton button)
+   {
       var (press, release) = button == MouseButton.Left ? (MouseInputFlags.LeftDown, MouseInputFlags.LeftUp) : (MouseInputFlags.RightDown, MouseInputFlags.RightUp);
       SendInputs(Input.FromMouse(press), Input.FromMouse(release));
       _lastClickTimestamp = Stopwatch.GetTimestamp();
    }
+
+   ///<summary>Waits until the next click cannot be interpreted as the second one of a double-click.</summary>
+   static void WaitUntilNextClickIsSeparate()
+   {
+      var elapsed = Stopwatch.GetElapsedTime(_lastClickTimestamp);
+      if(elapsed < MinimumClickInterval) Pump(MinimumClickInterval - elapsed);
+   }
+
+   static PixelPoint GetCenter(Control control) => control.PointToScreen(new Rect(control.Bounds.Size).Center);
 
    static void MoveMouseTo(PixelPoint position)
    {
@@ -111,6 +143,12 @@ sealed class RealDesktopUser : IDesktopUser
       {
          foreach(var key in Enumerable.Reverse(keys)) SendKey(key, KeyboardInputFlags.KeyUp);
       }
+   }
+
+   static void SendMouseInput(MouseInputFlags flags)
+   {
+      User32.Send(Input.FromMouse(flags));
+      Pump(InputInterval);
    }
 
    static void SendKey(ushort virtualKey, KeyboardInputFlags flags)

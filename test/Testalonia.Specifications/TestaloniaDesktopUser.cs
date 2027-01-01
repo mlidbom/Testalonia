@@ -25,6 +25,9 @@ sealed class TestaloniaDesktopUser(IDesktop desktop) : IDesktopUser
    public void SwitchTo(Window window) => desktop.SwitchTo(window);
    public void Click(Control control, MouseButton button = MouseButton.Left, KeyModifiers modifiers = KeyModifiers.None) => desktop.Mouse.Click(control, button, modifiers: modifiers);
 
+   public void DoubleClick(Control control) => desktop.Mouse.DoubleClick(control);
+   public void Drag(Control control, Control target) => desktop.Mouse.Drag(control, target);
+
    public void ClickControlPosition(Control control)
    {
       var window = TopLevel.GetTopLevel(control)!;

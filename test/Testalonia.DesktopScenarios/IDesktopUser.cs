@@ -22,6 +22,11 @@ public interface IDesktopUser
 
    void Click(Control control, MouseButton button = MouseButton.Left, KeyModifiers modifiers = KeyModifiers.None);
 
+   void DoubleClick(Control control);
+
+   ///<summary>Drags from <paramref name="control"/> to <paramref name="target"/> with the left button.</summary>
+   void Drag(Control control, Control target);
+
    ///<summary>Clicks at the position of <paramref name="control"/>, even if another control or window covers it.</summary>
    void ClickControlPosition(Control control);
 
