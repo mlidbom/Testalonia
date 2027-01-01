@@ -110,6 +110,16 @@ public class What_Avalonia_Headless_lacks
       (FirstPixel: Marshal.ReadInt32(pixels.Address), pixels.AlphaFormat).Must().Be((0, AlphaFormat.Opaque));
    });
 
+   [XF] public Task a_window_is_drawn_on_each_change_although_nothing_reads_its_image() => RunOnUiThread(() =>
+   {
+      var content = new DrawingCounter { Color = Colors.Red };
+      var window = Show(content);
+      content.PointerPressed += (_, _) => content.Color = Colors.Blue;
+      var initialCount = content.DrawingCount;
+      Click(window);
+      content.DrawingCount.Must().BeGreaterThan(initialCount);
+   });
+
    [XF] public Task pressing_a_key_types_nothing() => RunOnUiThread(() =>
    {
       var textBox = new TextBox();

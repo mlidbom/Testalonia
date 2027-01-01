@@ -6,8 +6,10 @@ using Testalonia._private.AvaloniaInternals;
 using Testalonia._private.Finding;
 using Testalonia._private.Input;
 using Testalonia._private.Menus;
-using Testalonia._private.Screenshots;
 using Testalonia._private.Popups;
+using Testalonia._private.Rendering;
+using Testalonia._private.Screenshots;
+using Testalonia._private.SystemBX;
 using Testalonia._private.Threading;
 using Testalonia._private.TopLevels;
 using Testalonia._private.Waiting;
@@ -26,11 +28,13 @@ sealed class Desktop : IDesktop
    readonly ConditionWaiter _waiter;
 
    ///<param name="uiThread">The UI thread of the application.</param>
+   ///<param name="rendering">The rendering of the windows and popups.</param>
    ///<param name="options">The options of the desktop.</param>
    ///<param name="hasRenderingSubsystem">Whether the application has a rendering subsystem, which screenshots require.</param>
-   public Desktop(UiThread uiThread, DesktopOptions options, bool hasRenderingSubsystem)
+   public Desktop(UiThread uiThread, WindowRendering rendering, DesktopOptions options, bool hasRenderingSubsystem)
    {
       _uiThread = uiThread;
+      Rendering = rendering;
       Screen = new DesktopScreen(options.ScreenSize);
       var platformWindowMembers = new PlatformWindowMembers();
       WindowManager = new WindowManager(platformWindowMembers, uiThread);
@@ -42,11 +46,13 @@ sealed class Desktop : IDesktop
       _mouseInput = new MouseInput(uiThread, Screen, _topLevels, KeyboardInput, DoubleClickSettings.Install());
       Keyboard = new Keyboard(uiThread, KeyboardInput);
       Mouse = new Mouse(uiThread, _mouseInput, KeyboardInput, new MouseTargetFinder(Screen, WindowManager, Popups, _topLevels, new LightDismissLayerType()), WindowManager);
-      _screenshots = new DesktopScreenshots(new ScreenshotRenderer(WindowManager, _topLevels), uiThread, options.ScreenshotsFolder, isAvailable: hasRenderingSubsystem);
-      _waiter = new ConditionWaiter(uiThread, WindowManager, _screenshots);
+      _screenshots = new DesktopScreenshots(new ScreenshotRenderer(WindowManager, _topLevels), uiThread, rendering, options.ScreenshotsFolder, isAvailable: hasRenderingSubsystem);
+      _waiter = new ConditionWaiter(uiThread, rendering, WindowManager, _screenshots);
    }
 
    public DesktopScreen Screen { get; }
+
+   public WindowRendering Rendering { get; }
 
    public WindowManager WindowManager { get; }
 
@@ -84,9 +90,9 @@ sealed class Desktop : IDesktop
 
    public void WaitUntilIdle() => _uiThread.RunWait(_uiThread.RunUntilIdle);
 
-   public TResult Run<TResult>(Func<TResult> function) => _uiThread.Run(function);
+   public TResult Run<TResult>(Func<TResult> function) => _uiThread.Run(() => Rendering.RunResumed(function));
 
-   public void Run(Action action) => _uiThread.Run(action);
+   public void Run(Action action) => Run(action.ToFunc());
 
    public Bitmap CaptureScreenshot() => _screenshots.Capture();
 

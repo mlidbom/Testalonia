@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Testalonia._private.Rendering;
 using Testalonia._private.Threading;
 
 namespace Testalonia._private;
@@ -27,7 +28,8 @@ static class DesktopPlatform
                     .AfterPlatformServicesSetup(_ =>
                      {
                         ForwardEventsOnce();
-                        _current = new Desktop(new UiThread(Dispatcher.UIThread, unhandledExceptions), options, hasRenderingSubsystem);
+                        var rendering = new WindowRendering(isSuspendedByDefault: unhandledExceptions is not null); // Between two calls to the desktop, DesktopThread runs only the application. Code that runs the UI thread itself, such as in a HeadlessUnitTestSession, can read the image of a window then.
+                        _current = new Desktop(new UiThread(Dispatcher.UIThread, unhandledExceptions, rendering), rendering, options, hasRenderingSubsystem);
                      });
    }
 
@@ -36,7 +38,11 @@ static class DesktopPlatform
    {
       if(_isForwardingEvents) return;
       _isForwardingEvents = true;
-      TopLevel.ClientSizeProperty.Changed.AddClassHandler<TopLevel>((topLevel, _) => _current?.Screen.ApplyTo(topLevel)); // The constructor of TopLevel sets ClientSize, before the application can read the size of the screen.
+      TopLevel.ClientSizeProperty.Changed.AddClassHandler<TopLevel>((topLevel, _) => // The constructor of TopLevel sets ClientSize, before the application can read the size of the screen, and before the first frame.
+      {
+         _current?.Screen.ApplyTo(topLevel);
+         _current?.Rendering.ApplyTo(topLevel);
+      });
       Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) => _current?.WindowManager.OnShowing(window));
       Window.WindowClosedEvent.AddClassHandler<Window>((window, _) => _current?.WindowManager.OnClosed(window));
       Popup.IsOpenProperty.Changed.AddClassHandler<Popup, bool>((popup, change) =>

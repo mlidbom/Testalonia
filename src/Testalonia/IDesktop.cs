@@ -139,16 +139,23 @@ public interface IDesktop
    void WaitUntil(Func<bool> condition, string description, TimeSpan? timeout = null, Func<string>? getDetails = null);
 
    ///<summary>
-   /// Waits until the UI thread has executed all queued dispatcher operations, and the windows are laid out and rendered.<br/>
+   /// Waits until the UI thread has executed all queued dispatcher operations, and the windows are laid out.<br/>
    /// Call it after a change that <see cref="Run(Action)"/> has made, before reading a result of that change, such as the size of a control. After an action of <see cref="Mouse"/> or <see cref="Keyboard"/>, it is not necessary.<br/>
    /// Can also be called on the UI thread, such as inside <see cref="Run(Action)"/>.
    ///</summary>
-   ///<remarks>Does not wait for work on other threads, timers or animations. Use <see cref="WaitUntil"/> for that.</remarks>
+   ///<remarks>
+   /// Does not wait for work on other threads, timers or animations. Use <see cref="WaitUntil"/> for that.<br/>
+   /// Avalonia has called <see cref="Visual.Render"/> of the changed controls, but has not drawn the windows: see <see cref="Run{TResult}"/>.
+   ///</remarks>
    ///<exception cref="Exception">An unhandled exception that the application throws on the UI thread during this call, or threw since the previous one.</exception>
    void WaitUntilIdle();
 
    ///<summary>Executes <paramref name="function"/> on the UI thread and returns its result. When called on the UI thread, executes it directly.</summary>
-   ///<remarks>Avalonia swallows exceptions thrown by <see cref="DispatcherTimer"/> handlers. Testalonia cannot detect them.</remarks>
+   ///<remarks>
+   /// Avalonia swallows exceptions thrown by <see cref="DispatcherTimer"/> handlers. Testalonia cannot detect them.<br/>
+   /// Testalonia has the windows drawn only for a screenshot, and when your own code requests a frame. To read the image of a window directly, call <see cref="HeadlessWindowExtensions.CaptureRenderedFrame"/> in <paramref name="function"/>.<br/>
+   /// <see cref="HeadlessWindowExtensions.GetLastRenderedFrame"/> does not request a frame, and can return an old image or null.
+   ///</remarks>
    ///<exception cref="Exception">An exception that <paramref name="function"/> throws.</exception>
    TResult Run<TResult>(Func<TResult> function);
 

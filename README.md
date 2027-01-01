@@ -51,7 +51,7 @@ Some popups, such as a `ContextMenu`, also pass the click on to the control. Tha
 | `IDesktop.IsMenuOpen` | Whether a context menu or menu flyout is open, for example to check that a right-click opens none |
 | `IDesktop.TopLevels` | The windows and the open menus, drop-down lists and tooltips that are on the screen, in z-order from front to back |
 | `IDesktop.WaitUntil(condition, description)` | Waits until a condition is true, while the application runs with its timers and animations. The message of the `TimeoutException` contains the description and the path of a screenshot of the desktop |
-| `IDesktop.WaitUntilIdle()` | Waits until the application has laid out and rendered a change that the test has made directly |
+| `IDesktop.WaitUntilIdle()` | Waits until the application has laid out a change that the test has made directly |
 | `IDesktop.SaveScreenshot(window, name)` | Saves a screenshot of a window with its open menus. Without a window, saves a screenshot of the entire desktop |
 | `IDesktop.CloseAllWindows()` | Closes all windows at the end of a test |
 
@@ -80,6 +80,15 @@ public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseSk
 `IDesktop.Current` is then the desktop of the current test.
 
 **Screenshots require a rendering subsystem,** such as Skia, which `UseSkia` configures. Without one, the windows are not rendered.
+
+## When the windows are drawn
+
+Drawing takes most of the time of a click in a large window. Therefore, Testalonia has the windows drawn only for a screenshot, and
+when your own code requests a frame. Layout, animations and the mouse do not depend on it.
+
+To read the image of a window directly, call `CaptureRenderedFrame` of `Avalonia.Headless`. After `IDesktop.Start`, call it inside
+`IDesktop.Run`: `desktop.Run(() => window.CaptureRenderedFrame())`. `GetLastRenderedFrame` does not request a frame, and can return an
+old image or null.
 
 ## The size of the screen
 
