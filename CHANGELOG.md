@@ -4,6 +4,24 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.6.1] - 2027-01-01
+
+### Fixed
+
+- **A key or a mouse button no longer stays held down when the application throws an exception** during `IKeyboard.Press`,
+  `IKeyboard.Type`, `IMouse.Click`, `RightClick`, `DoubleClick` or `Drag`. Before, a modifier key that stayed held down affected all later
+  input, and after a mouse button had stayed held down, each later click threw an `ImpossibleUserActionException`. Now the key or button
+  is released before the call throws the exception. Three consequences for a test that expects such an exception:
+  - The application receives the release. A button that was clicked can therefore still raise its `Click` event.
+  - When the application throws another exception on the release, the call throws an `AggregateException` that contains both.
+  - A test that released the mouse button itself after the exception must no longer do so: `IMouse.Release` throws an
+    `InvalidOperationException` when no button is held down.
+- **`IMouse.Drag` releases the mouse button when the target is not shown,** and then throws the `ImpossibleUserActionException`.
+- **When the application throws an exception on the release of a modifier key,** the other modifier keys of that call are released too.
+- **A click no longer throws a `NullReferenceException`** when the application calls `IDesktop.CloseAllWindows` in a handler of the press.
+
+`IKeyboard.HoldDown` and `IMouse.HoldDown` are unchanged: the key or button remains held down until the test releases it.
+
 ## [0.6.0] - 2027-01-01
 
 ### Added
