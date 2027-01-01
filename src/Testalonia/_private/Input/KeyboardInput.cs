@@ -20,9 +20,18 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
 
    ///<summary>Presses <paramref name="key"/> and holds it down. As on Windows, the text that the key produces is sent after the key press, unless the application has handled the key press.</summary>
    ///<exception cref="ImpossibleUserActionException">No window is active.</exception>
-   public void Press(PhysicalKey key)
+   public void Press(PhysicalKey key) => PressIn(GetActiveWindow(), key);
+
+   ///<summary>Presses and releases <paramref name="key"/>.</summary>
+   ///<exception cref="ImpossibleUserActionException">No window is active. The key is then neither pressed nor released.</exception>
+   public void PressAndRelease(PhysicalKey key)
    {
       var window = GetActiveWindow();
+      GuaranteedRelease.Run(press: () => PressIn(window, key), release: () => ReleaseIfHeldDown(key));
+   }
+
+   void PressIn(Window window, PhysicalKey key)
+   {
       _heldKeys.Add(key);
       var modifiers = HeldModifiers;
       var isHandled = SendKeyPress(window, key, modifiers);
@@ -58,22 +67,34 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
    ///</summary>
    public void RunWithKeysHeldDown(KeyModifiers modifiers, Action action)
    {
-      var keys = _heldKeys.GetMissingKeys(modifiers);
-      try
-      {
-         foreach(var key in keys) HoldDown(key);
-         action();
-      }
-      finally
-      {
-         foreach(var key in keys.Where(IsHeldDown).Reverse().ToList()) Release(key);
-      }
+      HoldDownAndRunAction([.._heldKeys.GetMissingKeys(modifiers)]);
 
-      void HoldDown(PhysicalKey key)
+      void HoldDownAndRunAction(PhysicalKey[] keys)
+      {
+         if(keys is [var key, ..var otherKeys]) RunWithKeyHeldDown(key, () => HoldDownAndRunAction(otherKeys));
+         else action();
+      }
+   }
+
+   void RunWithKeyHeldDown(PhysicalKey key, Action action)
+   {
+      GuaranteedRelease.Run(press: () =>
+      {
+         HoldDown();
+         action();
+      }, release: () => ReleaseIfHeldDown(key));
+
+      void HoldDown()
       {
          if(windows.ActiveWindow is null) _heldKeys.Add(key);
          else Press(key);
       }
+   }
+
+   ///<summary>A handler of the application can have released the key already, for example by closing all windows of the desktop.</summary>
+   void ReleaseIfHeldDown(PhysicalKey key)
+   {
+      if(IsHeldDown(key)) Release(key);
    }
 
    ///<summary>Enters <paramref name="text"/> without a key press, as an input method does.</summary>

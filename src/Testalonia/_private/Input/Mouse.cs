@@ -8,22 +8,14 @@ namespace Testalonia._private.Input;
 
 sealed class Mouse(UiThread uiThread, MouseInput input, KeyboardInput keyboard, MouseTargetFinder targets, WindowManager windows) : IMouse
 {
-   public void Click(Control control, MouseButton button = MouseButton.Left, Point? position = null, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () =>
-   {
-      //bug: When a pointer handler of the application throws an exception in PressOn, the button is never released, and each later press throws an ImpossibleUserActionException. DoubleClick and both Drag methods have the same problem, and Keyboard.PressAndRelease has it with the key.
-      PressOn(control, button, position, MouseAction.Click);
-      input.Release();
-   });
+   public void Click(Control control, MouseButton button = MouseButton.Left, Point? position = null, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () => input.Click(PreparePress(control, position, MouseAction.Click), button));
 
    public void RightClick(Control control, Point? position = null, KeyModifiers modifiers = KeyModifiers.None) => Click(control, MouseButton.Right, position, modifiers);
 
    public void DoubleClick(Control control, Point? position = null, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () =>
    {
-      PressOn(control, MouseButton.Left, position, MouseAction.DoubleClick);
-      input.Release();
-      if(input.FindTopLevelUnderPointer() is not {} topLevel) return; // The first click closed the window.
-      input.Press(topLevel, MouseButton.Left, isSecondOfDoubleClick: true);
-      input.Release();
+      input.Click(PreparePress(control, position, MouseAction.DoubleClick), MouseButton.Left);
+      if(input.FindTopLevelUnderPointer() is {} topLevel) input.Click(topLevel, MouseButton.Left, isSecondOfDoubleClick: true); // Null when the first click closed the window.
    });
 
    public void MoveTo(Control control, Point? position = null) => uiThread.RunUserAction(() =>
@@ -41,7 +33,7 @@ sealed class Mouse(UiThread uiThread, MouseInput input, KeyboardInput keyboard, 
       uiThread.Pump(TimeSpan.FromMilliseconds(ToolTip.GetShowDelay(control) + margin));
    });
 
-   public void HoldDown(Control control, MouseButton button = MouseButton.Left, Point? position = null) => uiThread.RunUserAction(() => PressOn(control, button, position, MouseAction.Click));
+   public void HoldDown(Control control, MouseButton button = MouseButton.Left, Point? position = null) => uiThread.RunUserAction(() => input.Press(PreparePress(control, position, MouseAction.Click), button));
 
    public void Release() => uiThread.RunUserAction(() =>
    {
@@ -49,21 +41,17 @@ sealed class Mouse(UiThread uiThread, MouseInput input, KeyboardInput keyboard, 
       input.Release();
    });
 
-   public void Drag(Control control, Control target, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () =>
+   public void Drag(Control control, Control target, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () => input.Drag(PreparePress(control, position: null, MouseAction.Drag), move: () =>
    {
-      PressOn(control, MouseButton.Left, position: null, MouseAction.Drag);
       input.MoveHalfwayTo(MouseTargetFinder.GetPosition(target, position: null));
       input.MoveTo(MouseTargetFinder.GetPosition(target, position: null)); // The application may have moved the target since the drag began.
-      input.Release();
-   });
+   }));
 
-   public void Drag(Control control, Vector offset, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () =>
+   public void Drag(Control control, Vector offset, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () => input.Drag(PreparePress(control, position: null, MouseAction.Drag), move: () =>
    {
-      PressOn(control, MouseButton.Left, position: null, MouseAction.Drag);
       MoveBy(offset / 2);
       MoveBy(offset / 2);
-      input.Release();
-   });
+   }));
 
    public void ScrollDown(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None) => Scroll(control, new Vector(0, -1), notches, modifiers);
 
@@ -83,8 +71,9 @@ sealed class Mouse(UiThread uiThread, MouseInput input, KeyboardInput keyboard, 
 
    void RunWithKeysHeldDown(KeyModifiers modifiers, Action action) => uiThread.RunUserAction(() => keyboard.RunWithKeysHeldDown(modifiers, action));
 
-   ///<summary>Presses the button after it has activated the window that contains <paramref name="control"/>, as Windows does.</summary>
-   void PressOn(Control control, MouseButton button, Point? position, MouseAction action)
+   ///<summary>Moves the mouse pointer to <paramref name="control"/> and activates its window, as Windows does before the window receives the press. Returns the window or popup that receives the press.</summary>
+   ///<exception cref="ImpossibleUserActionException">The button cannot be pressed on the control.</exception>
+   TopLevel PreparePress(Control control, Point? position, MouseAction action)
    {
       if(input.HeldButton is {} heldButton) throw new ImpossibleUserActionException($"A mouse button cannot be pressed: the {heldButton} button is already held down.");
       input.MoveTo(targets.Find(control, position, action));
@@ -92,6 +81,6 @@ sealed class Mouse(UiThread uiThread, MouseInput input, KeyboardInput keyboard, 
       input.MoveTo(target);
       if(windows.Find(target.TopLevel) is {} window) windows.Activate(window);
       uiThread.RunUntilIdle();
-      input.Press(target.TopLevel, button);
+      return target.TopLevel;
    }
 }

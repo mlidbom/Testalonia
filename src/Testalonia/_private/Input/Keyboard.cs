@@ -24,10 +24,5 @@ sealed class Keyboard(UiThread uiThread, KeyboardInput input) : IKeyboard
       input.Release(key);
    });
 
-   void PressAndRelease(PhysicalKey key, KeyModifiers modifiers) => input.RunWithKeysHeldDown(modifiers, () =>
-   {
-      //bug: When a key handler of the application throws an exception in Press, the key is never released. A modifier such as Ctrl then affects all later input. Mouse.Click has the same problem with the mouse button.
-      input.Press(key);
-      input.Release(key);
-   });
+   void PressAndRelease(PhysicalKey key, KeyModifiers modifiers) => input.RunWithKeysHeldDown(modifiers, () => input.PressAndRelease(key));
 }

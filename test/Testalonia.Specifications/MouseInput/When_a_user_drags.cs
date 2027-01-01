@@ -65,6 +65,21 @@ public class When_a_user_drags : ButtonsSpecification
       }
 
       [XF] public void nothing_else_can_be_clicked_meanwhile() => Invoking(() => Mouse.Click(OtherButton)).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Be("A mouse button cannot be pressed: the Left button is already held down.");
+
+      [XF] public void the_button_remains_held_down_after_a_click_that_was_therefore_impossible()
+      {
+         Invoking(() => Mouse.Click(OtherButton)).Must().Throw<ImpossibleUserActionException>();
+         Read(() => SaveButton.IsPressed).Must().BeTrue();
+         Mouse.Release();
+      }
+   }
+
+   public class one_control_onto_another_that_is_not_shown : When_a_user_drags
+   {
+      public one_control_onto_another_that_is_not_shown() => Invoking(() => Mouse.Drag(SaveButton, Read(() => new Button()))).Must().Throw<ImpossibleUserActionException>();
+
+      [XF] public void the_button_is_released() => _events.Must().SequenceEqual(["pressed", "released"]);
+      [XF] public void the_button_is_not_held_down_afterwards() => Invoking(Mouse.Release).Must().Throw<InvalidOperationException>();
    }
 
    [XF] public void a_release_without_a_press_throws() => Invoking(() => Mouse.Release()).Must().Throw<InvalidOperationException>();

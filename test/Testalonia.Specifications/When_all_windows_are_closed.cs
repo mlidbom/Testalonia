@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Compze.Must;
 using Compze.xUnitBDD;
 using static Compze.Must.MustActions;
@@ -22,6 +23,14 @@ public class When_all_windows_are_closed : DesktopSpecification
       Keyboard.HoldDown(PhysicalKey.ControlLeft);
       Desktop.CloseAllWindows();
       Invoking(() => Keyboard.Release(PhysicalKey.ControlLeft)).Must().Throw<InvalidOperationException>();
+   }
+
+   [XF] public void a_click_that_closes_them_when_the_button_is_pressed_completes()
+   {
+      var button = ShowControl("One", () => new Button { Content = "Close all" });
+      Desktop.Run(() => button.AddHandler(InputElement.PointerPressedEvent, (_, _) => Desktop.CloseAllWindows(), RoutingStrategies.Tunnel));
+      Mouse.Click(button);
+      Desktop.Windows.Must().BeEmpty();
    }
 
    [XF] public void it_throws_when_the_application_cancels_the_closing()

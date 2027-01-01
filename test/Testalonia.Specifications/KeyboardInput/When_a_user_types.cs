@@ -137,6 +137,21 @@ public class When_a_user_types : DesktopSpecification
       [XF] public void it_throws() => Invoking(() => Keyboard.Type("a")).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Be("Keyboard input is not possible: no window is active.");
    }
 
+   public class with_no_window_active_and_Ctrl_held_down : When_a_user_types
+   {
+      public with_no_window_active_and_Ctrl_held_down()
+      {
+         Keyboard.HoldDown(PhysicalKey.ControlLeft);
+         Desktop.GetFrame(_window).ClickMinimizeButton();
+      }
+
+      [XF] public void Ctrl_remains_held_down_after_a_press_of_Ctrl_that_was_impossible()
+      {
+         Invoking(() => Keyboard.Press(PhysicalKey.ControlLeft)).Must().Throw<ImpossibleUserActionException>();
+         Keyboard.Release(PhysicalKey.ControlLeft);
+      }
+   }
+
    sealed class Command(Action execute) : ICommand
    {
       public event EventHandler? CanExecuteChanged { add {} remove {} }

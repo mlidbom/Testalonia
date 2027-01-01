@@ -56,6 +56,22 @@ sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInpu
       uiThread.RunUntilIdle();
    }
 
+   ///<summary>Presses and releases <paramref name="button"/> in <paramref name="topLevel"/> at the position of the mouse pointer.</summary>
+   public void Click(TopLevel topLevel, MouseButton button, bool isSecondOfDoubleClick = false) => GuaranteedRelease.Run(press: () => Press(topLevel, button, isSecondOfDoubleClick), ReleaseIfHeldDown);
+
+   ///<summary>Executes <paramref name="move"/>, which moves the mouse pointer, while the left button is held down. The press is in <paramref name="topLevel"/> at the position of the mouse pointer.</summary>
+   public void Drag(TopLevel topLevel, Action move) => GuaranteedRelease.Run(press: () =>
+   {
+      Press(topLevel, MouseButton.Left);
+      move();
+   }, ReleaseIfHeldDown);
+
+   ///<summary>A handler of the application can have released the button already, for example by closing all windows of the desktop.</summary>
+   void ReleaseIfHeldDown()
+   {
+      if(_heldMouseButton is not null) Release();
+   }
+
    public void Release()
    {
       var button = _heldMouseButton!.Button;
