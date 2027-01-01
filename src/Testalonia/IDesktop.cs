@@ -164,7 +164,8 @@ public interface IDesktop
 
    ///<summary>
    /// Captures a screenshot of all windows and popups that are on the screen, cropped to the area that they occupy.<br/>
-   /// The screenshot does not contain title bars. An outline marks the edges of each window.
+   /// The screenshot does not contain title bars. An outline marks the edges of each window.<br/>
+   /// It shows running animations as they are at that moment, unless <see cref="DesktopOptions.SkipAnimationsBeforeScreenshots"/> is true.
    ///</summary>
    ///<returns>The screenshot, which the caller must dispose.</returns>
    ///<exception cref="InvalidOperationException">The application is configured without a rendering subsystem, such as Skia.</exception>

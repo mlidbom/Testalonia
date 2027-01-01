@@ -9,14 +9,12 @@ namespace Testalonia._private.Screenshots;
 ///<param name="renderer">Renders the screenshots.</param>
 ///<param name="uiThread">The UI thread of the application.</param>
 ///<param name="rendering">Resumed while a screenshot is captured.</param>
+///<param name="animations">The animations that skip to their end before a screenshot. Null when a screenshot shows them as they are.</param>
 ///<param name="folder">The folder in which screenshots are saved.</param>
 ///<param name="isAvailable">Whether the application has a rendering subsystem, which screenshots require.</param>
-sealed class DesktopScreenshots(ScreenshotRenderer renderer, UiThread uiThread, WindowRendering rendering, string folder, bool isAvailable)
+sealed class DesktopScreenshots(ScreenshotRenderer renderer, UiThread uiThread, WindowRendering rendering, RunningAnimations? animations, string folder, bool isAvailable)
 {
    public bool IsAvailable => isAvailable;
-
-   ///<summary>Null unless the running animations skip to their end before a screenshot.</summary>
-   public RunningAnimations? Animations { get; set; }
 
    public Bitmap Capture() => Capture(renderer.RenderDesktop);
 
@@ -28,11 +26,15 @@ sealed class DesktopScreenshots(ScreenshotRenderer renderer, UiThread uiThread, 
    ///<returns>The full path of the file.</returns>
    public string Save(Window window, string name) => Save(() => Capture(window), name);
 
-   Bitmap Capture(Func<Bitmap> render) => uiThread.Run(() =>
+   ///<summary>Saves a screenshot of the desktop as it is, without skipping the running animations.</summary>
+   ///<returns>The full path of the file.</returns>
+   public string SaveWithRunningAnimations(string name) => Save(() => Capture(renderer.RenderDesktop, skipAnimations: false), name);
+
+   Bitmap Capture(Func<Bitmap> render, bool skipAnimations = true) => uiThread.Run(() =>
    {
       if(!isAvailable) throw new InvalidOperationException("Screenshots cannot be captured: the application is configured without a rendering subsystem. Configure one, such as Skia, before the desktop: AppBuilder.Configure<App>().UseSkia().");
       uiThread.RunUntilIdle();
-      Animations?.SkipToEnd();
+      if(skipAnimations) animations?.SkipToEnd();
       return rendering.RunResumed(render);
    });
 

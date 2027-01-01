@@ -90,6 +90,18 @@ To read the image of a window directly, call `CaptureRenderedFrame` of `Avalonia
 `IDesktop.Run`: `desktop.Run(() => window.CaptureRenderedFrame())`. `GetLastRenderedFrame` does not request a frame, and can return an
 old image or null.
 
+## Animations in screenshots
+
+A test is usually faster than an animation. A screenshot can therefore show, for example, a dialog that is still almost transparent
+while it fades in. With `DesktopOptions.SkipAnimationsBeforeScreenshots`, the running animations skip to their end before each
+screenshot, without waiting:
+
+```csharp
+IDesktop.Start(() => AppBuilder.Configure<App>().UseSkia(), new DesktopOptions { SkipAnimationsBeforeScreenshots = true });
+```
+
+The animations have then ended for the application too. What the application animates with a timer of its own does not skip.
+
 ## The size of the screen
 
 The screen has 1920 x 1280 pixels, unless `DesktopOptions.ScreenSize` specifies another size:

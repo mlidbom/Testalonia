@@ -4,6 +4,21 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.12.0] - 2027-01-01
+
+### Added
+
+- **`DesktopOptions.SkipAnimationsBeforeScreenshots`** makes the running transitions and animations skip to their end before each
+  screenshot: `new DesktopOptions { SkipAnimationsBeforeScreenshots = true }`. A screenshot then shows, for example, a dialog that has just
+  opened as it is after it has faded in. A test that waits before its screenshots for that reason no longer has to. The default is false.
+  - **The animations have ended for the application too.** Endless animations, such as that of a progress ring, continue from another
+    position.
+  - **These do not skip:** the part of an animation that is more than 10 seconds away, and what the application animates with a
+    `DispatcherTimer` or `TopLevel.RequestAnimationFrame`.
+  - **The screenshot that `IDesktop.WaitUntil` saves after a timeout** shows the animations as they are.
+  - **With this option, Testalonia uses more private API.** Of Avalonia: `IGlobalClock`, `Compositor.Server` and `ServerCompositor.Clock`. Of
+    .NET: the field `Stopwatch._elapsed`. When the desktop is created, it checks that they exist. Without the option, it doesn't use them.
+
 ## [0.11.0] - 2027-01-01
 
 ### Added

@@ -5,27 +5,39 @@ using Testalonia._private.TopLevels;
 
 namespace Testalonia._private.Screenshots;
 
-///<summary>PROTOTYPE. The transitions and animations of the application that are running.</summary>
-sealed class RunningAnimations(SkippableClock clock, TopLevelStack topLevels, UiThread uiThread)
+///<summary>The transitions and animations of the application that are running. They can skip to their end, so that a screenshot shows the windows as they are after them.</summary>
+sealed class RunningAnimations(UiThread uiThread, TopLevelStack topLevels)
 {
-   static readonly TimeSpan SkippedTime = TimeSpan.FromSeconds(10.35); // Not a whole number of seconds: a progress ring would otherwise be where it began, where some themes draw nothing but a dot.
+   ///<summary>Longer than animations that end usually take. Not a whole number of seconds, because a progress ring could then be where its turn began, where it is hardly visible.</summary>
+   static readonly TimeSpan SkippedTime = TimeSpan.FromSeconds(10.35);
 
+   readonly AnimationClock _clock = AnimationClock.Create();
    readonly CompositorClock _compositorClock = new();
 
+   ///<summary>Must be called on the UI thread, after <see cref="Avalonia.Application.RegisterServices"/>, and before the application starts an animation.</summary>
+   public void InstallClock() => _clock.Install();
+
    ///<summary>
-   /// Skips to the end of all animations that end within <see cref="SkippedTime"/>, including those that start when others end. Must be called on the UI thread, after <see cref="UiThread.RunUntilIdle"/>.<br/>
-   /// Endless animations continue from another position.
+   /// Ends all animations that take less than <see cref="SkippedTime"/>, and those that the application starts when they end. Endless animations continue from another position.<br/>
+   /// Must be called on the UI thread, after <see cref="UiThread.RunUntilIdle"/>.
    ///</summary>
    public void SkipToEnd()
    {
-      const int maxRounds = 10; // An application can start a new animation each time one ends.
-      for(var round = 0; round < maxRounds; round++)
+      const int maxSkips = 10; // An application can start an animation again each time it ends.
+      for(var skip = 0; skip < maxSkips; skip++)
       {
-         var running = clock.Running;
-         clock.Skip(SkippedTime);
-         foreach(var compositor in topLevels.TopLevelsBackToFront.Select(it => ElementComposition.GetElementVisual(it)?.Compositor).OfType<Compositor>().Distinct()) _compositorClock.Skip(compositor, SkippedTime);
-         uiThread.RunUntilIdle();
-         if(clock.Running.All(running.Contains)) return; // Only endless and very long ones are left.
+         var runningBefore = _clock.RunningAnimations;
+         Skip();
+         if(_clock.RunningAnimations.SequenceEqual(runningBefore)) return; // No animation has ended, which could have started another one.
       }
    }
+
+   void Skip()
+   {
+      _clock.Skip(SkippedTime);
+      foreach(var compositor in Compositors) _compositorClock.Skip(compositor, SkippedTime);
+      uiThread.RunUntilIdle();
+   }
+
+   IEnumerable<Compositor> Compositors => topLevels.TopLevelsBackToFront.Select(it => ElementComposition.GetElementVisual(it)?.Compositor).OfType<Compositor>().Distinct();
 }

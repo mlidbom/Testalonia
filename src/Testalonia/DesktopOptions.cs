@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform;
+using Avalonia.Threading;
 
 namespace Testalonia;
 
@@ -10,7 +11,15 @@ public sealed record DesktopOptions
    ///<summary>The folder in which screenshots are saved. The default is the folder <c>DesktopScreenshots</c> in <see cref="AppContext.BaseDirectory"/>.</summary>
    public string ScreenshotsFolder { get; init; } = Path.Combine(AppContext.BaseDirectory, "DesktopScreenshots");
 
-   ///<summary>PROTOTYPE. Whether the running transitions and animations skip to their end before a screenshot is captured, so that it shows the state after them. The default is false.</summary>
+   ///<summary>
+   /// Whether the running transitions and animations skip to their end before a screenshot is captured. The screenshot then shows, for example, a dialog that has just opened as it is after it has faded in.<br/>
+   /// The default is false: a screenshot shows the animations as they are at that moment.
+   ///</summary>
+   ///<remarks>
+   /// This applies to <see cref="IDesktop.CaptureScreenshot()"/> and <see cref="IDesktop.SaveScreenshot(string)"/>, and to their overloads for a window. The screenshot that <see cref="IDesktop.WaitUntil"/> saves after a timeout shows the animations as they are.<br/>
+   /// The animations have ended for the application too. An animation that the application starts when another one ends also skips to its end. Endless animations, such as that of a progress ring, continue from another position.<br/>
+   /// Animations that take longer than 10 seconds skip only a part. What the application animates with a <see cref="DispatcherTimer"/> or with <see cref="TopLevel.RequestAnimationFrame"/> does not skip.
+   ///</remarks>
    public bool SkipAnimationsBeforeScreenshots { get; init; }
 
    ///<summary>

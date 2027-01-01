@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
@@ -118,6 +119,20 @@ public class What_Avalonia_Headless_lacks
       var initialCount = content.DrawingCount;
       Click(window);
       content.DrawingCount.Must().BeGreaterThan(initialCount);
+   });
+
+   [XF] public Task no_number_of_frames_ends_an_animation_before_its_time() => RunOnUiThread(() =>
+   {
+      var content = new Border { Opacity = 0, Transitions = [new DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMinutes(1) }] };
+      Show(content);
+      content.Opacity = 1;
+      for(var frame = 0; frame < 100; frame++)
+      {
+         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+         Dispatcher.UIThread.RunJobs();
+      }
+
+      content.Opacity.Must().BeLessThan(1);
    });
 
    [XF] public Task pressing_a_key_types_nothing() => RunOnUiThread(() =>

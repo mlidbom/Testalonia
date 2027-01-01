@@ -12,7 +12,7 @@ namespace Testalonia._private.Waiting;
 ///<param name="uiThread">The UI thread of the application.</param>
 ///<param name="rendering">Resumed while the code of the specification runs, which can read the image of a window.</param>
 ///<param name="windows">The windows that the exception describes.</param>
-///<param name="screenshots">Saves the screenshot that the exception refers to.</param>
+///<param name="screenshots">Saves the screenshot that the exception refers to. It shows the running animations as they are, because the condition can depend on them.</param>
 sealed class ConditionWaiter(UiThread uiThread, WindowRendering rendering, WindowManager windows, DesktopScreenshots screenshots)
 {
    static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(30);
@@ -37,7 +37,7 @@ sealed class ConditionWaiter(UiThread uiThread, WindowRendering rendering, Windo
       List<string> lines = [$"Timed out after {timeout.TotalSeconds.ToString("0.#", CultureInfo.InvariantCulture)} seconds waiting until {description}."];
       if(getDetails is not null) lines.Add(rendering.RunResumed(getDetails));
       lines.Add(windowDescriptions.Count == 0 ? "No window is shown." : $"Windows shown, from front to back: {string.Join("; ", windowDescriptions)}.");
-      if(screenshots.IsAvailable && windowDescriptions.Count > 0) lines.Add($"Screenshot of the desktop: {screenshots.Save($"Timed out waiting until {description}")}");
+      if(screenshots.IsAvailable && windowDescriptions.Count > 0) lines.Add($"Screenshot of the desktop: {screenshots.SaveWithRunningAnimations($"Timed out waiting until {description}")}");
       return string.Join(Environment.NewLine, lines);
    }
 

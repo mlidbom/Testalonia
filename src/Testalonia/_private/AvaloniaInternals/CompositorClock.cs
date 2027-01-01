@@ -5,20 +5,30 @@ using Avalonia.Rendering.Composition;
 namespace Testalonia._private.AvaloniaInternals;
 
 ///<summary>
-/// PROTOTYPE. The clock of the animations that run in Avalonia's compositor, such as the selection indicator of a navigation pane. They do not use the <see cref="SkippableClock"/>.<br/>
-/// It is a <see cref="Stopwatch"/>, which has no public member that sets it forward.
+/// The clock of the animations that run in Avalonia's compositor, such as those of an <see cref="ElementComposition"/> visual. It can skip time. The clock is private API.<br/>
+/// It is a <see cref="Stopwatch"/>, which has no public member that changes its time. Therefore, this class also uses a private field of .NET.
 ///</summary>
 sealed class CompositorClock
 {
-   const BindingFlags AllInstanceMembers = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+   const BindingFlags InstanceMembers = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-   readonly PropertyInfo _server = typeof(Compositor).GetProperty("Server", AllInstanceMembers) ?? throw MissingMember.CreateException("the property Compositor.Server");
-   readonly FieldInfo _elapsed = typeof(Stopwatch).GetField("_elapsed", AllInstanceMembers) ?? throw new NotSupportedException("The field Stopwatch._elapsed of .NET is missing.");
+   readonly PropertyInfo _server;
+   readonly PropertyInfo _clock;
+   readonly FieldInfo _elapsed;
 
+   public CompositorClock()
+   {
+      _server = typeof(Compositor).GetProperty("Server", InstanceMembers) ?? throw MissingMember.CreateException($"the property {nameof(Compositor)}.Server");
+      var clock = _server.PropertyType.GetProperty("Clock", InstanceMembers);
+      _clock = clock?.PropertyType == typeof(Stopwatch) ? clock : throw MissingMember.CreateException($"the property {_server.PropertyType.Name}.Clock of type {typeof(Stopwatch)}");
+      var elapsed = typeof(Stopwatch).GetField("_elapsed", InstanceMembers);
+      _elapsed = elapsed?.FieldType == typeof(long) ? elapsed : throw MissingMember.CreateDotNetException($"the field {nameof(Stopwatch)}._elapsed of type {typeof(long)}");
+   }
+
+   ///<summary>Skips <paramref name="time"/>, which ends all animations in <paramref name="compositor"/> that would have ended by then, with the next frame.</summary>
    public void Skip(Compositor compositor, TimeSpan time)
    {
-      var server = _server.GetValue(compositor)!;
-      var clock = (Stopwatch)(server.GetType().GetProperty("Clock", AllInstanceMembers) ?? throw MissingMember.CreateException("the property ServerCompositor.Clock")).GetValue(server)!;
+      var clock = _clock.GetValue(_server.GetValue(compositor));
       _elapsed.SetValue(clock, (long)_elapsed.GetValue(clock)! + (long)(time.TotalSeconds * Stopwatch.Frequency));
    }
 }

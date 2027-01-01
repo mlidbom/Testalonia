@@ -46,15 +46,17 @@ sealed class Desktop : IDesktop
       _mouseInput = new MouseInput(uiThread, Screen, _topLevels, KeyboardInput, DoubleClickSettings.Install());
       Keyboard = new Keyboard(uiThread, KeyboardInput);
       Mouse = new Mouse(uiThread, _mouseInput, KeyboardInput, new MouseTargetFinder(Screen, WindowManager, Popups, _topLevels, new LightDismissLayerType()), WindowManager);
-      _screenshots = new DesktopScreenshots(new ScreenshotRenderer(WindowManager, _topLevels), uiThread, rendering, options.ScreenshotsFolder, isAvailable: hasRenderingSubsystem);
+      Animations = options.SkipAnimationsBeforeScreenshots ? new RunningAnimations(uiThread, _topLevels) : null;
+      _screenshots = new DesktopScreenshots(new ScreenshotRenderer(WindowManager, _topLevels), uiThread, rendering, Animations, options.ScreenshotsFolder, isAvailable: hasRenderingSubsystem);
       _waiter = new ConditionWaiter(uiThread, rendering, WindowManager, _screenshots);
    }
-
-   public void InstallSkippableClock() => _screenshots.Animations = new RunningAnimations(SkippableClock.Install(), _topLevels, _uiThread);
 
    public DesktopScreen Screen { get; }
 
    public WindowRendering Rendering { get; }
+
+   ///<summary>Null unless <see cref="DesktopOptions.SkipAnimationsBeforeScreenshots"/> is true.</summary>
+   public RunningAnimations? Animations { get; }
 
    public WindowManager WindowManager { get; }
 

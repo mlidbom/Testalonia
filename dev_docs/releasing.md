@@ -31,3 +31,9 @@ Publishing policy on nuget.org with the values below, which only the user can cr
 3. If a fact of `Testalonia.Specifications.AvaloniaGaps` fails, Avalonia may have closed that gap.
 4. If the creation of the desktop throws a `NotSupportedException` that names a missing member, Avalonia has changed its private API.
    Testalonia accesses private API only in the namespace `Testalonia._private.AvaloniaInternals`.
+
+## A new version of .NET
+
+`DesktopOptions.SkipAnimationsBeforeScreenshots` uses a private field of .NET, `Stopwatch._elapsed`, in
+`Testalonia._private.AvaloniaInternals.CompositorClock`. Run `Testalonia.Specifications.UsingHeadlessUnitTestSession` with the new
+version. If the field is missing, the creation of a desktop with that option throws a `NotSupportedException` that names it.
