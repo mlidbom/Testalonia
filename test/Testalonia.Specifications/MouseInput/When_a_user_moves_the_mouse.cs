@@ -1,7 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Compze.Must;
 using Compze.xUnitBDD;
+using static Compze.Must.MustActions;
 
 namespace Testalonia.Specifications.MouseInput;
 
@@ -94,6 +96,42 @@ public class When_a_user_moves_the_mouse : ButtonsSpecification
       {
          Mouse.ScrollUp(_scrollViewer, notches: 3);
          Offset.Must().Be(0.0);
+      }
+   }
+
+   public class and_tilts_the_wheel_to_the_right : When_a_user_moves_the_mouse
+   {
+      readonly ScrollViewer _scrollViewer;
+
+      public and_tilts_the_wheel_to_the_right()
+      {
+         _scrollViewer = Read(() => new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto });
+         Desktop.Run(() =>
+         {
+            Window.Content = null;
+            Panel.Margin = new Thickness(0, 0, 2000, 0);
+            _scrollViewer.Content = Panel;
+            Window.Content = _scrollViewer;
+         });
+         Mouse.ScrollRight(_scrollViewer, notches: 3);
+      }
+
+      double Offset => Read(() => _scrollViewer.Offset.X);
+
+      [XF] public void what_is_to_the_right_comes_into_sight() => Offset.Must().BeGreaterThan(0);
+
+      [XF] public void tilting_it_to_the_left_brings_back_what_is_to_the_left()
+      {
+         Mouse.ScrollLeft(_scrollViewer, notches: 3);
+         Offset.Must().Be(0.0);
+      }
+
+      [XF] public void it_cannot_be_tilted_by_less_than_one_notch() => Invoking(() => Mouse.ScrollRight(_scrollViewer, notches: 0)).Must().Throw<ArgumentOutOfRangeException>();
+
+      [XF] public void it_cannot_scroll_what_another_window_covers()
+      {
+         Show("In front");
+         Invoking(() => Mouse.ScrollRight(_scrollViewer)).Must().Throw<ImpossibleUserActionException>();
       }
    }
 }

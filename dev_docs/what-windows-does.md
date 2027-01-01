@@ -65,6 +65,13 @@ active window is closed or hidden, minimized windows have another position, and 
 - **A click in another window while Ctrl is held down:** the previously active window receives the key press. The clicked window
   receives the click, with Ctrl as modifier, and the key release.
 
+### Mouse wheel
+
+- **The window under the mouse pointer** receives the wheel events, also when it is not active. It does not become active.
+- **Direction:** the x-coordinate of `PointerWheelEventArgs.Delta` is negative when the user scrolls to the right, and the
+  y-coordinate is negative when the user scrolls down. One notch is 1, which scrolls a `ScrollViewer` by 50 pixels.
+- **When Shift is held down,** the delta remains vertical, and has Shift as modifier. A `ScrollViewer` then scrolls horizontally.
+
 ## Known differences
 
 - **When a window opens:** on Windows, the window is active before Avalonia raises its event `Opened`. On Testalonia, it becomes

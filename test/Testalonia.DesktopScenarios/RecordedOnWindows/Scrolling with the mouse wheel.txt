@@ -1,0 +1,24 @@
+The user scrolls down
+   A received the mouse wheel delta 0, -1, with None
+   the offset became 0, 50
+   in the end: active: A
+The user scrolls up
+   A received the mouse wheel delta 0, 1, with None
+   the offset became 0, 0
+   in the end: active: A
+The user scrolls to the right
+   A received the mouse wheel delta -1, 0, with None
+   the offset became 50, 0
+   in the end: active: A
+The user scrolls to the left
+   A received the mouse wheel delta 1, 0, with None
+   the offset became 0, 0
+   in the end: active: A
+The user scrolls down with Shift held down
+   A received the mouse wheel delta 0, -1, with Shift
+   the offset became 50, 0
+   in the end: active: A
+The user scrolls up with Shift held down
+   A received the mouse wheel delta 0, 1, with Shift
+   the offset became 0, 0
+   in the end: active: A

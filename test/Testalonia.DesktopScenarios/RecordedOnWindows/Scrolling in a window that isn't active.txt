@@ -1,0 +1,8 @@
+The user scrolls down in A
+   A received the mouse wheel delta 0, -1, with None
+   the offset became 0, 50
+   in the end: active: Other; Other is Normal, to 130, 400, as large as at the start
+The user scrolls to the right in A
+   A received the mouse wheel delta -1, 0, with None
+   the offset became 50, 50
+   in the end: active: Other; Other is Normal, to 130, 400, as large as at the start

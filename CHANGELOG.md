@@ -4,6 +4,10 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- **`IMouse.ScrollLeft` and `IMouse.ScrollRight`** tilt the mouse wheel over a control, which scrolls it horizontally.
+
 ## [0.5.0] - 2027-01-01
 
 ### Added
