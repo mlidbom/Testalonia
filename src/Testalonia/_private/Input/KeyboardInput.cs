@@ -85,7 +85,7 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
    }
 
    ///<summary>Called for each key press, before the handlers of the application. Ignores those that <see cref="Press"/> does not send, such as one that a specification sends directly through <c>Avalonia.Headless</c>.</summary>
-   public void OnKeyDown(KeyEventArgs keyDown) => _sentKeyPress?.KeyDown = keyDown;
+   public void OnKeyDown(KeyEventArgs keyDown) => _sentKeyPress?.OnKeyDown(keyDown);
 
    ///<summary>Clears the held keys, without sending key releases to a window.</summary>
    public void Reset() => _heldKeys.Clear();
@@ -96,9 +96,12 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
 
    sealed class SentKeyPress
    {
-      ///<summary>The event that the controls of the application received. Null when none received the key press.</summary>
-      public KeyEventArgs? KeyDown { private get; set; }
+      ///<summary>Null when no control received the key press.</summary>
+      KeyEventArgs? _keyDown;
 
-      public bool IsHandled => KeyDown is { Handled: true };
+      public bool IsHandled => _keyDown is { Handled: true };
+
+      ///<summary>Only the first event is that of the key press. A key handler of the application can raise others, for example to forward the key press to another control.</summary>
+      public void OnKeyDown(KeyEventArgs keyDown) => _keyDown ??= keyDown;
    }
 }
