@@ -4,6 +4,8 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.10.0] - 2027-01-01
+
 **Tests with large windows run much faster, because Testalonia has the windows drawn only when something reads their image.** In one
 application with a large settings window, the window tests took less than half as long with a prototype of this change. Screenshots show
 the same as before, and layout, animations and the mouse work as before.
