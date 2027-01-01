@@ -7,7 +7,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Compze.Must;
 using Compze.xUnitBDD;
-using Testalonia.Specifications.AvaloniaBX.MediaBX.ImagingBX;
+using Testalonia.DesktopScenarios.AvaloniaBX.MediaBX.ImagingBX;
 using static Compze.Must.MustActions;
 
 namespace Testalonia.Specifications.Screenshots;

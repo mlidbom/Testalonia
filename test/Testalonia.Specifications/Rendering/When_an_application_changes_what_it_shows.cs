@@ -8,7 +8,7 @@ using Avalonia.Rendering.Composition;
 using Compze.Must;
 using Compze.xUnitBDD;
 using Testalonia.DesktopScenarios;
-using Testalonia.Specifications.AvaloniaBX.MediaBX.ImagingBX;
+using Testalonia.DesktopScenarios.AvaloniaBX.MediaBX.ImagingBX;
 using static Compze.Must.MustActions;
 
 namespace Testalonia.Specifications.Rendering;

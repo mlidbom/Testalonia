@@ -9,6 +9,7 @@ using Avalonia.Styling;
 using Compze.Must;
 using Compze.xUnitBDD;
 using Testalonia.DesktopScenarios;
+using Testalonia.DesktopScenarios.AvaloniaBX.MediaBX.ImagingBX;
 using static Compze.Must.MustActions;
 
 namespace Testalonia.Specifications.UsingHeadlessUnitTestSession;
@@ -173,7 +174,7 @@ public class When_screenshots_skip_animations : AnimationSpecification
       var message = Invoking(() => IDesktop.Current.WaitUntil(() => false, "the animation ended", TimeSpan.Zero)).Must().Throw<TimeoutException>().Which.Message;
       const string label = "Screenshot of the desktop: ";
       using var screenshot = new Bitmap(message[(message.IndexOf(label, StringComparison.Ordinal) + label.Length)..].Trim());
-      GetColor(screenshot).Must().NotBe(Colors.Red);
+      screenshot.GetColorAt(0, 0).Must().NotBe(Colors.Red);
       border.Opacity.Must().BeLessThan(1);
    });
 }

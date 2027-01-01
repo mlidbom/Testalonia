@@ -1,11 +1,9 @@
-using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using Avalonia.Rendering.Composition;
+using Testalonia.DesktopScenarios.AvaloniaBX.MediaBX.ImagingBX;
 
 namespace Testalonia.Specifications.UsingHeadlessUnitTestSession;
 
@@ -51,18 +49,6 @@ public abstract class AnimationSpecification
    protected static Color GetColorInScreenshot(Window window)
    {
       using var screenshot = IDesktop.Current.CaptureScreenshot(window);
-      return GetColor(screenshot);
-   }
-
-   ///<summary>The color of the upper left pixel.</summary>
-   //refactor: BitmapBX.GetColorAt in Testalonia.Specifications also reads the color of a pixel. Move BitmapBX to Testalonia.DesktopScenarios, which both sprojs reference, and use it here.
-   protected static Color GetColor(Bitmap screenshot)
-   {
-      using var copy = new WriteableBitmap(screenshot.PixelSize, screenshot.Dpi, PixelFormat.Rgba8888, AlphaFormat.Unpremul);
-      using var pixels = copy.Lock();
-      screenshot.CopyPixels(pixels);
-      var rgba = new byte[4];
-      Marshal.Copy(pixels.Address, rgba, 0, rgba.Length);
-      return Color.FromArgb(rgba[3], rgba[0], rgba[1], rgba[2]);
+      return screenshot.GetColorAt(0, 0);
    }
 }

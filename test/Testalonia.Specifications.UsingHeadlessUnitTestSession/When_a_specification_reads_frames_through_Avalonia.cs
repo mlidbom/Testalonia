@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -7,6 +6,7 @@ using Avalonia.Media.Imaging;
 using Compze.Must;
 using Compze.xUnitBDD;
 using Testalonia.DesktopScenarios;
+using Testalonia.DesktopScenarios.AvaloniaBX.MediaBX.ImagingBX;
 
 namespace Testalonia.Specifications.UsingHeadlessUnitTestSession;
 
@@ -35,16 +35,9 @@ public class When_a_specification_reads_frames_through_Avalonia
       return (window, content);
    }
 
-   ///<summary>The color of the upper left pixel of <paramref name="frame"/>, which is disposed. The frames of Avalonia's headless platform have the format RGBA.</summary>
    static Color ReadColorAndDispose(WriteableBitmap? frame)
    {
-      using(frame)
-      {
-         using var pixels = frame!.Lock();
-         var rgba = new byte[4];
-         Marshal.Copy(pixels.Address, rgba, 0, rgba.Length);
-         return Color.FromArgb(rgba[3], rgba[0], rgba[1], rgba[2]);
-      }
+      using(frame) return frame!.GetColorAt(0, 0);
    }
 
    [XF] public Task a_captured_frame_shows_what_the_user_and_the_specification_have_changed() => RunOnUiThread(() =>

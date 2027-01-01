@@ -2,7 +2,6 @@
    <PropertyGroup>
       <OutputType>Exe</OutputType>
       <IsTestProject>true</IsTestProject>
-      <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
    </PropertyGroup>
    <ItemGroup>
       <PackageReference Include="Avalonia.Skia" />

@@ -4,7 +4,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Compze.Must;
 using Testalonia.DesktopScenarios;
-using Testalonia.Specifications.AvaloniaBX.MediaBX.ImagingBX;
+using Testalonia.DesktopScenarios.AvaloniaBX.MediaBX.ImagingBX;
 using static Compze.Must.MustActions;
 
 namespace Testalonia.Specifications;
