@@ -21,7 +21,7 @@ public class When_a_specification_waits_until_the_application_is_idle : DesktopS
       Read(() => _button.Bounds.Width).Must().Be(100.0);
    }
 
-   [XF] public void it_is_rendered_too()
+   [XF] public void Avalonia_has_called_its_Render_method()
    {
       var counter = ShowControl("Render counter", () => new RenderCounter());
       Desktop.WaitUntilIdle();

@@ -4,6 +4,7 @@
       <IsTestProject>true</IsTestProject>
    </PropertyGroup>
    <ItemGroup>
+      <PackageReference Include="Avalonia.Skia" />
       <PackageReference Include="Compze.Must" />
       <PackageReference Include="Compze.xUnitBDD" />
       <PackageReference Include="xunit.v3" />
