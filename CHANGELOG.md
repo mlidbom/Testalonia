@@ -4,6 +4,29 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.8.0] - 2027-01-01
+
+**This version can make tests fail that passed before:** tests that use the mouse outside the screen, or that enlarge a window beyond it. A
+user cannot do either. The screen has 1920 x 1280 pixels by default. What to do in such a test:
+
+- Specify a larger screen: `new DesktopOptions { ScreenSize = new PixelSize(3840, 2160) }`.
+- Or move the window first, with `IWindowFrame.MoveTo`, or show it at another position.
+
+### Changed
+
+- **The mouse pointer stops at the edge of the screen,** as on a real desktop:
+  - A click or any other mouse action on a control outside the screen throws an `ImpossibleUserActionException` that states the reason. The
+    same applies to a `position` outside the screen.
+  - A control that is partly on the screen can still be clicked. Without a `position`, the target is the center of the part that is visible
+    and on the screen.
+  - `IMouse.Drag`, `IMouse.MoveBy`, and `IMouse.MoveTo` while a button is held down stop at the edge. Before, the documentation of
+    `IMouse.MoveTo` stated that the mouse pointer can then be moved to any position. A drag to a control that is entirely outside the
+    screen throws an `ImpossibleUserActionException`.
+- **`IWindowFrame.ResizeTo` stops when the lower right corner of the window is at the edge of the screen,** as on Windows. The maximum size
+  therefore depends on the position of the window. At the position 0, 0, the client area can become 8 pixels narrower and 31 pixels lower
+  than the screen: the title bar and the borders need room too. The application can still give its windows any size.
+- **`IWindowFrame.ResizeTo` moves a window down that is partly above the screen,** to the upper edge of the screen, as Windows does.
+
 ## [0.7.1] - 2027-01-01
 
 ### Fixed

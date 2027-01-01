@@ -65,7 +65,7 @@ public class When_a_window_is_partly_outside_the_screen : DesktopSpecification
 
       [XF] public void cannot_be_used_with_the_mouse_in_any_other_way_either()
       {
-         foreach(var action in new Action[] { () => Mouse.RightClick(_outside), () => Mouse.DoubleClick(_outside), () => Mouse.HoldDown(_outside), () => Mouse.Drag(_outside, new Vector(-10, 0)), () => Mouse.MoveTo(_outside), () => Mouse.Hover(_outside), () => Mouse.ScrollDown(_outside) })
+         foreach(var action in new[] { () => Mouse.RightClick(_outside), () => Mouse.DoubleClick(_outside), () => Mouse.HoldDown(_outside), () => Mouse.Drag(_outside, new Vector(-10, 0)), () => Mouse.MoveTo(_outside), () => Mouse.Hover(_outside), () => Mouse.ScrollDown(_outside) })
             GetMessage(action).Must().Contain(OutsideReason);
       }
 

@@ -51,11 +51,11 @@ public class When_a_user_uses_the_frame_of_a_window : DesktopSpecification
       Read(() => (_window.Position, _window.ClientSize)).Must().Be((new PixelPoint(300, 200), new Size(1620 - 8, 1080 - 31)));
    }
 
-   [XF] public void it_becomes_slightly_larger_than_the_screen_when_it_is_partly_outside()
+   [XF] public void it_becomes_slightly_larger_than_the_screen_when_it_is_partly_outside_and_its_title_bar_is_moved_onto_the_screen()
    {
       _frame.MoveTo(new PixelPoint(-300, -100));
       _frame.ResizeTo(new Size(3000, 1800));
-      Read(() => _window.ClientSize).Must().Be(new Size(1920 + 4, 1280 - 19));
+      Read(() => (_window.Position, _window.ClientSize)).Must().Be((new PixelPoint(-300, 0), new Size(1920 + 4, 1280 - 19)));
    }
 
    [XF] public void a_window_that_the_application_has_made_larger_than_the_screen_can_only_be_made_smaller()

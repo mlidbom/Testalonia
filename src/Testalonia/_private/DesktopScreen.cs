@@ -22,7 +22,7 @@ sealed class DesktopScreen(PixelSize size)
    public PixelRect MouseArea { get; } = new(new PixelPoint(-FrameMetrics.ResizeBorderThickness, -FrameMetrics.ResizeBorderThickness), new PixelPoint(size.Width, size.Height));
 
    ///<summary>The reason why a mouse action at a position outside <see cref="MouseArea"/> is impossible, for an exception message.</summary>
-   public string OutsideReason => $"it is outside the screen at the target position. The mouse pointer stops at the edge of the screen, whose size is {size}. Move the window first, or specify another size with {nameof(DesktopOptions)}.{nameof(DesktopOptions.ScreenSize)}.";
+   public string OutsideReason => $"it is outside the screen at the target position. The mouse pointer stops at the edge of the screen, whose size is {_bounds.Size}. Move the window first, or specify another size with {nameof(DesktopOptions)}.{nameof(DesktopOptions.ScreenSize)}.";
 
    ///<summary>The position at which the mouse pointer stops when the user moves it to <paramref name="position"/>.</summary>
    public PixelPoint StopAtEdge(PixelPoint position) => new(Math.Clamp(position.X, MouseArea.X, MouseArea.Right - 1), Math.Clamp(position.Y, MouseArea.Y, MouseArea.Bottom - 1));

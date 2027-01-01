@@ -120,13 +120,17 @@ sealed class WindowPlacement(Window window, PlatformWindowMembers platformWindow
 
    ///<summary>
    /// Resizes the window as when the user drags its lower right corner. The corner stops at the edge of the screen, as the mouse pointer does, and when the window has the maximum size that Windows allows.<br/>
-   /// The application can have made the window larger than that. The user can then make it smaller, but not larger.
+   /// The application can have made the window larger than that. The user can then make it smaller, but not larger.<br/>
+   /// If the window is partly above the screen, Windows also moves it down to the upper edge, so that its title bar is on the screen.
    ///</summary>
    public void DragLowerRightCornerTo(Size clientSize)
    {
       var maxClientSize = MaxDraggedClientSize;
-      Resize(new Size(Math.Min(clientSize.Width, Math.Max(maxClientSize.Width, window.ClientSize.Width)),
-                      Math.Min(clientSize.Height, Math.Max(maxClientSize.Height, window.ClientSize.Height))));
+      var draggedSize = new Size(Math.Min(clientSize.Width, Math.Max(maxClientSize.Width, window.ClientSize.Width)),
+                                 Math.Min(clientSize.Height, Math.Max(maxClientSize.Height, window.ClientSize.Height)));
+      if(draggedSize == window.ClientSize) return;
+      if(window.WindowState == WindowState.Normal && window.Position.Y < Screen.WorkingArea.Y) MoveTo(window.Position.WithY(Screen.WorkingArea.Y));
+      Resize(draggedSize);
    }
 
    Size MaxDraggedClientSize
