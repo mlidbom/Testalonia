@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Media;
 
 namespace Testalonia.DesktopScenarios;
@@ -12,6 +11,7 @@ sealed class PopupWindow
 {
    readonly ScenarioContext _context;
    readonly Popup[] _popups;
+   Point _pressPosition;
    bool _isDragRecorded;
 
    ///<param name="context">The context of the scenario.</param>
@@ -51,12 +51,12 @@ sealed class PopupWindow
    {
       Box.PointerPressed += (_, pressed) =>
       {
-         _isDragRecorded = false;
+         (_pressPosition, _isDragRecorded) = (pressed.GetPosition(Box), false);
          _context.Record($"the box received {pressed.Properties.PointerUpdateKind}, with the click count {pressed.ClickCount}");
       };
       Box.PointerMoved += (_, moved) =>
       {
-         if(!moved.Properties.IsLeftButtonPressed || _isDragRecorded) return; // The number of moves depends on Windows.
+         if(!moved.Properties.IsLeftButtonPressed || _isDragRecorded || moved.GetPosition(Box) == _pressPosition) return; // Windows also sends a move without a change of position, when a popup closes during the press.
          _isDragRecorded = true;
          _context.Record("the box was dragged");
       };
