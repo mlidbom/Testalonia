@@ -239,7 +239,8 @@ public class When_screenshots_skip_animations
       var message = Invoking(() => IDesktop.Current.WaitUntil(() => false, "the animation ended", TimeSpan.Zero)).Must().Throw<TimeoutException>().Which.Message;
       const string label = "Screenshot of the desktop: ";
       using var screenshot = new Bitmap(message[(message.IndexOf(label, StringComparison.Ordinal) + label.Length)..].Trim());
-      (GetColor(screenshot) == Colors.Red, border.Opacity).Must().Satisfy(it => it is { Item1: false, Item2: < 1 });
+      GetColor(screenshot).Must().NotBe(Colors.Red);
+      border.Opacity.Must().BeLessThan(1);
    });
 
    public class by_default_a_screenshot_shows_as_it_is : When_screenshots_skip_animations
@@ -247,7 +248,8 @@ public class When_screenshots_skip_animations
       [XF] public Task a_transition() => RunOnUiThreadWithDefaultOptions(() =>
       {
          var (window, border) = ShowTransition();
-         (GetColorInScreenshot(window) == Colors.Red, border.Opacity).Must().Satisfy(it => it is { Item1: false, Item2: < 1 });
+         GetColorInScreenshot(window).Must().NotBe(Colors.Red);
+         border.Opacity.Must().BeLessThan(1);
       });
 
       [XF] public Task an_animation_that_runs_in_the_compositor() => RunOnUiThreadWithDefaultOptions(() =>
