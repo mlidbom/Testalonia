@@ -4,6 +4,8 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-01
+
 ### Added
 
 - **`IDesktop.GetDisplayedTexts(control)`** returns the texts that a control displays, such as the labels in a dialog or the columns of a
