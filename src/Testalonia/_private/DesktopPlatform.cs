@@ -27,7 +27,7 @@ static class DesktopPlatform
                     .AfterPlatformServicesSetup(_ =>
                      {
                         ForwardEventsOnce();
-                        _current = new Desktop(new UiThread(Dispatcher.UIThread, unhandledExceptions), options.ScreenshotsFolder, hasRenderingSubsystem);
+                        _current = new Desktop(new UiThread(Dispatcher.UIThread, unhandledExceptions), options, hasRenderingSubsystem);
                      });
    }
 
@@ -36,6 +36,7 @@ static class DesktopPlatform
    {
       if(_isForwardingEvents) return;
       _isForwardingEvents = true;
+      TopLevel.ClientSizeProperty.Changed.AddClassHandler<TopLevel>((topLevel, _) => _current?.Screen.ApplyTo(topLevel)); // The constructor of TopLevel sets ClientSize, before the application can read the size of the screen.
       Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) => _current?.WindowManager.OnShowing(window));
       Window.WindowClosedEvent.AddClassHandler<Window>((window, _) => _current?.WindowManager.OnClosed(window));
       Popup.IsOpenProperty.Changed.AddClassHandler<Popup, bool>((popup, change) =>

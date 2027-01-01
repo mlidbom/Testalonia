@@ -79,12 +79,26 @@ public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseSk
 
 **Screenshots require a rendering subsystem,** such as Skia, which `UseSkia` configures. Without one, the windows are not rendered.
 
+## The size of the screen
+
+The screen has 1920 x 1280 pixels, unless `DesktopOptions.ScreenSize` specifies another size:
+
+```csharp
+IDesktop.Start(() => AppBuilder.Configure<App>().UseSkia(), new DesktopOptions { ScreenSize = new PixelSize(3840, 2160) });
+```
+
+`UseTestalonia` has the same parameter. The size applies to the entire application: to what it reads from `Window.Screens`, to
+maximized, full-screen and snapped windows, and to the windows and popups that Avalonia places on the screen.
+
 ## Limitations
 
 Testalonia does not simulate:
 
 - **Input methods,** for example for Japanese. `Keyboard.Type("日本")` enters the text without composition.
-- **Multiple monitors.** There is one screen, with 1920 x 1280 pixels.
+- **Multiple monitors, scaling, and a change of the screen size** while the application runs. There is one screen, with a scaling of 1.
+- **The effect of the screen size on windows that are sized to their content.** With `Window.SizeToContent`, a window has at most
+  1920 x 1080 pixels, regardless of the size of the screen. On a small screen, it can therefore be larger than the screen. Popups have
+  the same limit, but by default, Avalonia also limits them to the screen.
 - **File dialogs, icons in the notification area, and drag and drop between applications.**
 - **The appearance of title bars and borders,** which Windows draws. Screenshots do not contain them.
 

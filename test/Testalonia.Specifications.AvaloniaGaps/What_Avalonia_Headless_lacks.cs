@@ -68,6 +68,8 @@ public class What_Avalonia_Headless_lacks
       window.ClientSize.Must().Be(new Size(200, 100));
    });
 
+   [XF] public void there_is_no_option_for_the_screen() => typeof(AvaloniaHeadlessPlatformOptions).GetProperties().Select(it => it.Name).Must(it => !it.Any(name => name.Contains("Screen", StringComparison.Ordinal)));
+
    [XF] public Task a_window_that_a_dialog_blocks_can_be_clicked() => RunOnUiThread(() =>
    {
       var clicks = 0;
