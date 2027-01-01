@@ -7,11 +7,11 @@ namespace Testalonia._private.Rendering;
 /// Suspends the rendering of the windows and popups while nothing reads their images, because rendering takes most of the time of a user action in a large window.<br/>
 /// Meanwhile, Avalonia lays out the windows and runs animations as usual, and collects the changes. The first frame after the suspension renders all of them.
 ///</summary>
-///<param name="isSuspended">Whether the rendering is suspended outside <see cref="RunSuspended"/> and <see cref="RunResumed{TResult}"/>.</param>
-sealed class WindowRendering(bool isSuspended)
+///<param name="isSuspendedByDefault">Whether the rendering is suspended outside <see cref="RunSuspended"/> and <see cref="RunResumed{TResult}"/>.</param>
+sealed class WindowRendering(bool isSuspendedByDefault)
 {
    readonly RenderSurfaceMembers _renderSurfaceMembers = new();
-   bool _isSuspended = isSuspended;
+   bool _isSuspended = isSuspendedByDefault;
 
    ///<summary>Must be called for each new window and popup, before its first frame. Further calls for the same window or popup have no effect.</summary>
    public void ApplyTo(TopLevel topLevel)
@@ -19,6 +19,7 @@ sealed class WindowRendering(bool isSuspended)
       if(topLevel is WindowBase window) SuspendableRenderSurface.Install(window, _renderSurfaceMembers, () => _isSuspended);
    }
 
+   //refactor: This conversion of an Action to a Func<bool> is repeated in Desktop.Run, UiThread.Run and UiThread.RunWait. Move it to an extension member of Action in SystemBX.
    ///<summary>Executes <paramref name="action"/>, in which Testalonia runs frames that nothing reads.</summary>
    public void RunSuspended(Action action) => Run(isSuspended: true, () =>
    {

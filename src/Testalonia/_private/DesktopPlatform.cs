@@ -28,7 +28,7 @@ static class DesktopPlatform
                     .AfterPlatformServicesSetup(_ =>
                      {
                         ForwardEventsOnce();
-                        var rendering = new WindowRendering(isSuspended: unhandledExceptions is not null); // Between two calls to the desktop, DesktopThread runs only the application. Other code can read the image of a window then.
+                        var rendering = new WindowRendering(isSuspendedByDefault: unhandledExceptions is not null); // Between two calls to the desktop, DesktopThread runs only the application. Other code can read the image of a window then.
                         _current = new Desktop(new UiThread(Dispatcher.UIThread, unhandledExceptions, rendering), rendering, options, hasRenderingSubsystem);
                      });
    }
