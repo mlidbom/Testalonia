@@ -7,15 +7,15 @@ The application activates Owner, which the dialog blocks
    Dialog was deactivated
    Owner was activated
    in the end: active: Owner
-The person switches to Other
+The user switches to Other
    Owner was deactivated
    Other was activated
    in the end: active: Other
-The person switches to Owner, which the dialog blocks
+The user switches to Owner, which the dialog blocks
    Other was deactivated
    Owner was activated
    in the end: active: Owner
 The application closes Dialog
-   Dialog was asked to close: WindowClosing, by the application
+   Dialog is closing: WindowClosing, by the application
    Dialog closed
    in the end: active: Owner

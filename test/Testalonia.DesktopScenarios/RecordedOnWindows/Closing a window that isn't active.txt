@@ -1,4 +1,4 @@
 The application closes A
-   A was asked to close: WindowClosing, by the application
+   A is closing: WindowClosing, by the application
    A closed
    in the end: active: B

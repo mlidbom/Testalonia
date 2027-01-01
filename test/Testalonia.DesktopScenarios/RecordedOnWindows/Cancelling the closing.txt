@@ -1,0 +1,8 @@
+The user clicks the close button, and the application cancels the closing
+   A is closing: WindowClosing
+   in the end: active: A
+The user clicks it again
+   A is closing: WindowClosing
+   A was deactivated
+   A closed
+   in the end: no window is shown

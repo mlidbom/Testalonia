@@ -1,4 +1,4 @@
-The person presses Escape
+The user presses Escape
    the menu closed
    in the end: active: A
    the menu is closed, focused: Button, selected: nothing

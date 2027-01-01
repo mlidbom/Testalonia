@@ -1,8 +1,0 @@
-The person clicks the close button, and the application refuses
-   A was asked to close: WindowClosing
-   in the end: active: A
-The person clicks it again
-   A was asked to close: WindowClosing
-   A was deactivated
-   A closed
-   in the end: no window is shown

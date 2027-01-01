@@ -1,4 +1,4 @@
-The person switches to Other
+The user switches to Other
    A was deactivated
    the menu closed
    Other was activated

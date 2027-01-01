@@ -1,13 +1,13 @@
-The person snaps B to the right half of the screen
+The user snaps B to the right half of the screen
    B moved to the right half of the screen
    B became as large as half of the screen
    in the end: active: B; B is Normal, to the right half of the screen, as large as half of the screen
-The person maximizes B
+The user maximizes B
    B moved to the corner of the screen
    B became as large as the screen
    B became Maximized
    in the end: active: B; B is Maximized, to the corner of the screen, as large as the screen
-The person restores B
+The user restores B
    B moved where it started
    B became as large as at the start
    B became Normal

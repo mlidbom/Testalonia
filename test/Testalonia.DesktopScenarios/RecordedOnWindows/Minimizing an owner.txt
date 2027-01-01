@@ -1,4 +1,4 @@
-The person minimizes Owner while Owned is active
+The user minimizes Owner while Owned is active
    Owned was deactivated
    Owner was activated
    Owner moved off the screen
@@ -6,7 +6,7 @@ The person minimizes Owner while Owned is active
    Owner was deactivated
    Other was activated
    in the end: active: Other; Owner is Minimized, off the screen, as large as at the start
-The person restores Owner
+The user restores Owner
    Other was deactivated
    Owner was activated
    Owner moved where it started

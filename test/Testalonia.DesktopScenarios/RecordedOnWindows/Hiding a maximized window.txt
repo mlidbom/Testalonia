@@ -1,4 +1,4 @@
-The person maximizes A
+The user maximizes A
    A moved to the corner of the screen
    A became as large as the screen
    A became Maximized
@@ -13,7 +13,7 @@ The application shows A again
    A became Normal
    A opened
    in the end: active: A
-The person restores A
+The user restores A
    A moved to the corner of the screen
    A became as large as the screen
    A became Maximized

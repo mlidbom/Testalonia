@@ -1,22 +1,22 @@
-The person maximizes A
+The user maximizes A
    A moved to the corner of the screen
    A became as large as the screen
    A became Maximized
    The posted work finds A Maximized
    in the end: active: A; A is Maximized, to the corner of the screen, as large as the screen
-The person minimizes A
+The user minimizes A
    A moved off the screen
    A became Minimized
    A was deactivated
    The posted work finds A Minimized
    in the end: active: none; A is Minimized, off the screen, as large as the screen
-The person restores A
+The user restores A
    A was activated
    A moved to the corner of the screen
    A became Maximized
    The posted work finds A Maximized
    in the end: active: A; A is Maximized, to the corner of the screen, as large as the screen
-The person restores A again
+The user restores A again
    A moved where it started
    A became as large as at the start
    A became Normal

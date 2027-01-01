@@ -1,4 +1,4 @@
-The person minimizes A
+The user minimizes A
    A moved off the screen
    A became Minimized
    A was deactivated

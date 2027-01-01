@@ -1,4 +1,4 @@
-The person clicks the second item
+The user clicks the second item
    Two was chosen
    the menu closed
    in the end: active: A

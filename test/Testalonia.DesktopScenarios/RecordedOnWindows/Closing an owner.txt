@@ -1,6 +1,6 @@
 The application closes Owner while Owned is active
-   Owned was asked to close: OwnerWindowClosing, by the application
-   Owner was asked to close: WindowClosing, by the application
+   Owned is closing: OwnerWindowClosing, by the application
+   Owner is closing: WindowClosing, by the application
    Owned was deactivated
    Owner was activated
    Owned closed

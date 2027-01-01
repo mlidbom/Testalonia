@@ -3,7 +3,7 @@ B is shown
    B was activated
    B opened
    in the end: active: B; B is Normal, to 100, 300, as large as at the start
-The person clicks a button in A
+The user clicks a button in A
    B was deactivated
    A was activated
    The button was pressed

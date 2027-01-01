@@ -1,4 +1,4 @@
-The person clicks the button in Other
+The user clicks the button in Other
    A was deactivated
    the menu closed
    Other was activated

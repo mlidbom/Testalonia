@@ -1,8 +1,8 @@
-The person switches to Owner
+The user switches to Owner
    Other was deactivated
    Owner was activated
    in the end: active: Owner
-The person clicks where all three are
+The user clicks where all three are
    Owner was deactivated
    Owned was activated
    The button in Owned was clicked

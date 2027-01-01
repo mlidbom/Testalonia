@@ -1,14 +1,14 @@
-The person snaps B to the right half of the screen
+The user snaps B to the right half of the screen
    B moved to the right half of the screen
    B became as large as half of the screen
    in the end: active: B; B is Normal, to the right half of the screen, as large as half of the screen
-The person minimizes B
+The user minimizes B
    B moved off the screen
    B became Minimized
    B was deactivated
    A was activated
    in the end: active: A; B is Minimized, off the screen, as large as half of the screen
-The person restores B
+The user restores B
    A was deactivated
    B was activated
    B moved to the right half of the screen

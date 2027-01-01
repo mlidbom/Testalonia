@@ -1,22 +1,22 @@
-The person minimizes B
+The user minimizes B
    B moved off the screen
    B became Minimized
    B was deactivated
    A was activated
    in the end: active: A; B is Minimized, off the screen, as large as at the start
-The person restores B
+The user restores B
    A was deactivated
    B was activated
    B moved where it started
    B became Normal
    in the end: active: B
-The person minimizes B
+The user minimizes B
    B moved off the screen
    B became Minimized
    B was deactivated
    A was activated
    in the end: active: A; B is Minimized, off the screen, as large as at the start
-The person minimizes A
+The user minimizes A
    A moved off the screen
    A became Minimized
    A was deactivated

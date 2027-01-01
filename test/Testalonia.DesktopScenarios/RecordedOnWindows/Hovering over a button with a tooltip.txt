@@ -1,6 +1,6 @@
-The mouse rests on the button
+The mouse hovers over the button
    in the end: active: A
    the tooltip is open
-The person clicks the button
+The user clicks the button
    in the end: active: A
    the tooltip is closed

@@ -1,7 +1,7 @@
 B is shown
    B opened
    in the end: active: A
-The person clicks where both are
+The user clicks where both are
    A was deactivated
    B was activated
    The button in B was clicked

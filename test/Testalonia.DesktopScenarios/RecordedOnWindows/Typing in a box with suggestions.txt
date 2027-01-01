@@ -1,10 +1,10 @@
-The person clicks the box
+The user clicks the box
    in the end: active: A
-The person types a
+The user types a
    in the end: active: A
    the list is open, the text is 'a', focused: TextBox
-The person presses Down
+The user presses Down
    in the end: active: A
-The person presses Enter
+The user presses Enter
    in the end: active: A
    the list is closed, the text is 'apple', focused: TextBox
