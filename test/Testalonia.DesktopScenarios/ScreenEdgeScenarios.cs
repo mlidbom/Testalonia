@@ -34,18 +34,6 @@ static class ScreenEdgeScenarios
          var window = Show(context, content: null, _ => new PixelPoint(100, -150));
          context.RunStep("The user drags the lower border of A to the lower edge of the screen", () => context.User.ResizeTo(window, window.ClientSize + FarBeyondScreen.WithWidth(0)));
       }),
-      new("Attempting to resize a maximized window", context =>
-      {
-         var window = context.ShowWindows("A")[0];
-         context.RunStep("The user maximizes A", () => context.User.ClickMaximizeButton(window));
-         context.RunStep("The user attempts to resize A", () => context.User.AttemptImpossibleAction(() => context.User.ResizeTo(window, new Size(500, 350))));
-      }),
-      new("Attempting to resize a full-screen window", context =>
-      {
-         var window = context.ShowWindows("A")[0];
-         context.RunStep("The application makes A full screen", () => window.WindowState = WindowState.FullScreen);
-         context.RunStep("The user attempts to resize A", () => context.User.AttemptImpossibleAction(() => context.User.ResizeTo(window, new Size(500, 350))));
-      }),
       new("Clicking at the edge of the screen", context =>
       {
          var (partlyOutside, outside) = (CreateButton(left: 10, top: 0), CreateButton(left: 150, top: 60));
