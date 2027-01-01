@@ -43,6 +43,10 @@ static class TransparencyScenarios
          context.RunStep("Transparent is shown in front of Blue", window.Show);
          stripes.RecordColors("in front of Blue", TransparencyStripes.Width / 4);
       })
+      //todo: Record a window with a transparent background but without a TransparencyLevelHint, for which Windows and Testalonia may differ.
+      //   The following is what the source of Avalonia 12.1.5 indicates. None of it has been observed.
+      //   On Windows, it depends on how Avalonia renders: without a redirection bitmap, the user sees what is behind the window, otherwise white. See UseRedirectionBitmap in Avalonia.Win32.WindowImpl.
+      //   On Testalonia, the window is white, because HeadlessWindowImpl.SetTransparencyLevelHint sets WindowTransparencyLevel.None when the hint is empty.
    ];
 
    ///<summary>The position of a window that covers only the right half of Blue.</summary>

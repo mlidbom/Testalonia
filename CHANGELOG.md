@@ -4,6 +4,8 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.7.1] - 2027-01-01
+
 ### Fixed
 
 - **The transparent parts of a popup or window no longer make a hole in a screenshot.** They show what is behind them, as on Windows, and
