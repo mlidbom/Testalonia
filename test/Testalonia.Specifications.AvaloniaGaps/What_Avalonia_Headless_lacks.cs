@@ -22,7 +22,7 @@ public class What_Avalonia_Headless_lacks
    // ReSharper disable once UnusedMember.Global
    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<ScenarioApplication>().UseHeadless(new AvaloniaHeadlessPlatformOptions { OverlayPopups = false });
 
-   static Task OnUiThread(Action specification) => Session.Dispatch(specification, CancellationToken.None);
+   static Task RunOnUiThread(Action specification) => Session.Dispatch(specification, CancellationToken.None);
 
    static Window Show(Control? content = null)
    {
@@ -46,13 +46,13 @@ public class What_Avalonia_Headless_lacks
       window.MouseUp(new Point(50, 50), MouseButton.Left);
    }
 
-   [XF] public Task all_windows_are_active_at_once() => OnUiThread(() =>
+   [XF] public Task all_windows_are_active_at_once() => RunOnUiThread(() =>
    {
       var (first, second) = (Show(), Show());
       (first.IsActive, second.IsActive).Must().Be((true, true));
    });
 
-   [XF] public Task a_minimized_window_stays_active() => OnUiThread(() =>
+   [XF] public Task a_minimized_window_stays_active() => RunOnUiThread(() =>
    {
       var window = Show();
       window.WindowState = WindowState.Minimized;
@@ -60,7 +60,7 @@ public class What_Avalonia_Headless_lacks
       window.IsActive.Must().BeTrue();
    });
 
-   [XF] public Task a_maximized_window_keeps_its_size() => OnUiThread(() =>
+   [XF] public Task a_maximized_window_keeps_its_size() => RunOnUiThread(() =>
    {
       var window = Show();
       window.WindowState = WindowState.Maximized;
@@ -68,7 +68,7 @@ public class What_Avalonia_Headless_lacks
       window.ClientSize.Must().Be(new Size(200, 100));
    });
 
-   [XF] public Task a_window_that_a_dialog_blocks_can_be_clicked() => OnUiThread(() =>
+   [XF] public Task a_window_that_a_dialog_blocks_can_be_clicked() => RunOnUiThread(() =>
    {
       var clicks = 0;
       var owner = Show(CreateButton(() => clicks++));
@@ -77,16 +77,16 @@ public class What_Avalonia_Headless_lacks
       clicks.Must().Be(1);
    });
 
-   [XF] public Task a_window_can_be_clicked_through_another_in_front_of_it() => OnUiThread(() =>
+   [XF] public Task a_window_can_be_clicked_through_another_in_front_of_it() => RunOnUiThread(() =>
    {
       var clicks = 0;
-      var behind = Show(CreateButton(() => clicks++));
+      var coveredWindow = Show(CreateButton(() => clicks++));
       Show();
-      Click(behind);
+      Click(coveredWindow);
       clicks.Must().Be(1);
    });
 
-   [XF] public Task a_menu_becomes_the_active_window() => OnUiThread(() =>
+   [XF] public Task a_menu_becomes_the_active_window() => RunOnUiThread(() =>
    {
       var button = CreateButton();
       Show(button);
@@ -96,7 +96,7 @@ public class What_Avalonia_Headless_lacks
       ((WindowBase)TopLevel.GetTopLevel(item)!).IsActive.Must().BeTrue();
    });
 
-   [XF] public Task pressing_a_key_types_nothing() => OnUiThread(() =>
+   [XF] public Task pressing_a_key_types_nothing() => RunOnUiThread(() =>
    {
       var textBox = new TextBox();
       var window = Show(textBox);
@@ -106,7 +106,7 @@ public class What_Avalonia_Headless_lacks
       (textBox.Text ?? "").Must().Be("");
    });
 
-   [XF] public Task running_the_waiting_jobs_does_not_run_the_timers_that_are_due() => OnUiThread(() =>
+   [XF] public Task running_the_waiting_jobs_does_not_run_the_timers_that_are_due() => RunOnUiThread(() =>
    {
       var hasRun = false;
       DispatcherTimer.RunOnce(() => hasRun = true, TimeSpan.FromMilliseconds(1));

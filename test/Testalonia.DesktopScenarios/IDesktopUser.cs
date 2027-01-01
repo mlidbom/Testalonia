@@ -5,7 +5,7 @@ using Avalonia.Input;
 namespace Testalonia.DesktopScenarios;
 
 ///<summary>Performs the user actions of a <see cref="DesktopScenario"/>, on real windows or on the desktop of Testalonia.</summary>
-public interface IPerson
+public interface IDesktopUser
 {
    void ClickCloseButton(Window window);
    void ClickMinimizeButton(Window window);
@@ -23,7 +23,7 @@ public interface IPerson
    void Click(Control control, MouseButton button = MouseButton.Left, KeyModifiers modifiers = KeyModifiers.None);
 
    ///<summary>Clicks at the position of <paramref name="control"/>, even if another control or window covers it.</summary>
-   void ClickWhereItIs(Control control);
+   void ClickControlPosition(Control control);
 
    ///<summary>Clicks the frontmost window or popup at <paramref name="position"/> on the screen.</summary>
    void ClickAt(PixelPoint position);
@@ -32,7 +32,7 @@ public interface IPerson
    void Press(PhysicalKey key);
 
    ///<summary>Attempts a user action that Windows does not allow. On real windows, the action has no effect. On the desktop of Testalonia, it throws an exception.</summary>
-   void TryTo(Action action);
+   void AttemptImpossibleAction(Action action);
 
    ///<summary>Waits for a short time, so that the application can process the previous action.</summary>
    void Wait();

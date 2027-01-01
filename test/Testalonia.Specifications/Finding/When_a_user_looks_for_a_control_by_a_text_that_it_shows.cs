@@ -7,7 +7,7 @@ using Compze.xUnitBDD;
 
 namespace Testalonia.Specifications.Finding;
 
-public class When_a_person_looks_for_a_control_by_a_text_that_it_shows : FindingSpecification
+public class When_a_user_looks_for_a_control_by_a_text_that_it_shows : FindingSpecification
 {
    [XF] public void it_is_found()
    {

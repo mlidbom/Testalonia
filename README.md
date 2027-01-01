@@ -41,15 +41,15 @@ outside an open menu in the same window.
 | | |
 | --- | --- |
 | `IDesktop.Find<Button>("Save")` | Finds a control by its displayed text, including controls in open menus, drop-down lists and dialogs. Finds an icon by its tooltip, and any control, such as a text box, by its `AutomationProperties.Name`. When no control matches, the exception message lists the other controls of that type |
-| `IDesktop.Mouse` | Clicks, double-clicks, right-clicks, drags, scrolls, holds a button down, and rests on a control to open its tooltip. With Ctrl held down: `Click(row, modifiers: KeyModifiers.Control)` |
+| `IDesktop.Mouse` | Clicks, double-clicks, right-clicks, drags, scrolls, holds a button down, and hovers over a control to open its tooltip. With Ctrl held down: `Click(row, modifiers: KeyModifiers.Control)` |
 | `IDesktop.Keyboard` | Types text, presses keys and keyboard shortcuts, and holds keys down |
 | `IDesktop.GetFrame(window)` | Closes, minimizes and maximizes a window with its title bar buttons, moves and resizes it, and snaps it to half of the screen |
 | `IDesktop.SwitchTo(window)` | Activates a window and brings it to the front, as a click on its taskbar button does |
 | `IDesktop.GetOpenMenu()`, `GetMenu(menu)` | Reads the items of a menu, and chooses from it: `desktop.GetOpenMenu().Choose("Move to", "Another folder")` |
 | `IDesktop.TopLevels` | The windows and the open menus, drop-down lists and tooltips that are on the screen, in z-order from front to back |
-| `IDesktop.WaitUntil(condition, description)` | Waits until a condition is true, while the application runs with its timers and animations. The message of the `TimeoutException` contains the description and the path of a picture of the desktop |
+| `IDesktop.WaitUntil(condition, description)` | Waits until a condition is true, while the application runs with its timers and animations. The message of the `TimeoutException` contains the description and the path of a screenshot of the desktop |
 | `IDesktop.WaitUntilIdle()` | Waits until the application has laid out and rendered a change that the test has made directly |
-| `IDesktop.SavePicture(window, name)` | Saves a picture of a window with its open menus. Without a window, saves a picture of the entire desktop |
+| `IDesktop.SaveScreenshot(window, name)` | Saves a screenshot of a window with its open menus. Without a window, saves a screenshot of the entire desktop |
 | `IDesktop.CloseAllWindows()` | Closes all windows at the end of a test |
 
 ## Unhandled exceptions of the application
@@ -76,7 +76,7 @@ public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseSk
 
 `IDesktop.Current` is then the desktop of the current test.
 
-**Pictures require a rendering subsystem,** such as Skia, which `UseSkia` configures. Without one, the windows are not rendered.
+**Screenshots require a rendering subsystem,** such as Skia, which `UseSkia` configures. Without one, the windows are not rendered.
 
 ## Limitations
 
@@ -85,7 +85,7 @@ Testalonia does not simulate:
 - **Input methods,** for example for Japanese. `Keyboard.Type("日本")` enters the text without composition.
 - **Multiple monitors.** There is one screen, with 1920 x 1280 pixels.
 - **File dialogs, icons in the notification area, and drag and drop between applications.**
-- **The appearance of title bars and borders,** which Windows draws. Pictures do not contain them.
+- **The appearance of title bars and borders,** which Windows draws. Screenshots do not contain them.
 
 ## Compatibility
 

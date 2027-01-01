@@ -9,7 +9,7 @@ namespace Testalonia;
 /// Two calls of <see cref="Click"/> never produce a double-click, regardless of the time between them. Only <see cref="DoubleClick"/> does.
 ///</summary>
 ///<remarks>
-/// <b>Target position:</b> <c>at</c> is a position relative to the upper left corner of the control. When it is null, the target position is the center of the visible part of the control.<br/>
+/// <b>Target position:</b> <c>position</c> is relative to the upper left corner of the control. When it is null, the target position is the center of the visible part of the control.<br/>
 /// <b>Modifier keys:</b> the keys for <c>modifiers</c>, such as <see cref="KeyModifiers.Control"/>, are held down during the call. They are released also when the call throws an exception.<br/>
 /// To hold a key down during several calls, use <see cref="IKeyboard.HoldDown"/> and <see cref="IKeyboard.Release"/>.<br/>
 /// <b>Impossible actions:</b> a member that has a control as parameter throws an <see cref="ImpossibleUserActionException"/> when the action is not possible, because the control is disabled, hidden,<br/>
@@ -19,34 +19,34 @@ public interface IMouse
 {
    ///<summary>Clicks <paramref name="control"/> with <paramref name="button"/>.</summary>
    ///<exception cref="ImpossibleUserActionException">The control cannot be clicked.</exception>
-   void Click(Control control, MouseButton button = MouseButton.Left, Point? at = null, KeyModifiers modifiers = KeyModifiers.None);
+   void Click(Control control, MouseButton button = MouseButton.Left, Point? position = null, KeyModifiers modifiers = KeyModifiers.None);
 
    ///<summary>Double-clicks <paramref name="control"/> with the left button.</summary>
    ///<exception cref="ImpossibleUserActionException">The control cannot be clicked.</exception>
-   void DoubleClick(Control control, Point? at = null, KeyModifiers modifiers = KeyModifiers.None);
+   void DoubleClick(Control control, Point? position = null, KeyModifiers modifiers = KeyModifiers.None);
 
    ///<summary>Clicks <paramref name="control"/> with the right button.</summary>
    ///<exception cref="ImpossibleUserActionException">The control cannot be clicked.</exception>
-   void RightClick(Control control, Point? at = null, KeyModifiers modifiers = KeyModifiers.None);
+   void RightClick(Control control, Point? position = null, KeyModifiers modifiers = KeyModifiers.None);
 
    ///<summary>Moves the mouse pointer to <paramref name="control"/>, which can be disabled.</summary>
    ///<remarks>
    /// While a button is held down, the mouse pointer can be moved to any position, such as a covered control or a position outside the control.<br/>
-   /// When <paramref name="at"/> is null, the target position is then the center of the control, including parts that are not visible.
+   /// When <paramref name="position"/> is null, the target position is then the center of the control, including parts that are not visible.
    ///</remarks>
    ///<exception cref="ImpossibleUserActionException">The mouse pointer cannot reach the control.</exception>
-   void MoveTo(Control control, Point? at = null);
+   void MoveTo(Control control, Point? position = null);
 
    ///<summary>Moves the mouse pointer by <paramref name="offset"/> from its current position.</summary>
    void MoveBy(Vector offset);
 
    ///<summary>Moves the mouse pointer to <paramref name="control"/>, and waits until the show delay of the control's <see cref="ToolTip"/> has elapsed, so that a tooltip opens.</summary>
    ///<exception cref="ImpossibleUserActionException">The mouse pointer cannot reach the control.</exception>
-   void RestOn(Control control, Point? at = null);
+   void Hover(Control control, Point? position = null);
 
    ///<summary>Presses <paramref name="button"/> on <paramref name="control"/> and holds it down until <see cref="Release"/> is called.</summary>
    ///<exception cref="ImpossibleUserActionException">The control cannot be clicked.</exception>
-   void HoldDown(Control control, MouseButton button = MouseButton.Left, Point? at = null);
+   void HoldDown(Control control, MouseButton button = MouseButton.Left, Point? position = null);
 
    ///<summary>Releases the button that is held down, at the current position of the mouse pointer.</summary>
    ///<exception cref="InvalidOperationException">No button is held down.</exception>

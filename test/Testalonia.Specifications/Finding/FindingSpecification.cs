@@ -22,5 +22,5 @@ public abstract class FindingSpecification : DesktopSpecification
    protected static Window GetWindow(Control control) => Read(() => (Window)TopLevel.GetTopLevel(control)!);
 
    ///<summary>Returns the message of the <see cref="ImpossibleUserActionException"/> that <paramref name="find"/> throws.</summary>
-   protected static string GetRefusal(Action find) => Invoking(find).Must().Throw<ImpossibleUserActionException>().Which.Message;
+   protected static string GetExceptionMessage(Action find) => Invoking(find).Must().Throw<ImpossibleUserActionException>().Which.Message;
 }

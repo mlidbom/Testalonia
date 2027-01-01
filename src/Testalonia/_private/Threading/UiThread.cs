@@ -5,13 +5,13 @@ namespace Testalonia._private.Threading;
 
 ///<summary>The UI thread of the application.</summary>
 ///<param name="dispatcher">The dispatcher of the thread.</param>
-///<param name="failures">Stores the unhandled exceptions of the application, when <see cref="DesktopThread"/> runs the thread. Null when other code runs it, which then receives the exceptions.</param>
-sealed class UiThread(Dispatcher dispatcher, ApplicationFailures? failures)
+///<param name="unhandledExceptions">Stores the unhandled exceptions of the application, when <see cref="DesktopThread"/> runs the thread. Null when other code runs it, which then receives the exceptions.</param>
+sealed class UiThread(Dispatcher dispatcher, UnhandledExceptionQueue? unhandledExceptions)
 {
    ///<exception cref="EarlierUnhandledException">The application threw an unhandled exception after the previous call.</exception>
    public TResult Run<TResult>(Func<TResult> function) => Invoke(() =>
    {
-      failures?.ThrowEarlierIfAny(); // Checked on the UI thread, because the application can still throw an exception while the function is queued.
+      unhandledExceptions?.ThrowEarlierUnhandledExceptionIfAny(); // Checked on the UI thread, because the application can still throw an exception while the function is queued.
       return function();
    });
 
@@ -22,10 +22,10 @@ sealed class UiThread(Dispatcher dispatcher, ApplicationFailures? failures)
       return true;
    });
 
-   ///<summary>Executes <paramref name="function"/>, which reads the state of the desktop, after <see cref="Settle"/>.</summary>
-   public TResult SettleAndRun<TResult>(Func<TResult> function) => Run(() =>
+   ///<summary>Executes <paramref name="function"/>, which reads the state of the desktop, after <see cref="RunUntilIdle"/>.</summary>
+   public TResult RunWhenIdle<TResult>(Func<TResult> function) => Run(() =>
    {
-      Settle();
+      RunUntilIdle();
       return function();
    });
 
@@ -35,7 +35,7 @@ sealed class UiThread(Dispatcher dispatcher, ApplicationFailures? failures)
    ///</summary>
    public void RunWait(Action wait)
    {
-      failures?.ThrowIfAny();
+      unhandledExceptions?.ThrowIfAny();
       Invoke(() =>
       {
          wait();
@@ -43,16 +43,16 @@ sealed class UiThread(Dispatcher dispatcher, ApplicationFailures? failures)
       });
    }
 
-   ///<summary>Executes <paramref name="action"/>, which performs a user action, with <see cref="Settle"/> before and after it, so that the application has processed earlier work first, and the effects of the action when this method returns.</summary>
+   ///<summary>Executes <paramref name="action"/>, which performs a user action, with <see cref="RunUntilIdle"/> before and after it, so that the application has processed earlier work first, and the effects of the action when this method returns.</summary>
    public void RunUserAction(Action action) => Run(() =>
    {
-      Settle();
+      RunUntilIdle();
       action();
-      Settle();
+      RunUntilIdle();
    });
 
    ///<summary>Executes all queued dispatcher operations, and lays out and renders the windows. Must be called on the UI thread.</summary>
-   public void Settle()
+   public void RunUntilIdle()
    {
       const int frames = 2; // The first frame lays out and renders the changes. Hit testing takes them into account only from the second frame on.
       dispatcher.RunJobs();
@@ -74,18 +74,18 @@ sealed class UiThread(Dispatcher dispatcher, ApplicationFailures? failures)
    {
       var frame = new DispatcherFrame();
       using(DispatcherTimer.RunOnce(() => frame.Continue = false, time, DispatcherPriority.Send)) dispatcher.PushFrame(frame);
-      failures?.ThrowIfAny();
+      unhandledExceptions?.ThrowIfAny();
    }
 
    TResult Invoke<TResult>(Func<TResult> function)
    {
       if(dispatcher.CheckAccess()) return function();
 
-      if(failures is null)
+      if(unhandledExceptions is null)
          throw new InvalidOperationException($"This member must be called on the UI thread, for example in HeadlessUnitTestSession.Dispatch, because Testalonia does not run that thread. To call the desktop from any thread, start the application with {nameof(IDesktop)}.{nameof(IDesktop.Start)}.");
 
       var result = dispatcher.Invoke(function);
-      failures.ThrowIfAny();
+      unhandledExceptions.ThrowIfAny();
       return result;
    }
 }

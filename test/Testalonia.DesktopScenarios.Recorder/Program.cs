@@ -13,8 +13,8 @@ if(Environment.GetEnvironmentVariable("CI") != "true") throw new InvalidOperatio
 
 AppBuilder.Configure<ScenarioApplication>().UsePlatformDetect().SetupWithoutStarting();
 
-var folder = Directory.CreateDirectory(typeof(RealPerson).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(it => it.Key == "RecordingsFolder").Value!).FullName;
-using var isDone = new CancellationTokenSource();
+var folder = Directory.CreateDirectory(typeof(RealDesktopUser).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(it => it.Key == "RecordingsFolder").Value!).FullName;
+using var mainLoopCancellation = new CancellationTokenSource();
 Dispatcher.UIThread.Post(() =>
 {
    foreach(var scenario in DesktopScenario.All)
@@ -26,20 +26,20 @@ Dispatcher.UIThread.Post(() =>
       File.WriteAllText(Path.Combine(folder, ScenarioRecording.GetFileName(scenario)), recording);
    }
 
-   isDone.Cancel();
+   mainLoopCancellation.Cancel();
 });
-Dispatcher.UIThread.MainLoop(isDone.Token);
+Dispatcher.UIThread.MainLoop(mainLoopCancellation.Token);
 
 static string Play(DesktopScenario scenario)
 {
    try
    {
-      return scenario.Play(new RealPerson());
+      return scenario.Play(new RealDesktopUser());
    }
 #pragma warning disable CA1031 // The other scenarios are recorded even if one fails. The recording of the failed one contains the exception.
-   catch(Exception failure)
+   catch(Exception exception)
 #pragma warning restore CA1031
    {
-      return $"FAILED: {failure}";
+      return $"FAILED: {exception}";
    }
 }

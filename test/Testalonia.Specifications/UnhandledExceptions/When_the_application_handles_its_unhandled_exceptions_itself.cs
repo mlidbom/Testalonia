@@ -6,7 +6,7 @@ namespace Testalonia.Specifications.UnhandledExceptions;
 
 public class When_the_application_handles_its_unhandled_exceptions_itself : UnhandledExceptionSpecification
 {
-   readonly List<string> _handled = [];
+   readonly List<string> _handledMessages = [];
 
    public When_the_application_handles_its_unhandled_exceptions_itself() => Desktop.Run(() => Dispatcher.UIThread.UnhandledException += Handle);
 
@@ -18,15 +18,15 @@ public class When_the_application_handles_its_unhandled_exceptions_itself : Unha
 
    void Handle(object sender, DispatcherUnhandledExceptionEventArgs unhandled)
    {
-      _handled.Add(unhandled.Exception.Message);
+      _handledMessages.Add(unhandled.Exception.Message);
       unhandled.Handled = true;
    }
 
    [XF] public void neither_the_wait_nor_the_next_call_throws()
    {
-      Desktop.Run(LoadInVain);
-      Desktop.WaitUntil(() => _handled.Count > 0, "the application handled its exception");
+      Desktop.Run(ThrowAfterDelay);
+      Desktop.WaitUntil(() => _handledMessages.Count > 0, "the application handled its exception");
       Desktop.Run(() => {});
-      _handled.Must().SequenceEqual(["from the application"]);
+      _handledMessages.Must().SequenceEqual(["from the application"]);
    }
 }

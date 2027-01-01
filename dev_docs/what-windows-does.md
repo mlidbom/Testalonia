@@ -4,7 +4,7 @@ Testalonia reproduces the behavior of windows, menus and tooltips on Windows. Th
 assumed.
 
 - **`test/Testalonia.DesktopScenarios`** contains the scenarios, such as closing the active window. They use only Avalonia, and an
-  `IPerson` that performs the user actions.
+  `IDesktopUser` that performs the user actions.
 - **`test/Testalonia.DesktopScenarios.Recorder`** plays the scenarios on real windows, with the real mouse and keyboard, and saves
   the recordings in `test/Testalonia.DesktopScenarios/RecordedOnWindows`.
 - **`When_a_scenario_is_played_that_was_recorded_on_Windows`** plays the same scenarios on Testalonia, and compares the results with

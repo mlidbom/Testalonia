@@ -10,112 +10,112 @@ static class PopupScenarios
 {
    public static IReadOnlyList<DesktopScenario> All { get; } =
    [
-      new("Choosing from a menu with the keyboard", stage =>
+      new("Choosing from a menu with the keyboard", context =>
       {
-         var window = new WindowWithMenu(stage);
+         var window = new ContextMenuWindow(context);
          window.Button.Focus();
-         stage.Do("The person right-clicks the button", window.OpenMenu);
+         context.RunStep("The user right-clicks the button", window.OpenMenu);
          window.RecordMenu();
-         stage.Do("The person presses Down", () => stage.Person.Press(PhysicalKey.ArrowDown));
+         context.RunStep("The user presses Down", () => context.User.Press(PhysicalKey.ArrowDown));
          window.RecordMenu();
-         stage.Do("The person presses Enter", () => stage.Person.Press(PhysicalKey.Enter));
+         context.RunStep("The user presses Enter", () => context.User.Press(PhysicalKey.Enter));
          window.RecordMenu();
       }),
-      new("Choosing from a menu with the mouse", stage =>
+      new("Choosing from a menu with the mouse", context =>
       {
-         var window = new WindowWithMenu(stage);
+         var window = new ContextMenuWindow(context);
          window.OpenMenu();
-         stage.Person.Wait();
-         stage.Do("The person clicks the second item", () => stage.Person.Click(window.SecondItem));
+         context.User.Wait();
+         context.RunStep("The user clicks the second item", () => context.User.Click(window.SecondItem));
          window.RecordMenu();
       }),
-      new("Closing a menu with Escape", stage =>
+      new("Closing a menu with Escape", context =>
       {
-         var window = new WindowWithMenu(stage);
+         var window = new ContextMenuWindow(context);
          window.Button.Focus();
          window.OpenMenu();
-         stage.Person.Wait();
-         stage.Do("The person presses Escape", () => stage.Person.Press(PhysicalKey.Escape));
+         context.User.Wait();
+         context.RunStep("The user presses Escape", () => context.User.Press(PhysicalKey.Escape));
          window.RecordMenu();
       }),
-      new("Clicking beside a menu", stage =>
+      new("Clicking beside a menu", context =>
       {
-         var window = new WindowWithMenu(stage);
+         var window = new ContextMenuWindow(context);
          window.OpenMenu();
-         stage.Person.Wait();
-         stage.Do("The person clicks another button of the window", () => stage.Person.ClickWhereItIs(window.OtherButton));
+         context.User.Wait();
+         context.RunStep("The user clicks another button of the window", () => context.User.ClickControlPosition(window.OtherButton));
          window.RecordMenu();
       }),
-      new("Switching windows while a menu is open", stage =>
+      new("Switching windows while a menu is open", context =>
       {
-         var other = stage.Show("Other")[0];
-         var window = new WindowWithMenu(stage);
+         var otherWindow = context.ShowWindows("Other")[0];
+         var window = new ContextMenuWindow(context);
          window.OpenMenu();
-         stage.Person.Wait();
-         stage.Do("The person switches to Other", () => stage.Person.SwitchTo(other));
+         context.User.Wait();
+         context.RunStep("The user switches to Other", () => context.User.SwitchTo(otherWindow));
          window.RecordMenu();
       }),
-      new("Clicking a button in another window while a menu is open", stage =>
+      new("Clicking a button in another window while a menu is open", context =>
       {
          var button = new Button { Content = "In Other" };
-         button.Click += (_, _) => stage.Record("The button in Other was clicked");
-         var other = stage.CreateWindow("Other", button);
-         other.Position = new PixelPoint(100, 350);
-         other.Show();
-         stage.Person.Wait();
-         var window = new WindowWithMenu(stage);
+         button.Click += (_, _) => context.Record("The button in Other was clicked");
+         var otherWindow = context.CreateWindow("Other", button);
+         otherWindow.Position = new PixelPoint(100, 350);
+         otherWindow.Show();
+         context.User.Wait();
+         var window = new ContextMenuWindow(context);
          window.OpenMenu();
-         stage.Person.Wait();
-         stage.Do("The person clicks the button in Other", () => stage.Person.Click(button));
+         context.User.Wait();
+         context.RunStep("The user clicks the button in Other", () => context.User.Click(button));
          window.RecordMenu();
       }),
-      new("Opening a window while a menu is open", stage =>
+      new("Opening a window while a menu is open", context =>
       {
-         var window = new WindowWithMenu(stage);
+         var window = new ContextMenuWindow(context);
          window.OpenMenu();
-         stage.Person.Wait();
-         var other = stage.CreateWindow("Other");
-         stage.Do("Other is shown", other.Show);
+         context.User.Wait();
+         var otherWindow = context.CreateWindow("Other");
+         context.RunStep("Other is shown", otherWindow.Show);
          window.RecordMenu();
       }),
-      new("Choosing from a combo box", stage =>
+      new("Choosing from a combo box", context =>
       {
          var comboBox = new ComboBox { ItemsSource = new[] { "One", "Two", "Three" }, Width = 150 };
-         var window = stage.ShowWindowWith(comboBox);
-         stage.Do("The person clicks the combo box", () => stage.Person.Click(comboBox));
-         stage.Record(Describe());
-         stage.Do("The person clicks its second item", () => stage.Person.Click(comboBox.ContainerFromIndex(1)!));
-         stage.Record(Describe());
+         var window = context.ShowWindow(comboBox);
+         context.RunStep("The user clicks the combo box", () => context.User.Click(comboBox));
+         context.Record(Describe());
+         context.RunStep("The user clicks its second item", () => context.User.Click(comboBox.ContainerFromIndex(1)!));
+         context.Record(Describe());
 
          string Describe() => $"the list is {(comboBox.IsDropDownOpen ? "open" : "closed")}, {comboBox.SelectedItem ?? "nothing"} is selected, focused: {window.DescribeFocus()}";
       }),
-      new("Typing in a box with suggestions", stage =>
+      new("Typing in a box with suggestions", context =>
       {
          var box = new AutoCompleteBox { ItemsSource = new[] { "apple", "apricot", "banana" }, MinimumPrefixLength = 1, Width = 150 };
-         var window = stage.ShowWindowWith(box);
-         stage.Do("The person clicks the box", () => stage.Person.Click(box));
-         stage.Do("The person types a", () => stage.Person.Press(PhysicalKey.A));
-         stage.Record(Describe());
-         stage.Do("The person presses Down", () => stage.Person.Press(PhysicalKey.ArrowDown));
-         stage.Do("The person presses Enter", () => stage.Person.Press(PhysicalKey.Enter));
-         stage.Record(Describe());
+         var window = context.ShowWindow(box);
+         context.RunStep("The user clicks the box", () => context.User.Click(box));
+         context.RunStep("The user types a", () => context.User.Press(PhysicalKey.A));
+         context.Record(Describe());
+         context.RunStep("The user presses Down", () => context.User.Press(PhysicalKey.ArrowDown));
+         context.RunStep("The user presses Enter", () => context.User.Press(PhysicalKey.Enter));
+         context.Record(Describe());
 
          string Describe() => $"the list is {(box.IsDropDownOpen ? "open" : "closed")}, the text is '{box.Text}', focused: {window.DescribeFocus()}";
       }),
-      new("Resting the mouse on a button with a tooltip", stage =>
+      new("Hovering over a button with a tooltip", context =>
       {
          var button = new Button { Content = "With a tooltip" };
          ToolTip.SetTip(button, "The tooltip");
          ToolTip.SetShowDelay(button, 50);
-         stage.ShowWindowWith(button);
-         stage.Do("The mouse rests on the button", () =>
+         context.ShowWindow(button);
+         context.RunStep("The mouse hovers over the button", () =>
          {
-            stage.Person.MoveMouseTo(button);
-            stage.Person.Wait();
+            context.User.MoveMouseTo(button);
+            context.User.Wait();
          });
-         stage.Record($"the tooltip is {(ToolTip.GetIsOpen(button) ? "open" : "closed")}");
-         stage.Do("The person clicks the button", () => stage.Person.Click(button));
-         stage.Record($"the tooltip is {(ToolTip.GetIsOpen(button) ? "open" : "closed")}");
+         context.Record($"the tooltip is {(ToolTip.GetIsOpen(button) ? "open" : "closed")}");
+         context.RunStep("The user clicks the button", () => context.User.Click(button));
+         context.Record($"the tooltip is {(ToolTip.GetIsOpen(button) ? "open" : "closed")}");
       })
    ];
 }

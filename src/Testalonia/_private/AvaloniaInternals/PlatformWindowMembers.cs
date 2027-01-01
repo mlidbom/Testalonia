@@ -18,12 +18,12 @@ sealed class PlatformWindowMembers
    ///<summary>The callback that the platform invokes when it has activated the window. The callback makes the window the active one in Avalonia.</summary>
    public Action? GetActivated(IWindowBaseImpl window) => (Action?)_activated.GetValue(window);
 
-   public void SetActivated(IWindowBaseImpl window, Action? activated) => _activated.SetValue(window, activated);
+   public void SetActivated(IWindowBaseImpl window, Action? onActivated) => _activated.SetValue(window, onActivated);
 
    ///<summary>The callback that the platform invokes when it has deactivated the window.</summary>
    public Action? GetDeactivated(IWindowBaseImpl window) => (Action?)_deactivated.GetValue(window);
 
-   public void SetDeactivated(IWindowBaseImpl window, Action? deactivated) => _deactivated.SetValue(window, deactivated);
+   public void SetDeactivated(IWindowBaseImpl window, Action? onDeactivated) => _deactivated.SetValue(window, onDeactivated);
 
    ///<summary>The callback that the platform invokes when the user has clicked the close button. Returns true when the application cancels the closing. Otherwise, Avalonia closes the window.</summary>
    public Func<WindowCloseReason, bool> GetClosing(IWindowImpl window) => (Func<WindowCloseReason, bool>)_closing.GetValue(window)!;
@@ -33,11 +33,11 @@ sealed class PlatformWindowMembers
 
    public void SetLastSetState(IWindowImpl window, WindowState state) => _windowState.SetValue(window, state);
 
-   static PropertyInfo Find(Type platformWindow, string name, Type type)
+   static PropertyInfo Find(Type platformWindowType, string name, Type propertyType)
    {
-      var property = platformWindow.GetProperty(name);
-      return property is not null && property.PropertyType == type && property is { CanRead: true, CanWrite: true }
+      var property = platformWindowType.GetProperty(name);
+      return property is not null && property.PropertyType == propertyType && property is { CanRead: true, CanWrite: true }
                 ? property
-                : throw MissingMember.CreateException($"the read-write property {platformWindow.Name}.{name} of type {type}");
+                : throw MissingMember.CreateException($"the read-write property {platformWindowType.Name}.{name} of type {propertyType}");
    }
 }

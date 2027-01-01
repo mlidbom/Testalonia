@@ -24,13 +24,13 @@ public class When_all_windows_are_closed : DesktopSpecification
       Invoking(() => Keyboard.Release(PhysicalKey.ControlLeft)).Must().Throw<InvalidOperationException>();
    }
 
-   [XF] public void it_throws_when_the_application_refuses()
+   [XF] public void it_throws_when_the_application_cancels_the_closing()
    {
       var window = Show("Stubborn");
-      Desktop.Run(() => window.Closing += Refuse);
+      Desktop.Run(() => window.Closing += CancelClosing);
       Invoking(() => Desktop.CloseAllWindows()).Must().Throw<InvalidOperationException>().Which.Message.Must().Contain("Stubborn");
-      Desktop.Run(() => window.Closing -= Refuse);
+      Desktop.Run(() => window.Closing -= CancelClosing);
 
-      static void Refuse(object? sender, WindowClosingEventArgs closing) => closing.Cancel = true;
+      static void CancelClosing(object? sender, WindowClosingEventArgs closing) => closing.Cancel = true;
    }
 }

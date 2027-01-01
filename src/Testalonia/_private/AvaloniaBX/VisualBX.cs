@@ -12,10 +12,10 @@ static class VisualBX
       public Rect LocalBounds => new(@this.Bounds.Size);
 
       ///<summary>The part that no ancestor clips, such as a list in which the visual is partly scrolled out of view. In the visual's own coordinates.</summary>
-      public Rect VisiblePart =>
+      public Rect VisibleBounds =>
          @this.GetVisualAncestors()
               .Where(it => it.ClipToBounds || it is TopLevel)
-              .Aggregate(@this.LocalBounds, (visible, clipping) => clipping.TransformToVisual(@this) is {} transform ? visible.Intersect(clipping.LocalBounds.TransformToAABB(transform)) : visible);
+              .Aggregate(@this.LocalBounds, (visibleBounds, ancestor) => ancestor.TransformToVisual(@this) is {} transform ? visibleBounds.Intersect(ancestor.LocalBounds.TransformToAABB(transform)) : visibleBounds);
 
       public IEnumerable<TextBlock> VisibleTextBlocks => @this.GetVisualDescendants().OfType<TextBlock>().Where(it => it.IsEffectivelyVisible);
 

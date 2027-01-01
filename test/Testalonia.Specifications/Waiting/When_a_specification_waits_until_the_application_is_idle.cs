@@ -21,23 +21,23 @@ public class When_a_specification_waits_until_the_application_is_idle : DesktopS
       Read(() => _button.Bounds.Width).Must().Be(100.0);
    }
 
-   [XF] public void it_is_drawn_too()
+   [XF] public void it_is_rendered_too()
    {
-      var drawing = ShowControl("A drawing", () => new DrawingCounter());
+      var counter = ShowControl("Render counter", () => new RenderCounter());
       Desktop.WaitUntilIdle();
-      var before = Read(() => drawing.Drawings);
-      Desktop.Run(drawing.InvalidateVisual);
+      var initialRenderCount = Read(() => counter.RenderCount);
+      Desktop.Run(counter.InvalidateVisual);
       Desktop.WaitUntilIdle();
-      Read(() => drawing.Drawings).Must().Be(before + 1);
+      Read(() => counter.RenderCount).Must().Be(initialRenderCount + 1);
    }
 
    [XF] public void what_the_application_does_later_because_of_what_it_does_later_is_done_too()
    {
-      Desktop.Run(() => DoLater(() => DoLater(() => DoLater(AddButton))));
+      Desktop.Run(() => PostInBackground(() => PostInBackground(() => PostInBackground(AddButton))));
       Desktop.WaitUntilIdle();
       Read(() => _button.Bounds.Width).Must().Be(100.0);
 
-      static void DoLater(Action action) => Dispatcher.UIThread.Post(action, DispatcherPriority.Background);
+      static void PostInBackground(Action action) => Dispatcher.UIThread.Post(action, DispatcherPriority.Background);
    }
 
    [XF] public void what_the_application_throws_meanwhile_is_thrown() => Desktop.Run(() =>
@@ -46,10 +46,10 @@ public class When_a_specification_waits_until_the_application_is_idle : DesktopS
       Invoking(() => Desktop.WaitUntilIdle()).Must().Throw<NotSupportedException>();
    });
 
-   sealed class DrawingCounter : Control
+   sealed class RenderCounter : Control
    {
-      public int Drawings { get; private set; }
+      public int RenderCount { get; private set; }
 
-      public override void Render(DrawingContext context) => Drawings++;
+      public override void Render(DrawingContext context) => RenderCount++;
    }
 }

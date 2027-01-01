@@ -8,12 +8,12 @@ using static Compze.Must.MustActions;
 namespace Testalonia.Specifications.WindowFrames;
 
 ///<summary>The scenarios that are recorded on Windows specify the effects of the title bar buttons.</summary>
-public class When_a_person_uses_the_frame_of_a_window : DesktopSpecification
+public class When_a_user_uses_the_frame_of_a_window : DesktopSpecification
 {
    readonly Window _window;
    readonly IWindowFrame _frame;
 
-   public When_a_person_uses_the_frame_of_a_window()
+   public When_a_user_uses_the_frame_of_a_window()
    {
       _window = Show("A window");
       _frame = Desktop.GetFrame(_window);
@@ -78,19 +78,19 @@ public class When_a_person_uses_the_frame_of_a_window : DesktopSpecification
 
    [XF] public void work_that_the_application_posts_while_the_window_is_maximized_finds_it_maximized()
    {
-      List<(WindowState State, Size Size)> found = [];
-      Desktop.Run(() => _window.PositionChanged += (_, _) => Dispatcher.UIThread.Post(() => found.Add((_window.WindowState, _window.ClientSize)), DispatcherPriority.Background));
+      List<(WindowState State, Size Size)> observedStates = [];
+      Desktop.Run(() => _window.PositionChanged += (_, _) => Dispatcher.UIThread.Post(() => observedStates.Add((_window.WindowState, _window.ClientSize)), DispatcherPriority.Background));
       _frame.ClickMaximizeButton();
-      found.Must().SequenceEqual([(WindowState.Maximized, new Size(1920, 1257))]);
+      observedStates.Must().SequenceEqual([(WindowState.Maximized, new Size(1920, 1257))]);
    }
 
    [XF] public void the_window_can_be_snapped_to_either_half_of_the_screen()
    {
       _frame.SnapToLeftHalf();
-      var left = Read(() => (_window.Position.X, _window.ClientSize.Width));
+      var leftHalf = Read(() => (_window.Position.X, _window.ClientSize.Width));
       _frame.SnapToRightHalf();
-      var right = Read(() => (_window.Position.X, _window.ClientSize.Width));
-      (left, right).Must().Be(((-8, 960.0), (952, 960.0)));
+      var rightHalf = Read(() => (_window.Position.X, _window.ClientSize.Width));
+      (leftHalf, rightHalf).Must().Be(((-8, 960.0), (952, 960.0)));
    }
 
    [XF] public void a_snapped_window_that_is_then_moved_is_shown_again_where_it_was_moved_to()

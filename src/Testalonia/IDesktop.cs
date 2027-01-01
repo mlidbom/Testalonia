@@ -35,7 +35,7 @@ public interface IDesktop
    ///</summary>
    ///<param name="buildApplication">
    /// Configures the application, without a windowing subsystem: <c>() => AppBuilder.Configure&lt;App>().UseSkia()</c>.<br/>
-   /// Without a rendering subsystem, such as Skia, nothing is rendered, and no pictures can be captured.
+   /// Without a rendering subsystem, such as Skia, nothing is rendered, and no screenshots can be captured.
    ///</param>
    ///<param name="options">The options of the desktop. The default options when null.</param>
    ///<exception cref="InvalidOperationException"><see cref="Start"/> has already been called in this process.</exception>
@@ -109,7 +109,7 @@ public interface IDesktop
    ///<param name="getDetails">Returns details for the message of the <see cref="TimeoutException"/>, such as the state that the condition depends on. Called on the UI thread after the timeout.</param>
    ///<exception cref="TimeoutException">
    /// <paramref name="condition"/> did not return true within the timeout. The message contains <paramref name="description"/>, the details, the windows that are shown,<br/>
-   /// and the path of a picture of the desktop, if the application has a rendering subsystem.
+   /// and the path of a screenshot of the desktop, if the application has a rendering subsystem.
    ///</exception>
    ///<exception cref="Exception">
    /// An exception that <paramref name="condition"/> or <paramref name="getDetails"/> throws, or an unhandled exception that the application throws on the UI thread during this call, or threw since the previous one.
@@ -134,33 +134,33 @@ public interface IDesktop
    void Run(Action action);
 
    ///<summary>
-   /// Captures a picture of all windows and popups that are on the screen, cropped to the area that they occupy.<br/>
-   /// The picture does not contain title bars. An outline marks the edges of each window.
+   /// Captures a screenshot of all windows and popups that are on the screen, cropped to the area that they occupy.<br/>
+   /// The screenshot does not contain title bars. An outline marks the edges of each window.
    ///</summary>
-   ///<returns>The picture, which the caller must dispose.</returns>
+   ///<returns>The screenshot, which the caller must dispose.</returns>
    ///<exception cref="InvalidOperationException">The application is configured without a rendering subsystem, such as Skia.</exception>
-   Bitmap CapturePicture();
+   Bitmap CaptureScreenshot();
 
-   ///<summary>Captures a picture of <paramref name="window"/> and its open popups. If a popup extends beyond the window, the picture is larger than the window.</summary>
-   ///<returns>The picture, which the caller must dispose.</returns>
+   ///<summary>Captures a screenshot of <paramref name="window"/> and its open popups. If a popup extends beyond the window, the screenshot is larger than the window.</summary>
+   ///<returns>The screenshot, which the caller must dispose.</returns>
    ///<exception cref="InvalidOperationException">The application is configured without a rendering subsystem, such as Skia, or the window is not shown, or it or its owner is minimized.</exception>
-   Bitmap CapturePicture(Window window);
+   Bitmap CaptureScreenshot(Window window);
 
    ///<summary>
-   /// Saves the picture that <see cref="CapturePicture()"/> returns as <c><paramref name="name"/>.png</c> in <see cref="DesktopOptions.PicturesFolder"/>. Overwrites an existing file.<br/>
+   /// Saves the screenshot that <see cref="CaptureScreenshot()"/> returns as <c><paramref name="name"/>.png</c> in <see cref="DesktopOptions.ScreenshotsFolder"/>. Overwrites an existing file.<br/>
    /// Replaces characters that a file name cannot contain, and truncates a long name.
    ///</summary>
    ///<returns>The full path of the file.</returns>
-   ///<exception cref="InvalidOperationException">The picture cannot be captured, for the reasons documented for <see cref="CapturePicture()"/>.</exception>
-   string SavePicture(string name);
+   ///<exception cref="InvalidOperationException">The screenshot cannot be captured, for the reasons documented for <see cref="CaptureScreenshot()"/>.</exception>
+   string SaveScreenshot(string name);
 
    ///<summary>
-   /// Saves the picture that <see cref="CapturePicture(Window)"/> returns as <c><paramref name="name"/>.png</c> in <see cref="DesktopOptions.PicturesFolder"/>. Overwrites an existing file.<br/>
+   /// Saves the screenshot that <see cref="CaptureScreenshot(Window)"/> returns as <c><paramref name="name"/>.png</c> in <see cref="DesktopOptions.ScreenshotsFolder"/>. Overwrites an existing file.<br/>
    /// Replaces characters that a file name cannot contain, and truncates a long name.
    ///</summary>
    ///<returns>The full path of the file.</returns>
-   ///<exception cref="InvalidOperationException">The picture cannot be captured, for the reasons documented for <see cref="CapturePicture(Window)"/>.</exception>
-   string SavePicture(Window window, string name);
+   ///<exception cref="InvalidOperationException">The screenshot cannot be captured, for the reasons documented for <see cref="CaptureScreenshot(Window)"/>.</exception>
+   string SaveScreenshot(Window window, string name);
 
    ///<summary>Closes all windows, and releases the mouse buttons and keys that are held down. Intended for the cleanup after a test.</summary>
    ///<exception cref="InvalidOperationException">A window is still shown, for example because the application has cancelled its closing.</exception>

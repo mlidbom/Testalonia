@@ -11,7 +11,7 @@ sealed class ShownControls<TControl>(IEnumerable<TopLevel> topLevels) where TCon
 
    public bool IsEmpty => _controls.Count == 0;
 
-   public IReadOnlyList<TControl> GetKnownBy(string text) => [.._controls.Where(it => it.IsKnownBy(text)).Select(it => it.Control)];
+   public IReadOnlyList<TControl> FindMatches(string text) => [.._controls.Where(it => it.IsMatch(text)).Select(it => it.Control)];
 
    ///<summary>Lists the texts that identify the controls, for an exception message. Lists only the first 50, followed by the number of the others.</summary>
    public string DescribeTexts()
@@ -22,7 +22,7 @@ sealed class ShownControls<TControl>(IEnumerable<TopLevel> topLevels) where TCon
       {
          const int maxTexts = 50;
          var texts = _controls.Select(it => it.Text).OfType<string>().ToList();
-         foreach(var text in texts.Take(maxTexts)) yield return $"\"{text.Shorten()}\"";
+         foreach(var text in texts.Take(maxTexts)) yield return $"\"{text.Truncate()}\"";
          if(texts.Count > maxTexts) yield return $"{texts.Count - maxTexts} more";
          if(texts.Count < _controls.Count) yield return $"{_controls.Count - texts.Count} without text";
       }
@@ -31,8 +31,8 @@ sealed class ShownControls<TControl>(IEnumerable<TopLevel> topLevels) where TCon
    ///<summary>Includes <paramref name="topLevel"/> itself, if it is a <typeparamref name="TControl"/>.</summary>
    static IEnumerable<ShownControl<TControl>> GetAll(TopLevel topLevel)
    {
-      var shown = topLevel.GetSelfAndVisualDescendants().Where(it => it.IsEffectivelyVisible).ToList();
-      var textBlocks = shown.OfType<TextBlock>().ToLookup(it => it.FindAncestorOfType<TControl>(includeSelf: true));
-      return shown.OfType<TControl>().Select(it => new ShownControl<TControl>(it, textBlocks[it]));
+      var visibleVisuals = topLevel.GetSelfAndVisualDescendants().Where(it => it.IsEffectivelyVisible).ToList();
+      var textBlocks = visibleVisuals.OfType<TextBlock>().ToLookup(it => it.FindAncestorOfType<TControl>(includeSelf: true));
+      return visibleVisuals.OfType<TControl>().Select(it => new ShownControl<TControl>(it, textBlocks[it]));
    }
 }

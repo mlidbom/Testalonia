@@ -21,7 +21,7 @@ sealed class ShownMenu(IDesktop desktop, OpenPopups popups, string name, Control
    public IReadOnlyList<IMenuItem> Items => Snapshots;
 
    ///<summary>The open menu. When several are open, the one that was opened last. Null when none is open.</summary>
-   public static ShownMenu? FindOpen(IDesktop desktop, OpenPopups popups) =>
+   public static ShownMenu? FindOpenMenu(IDesktop desktop, OpenPopups popups) =>
       popups.All.Select(it => it.Root.GetVisualDescendants().OfType<MenuBase>().FirstOrDefault()).LastOrDefault(it => it is not null) is {} menu
          ? new ShownMenu(desktop, popups, "the open menu", menu)
          : null;
@@ -56,11 +56,11 @@ sealed class ShownMenu(IDesktop desktop, OpenPopups popups, string name, Control
       return items.Where(it => it.Text == text).ToList() switch
       {
          [{ IsEnabled: true } item] => item.Control,
-         [_]                        => throw Impossible($"The item \"{text}\" of {name} is disabled."),
-         []                         => throw Impossible($"{name.Capitalize()} has no item \"{text}\"."),
-         _                          => throw Impossible($"{name.Capitalize()} has several items \"{text}\".", $" To choose one of them, click its {nameof(IMenuItem)}.{nameof(IMenuItem.Control)}.")
+         [_]                        => throw CreateImpossibleUserActionException($"The item \"{text}\" of {name} is disabled."),
+         []                         => throw CreateImpossibleUserActionException($"{name.Capitalize()} has no item \"{text}\"."),
+         _                          => throw CreateImpossibleUserActionException($"{name.Capitalize()} has several items \"{text}\".", $" To choose one of them, click its {nameof(IMenuItem)}.{nameof(IMenuItem.Control)}.")
       };
 
-      ImpossibleUserActionException Impossible(string reason, string advice = "") => new($"{reason} Items shown: {(items.Count == 0 ? "none" : string.Join(", ", items.Select(it => it.Describe())))}.{advice}");
+      ImpossibleUserActionException CreateImpossibleUserActionException(string reason, string advice = "") => new($"{reason} Items shown: {(items.Count == 0 ? "none" : string.Join(", ", items.Select(it => it.Describe())))}.{advice}");
    }
 }

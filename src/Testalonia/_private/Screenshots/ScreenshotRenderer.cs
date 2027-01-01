@@ -1,0 +1,64 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Testalonia._private.AvaloniaBX.ControlsBX;
+using Testalonia._private.TopLevels;
+using Testalonia._private.Windows;
+
+namespace Testalonia._private.Screenshots;
+
+///<summary>Renders windows and popups into one screenshot, at their positions on the screen. Avalonia's headless platform renders each of them separately.</summary>
+sealed class ScreenshotRenderer(WindowManager windows, TopLevelStack topLevels)
+{
+   static readonly IBrush Background = new SolidColorBrush(Color.FromRgb(0x30, 0x30, 0x30)).ToImmutable();
+   static readonly IPen WindowOutline = new Pen(Brushes.DimGray).ToImmutable();
+
+   public Bitmap RenderDesktop()
+   {
+      var shownTopLevels = topLevels.TopLevelsBackToFront.ToList();
+      var area = shownTopLevels.Count == 0 ? new PixelRect(0, 0, 1, 1) : GetArea(shownTopLevels);
+      return Render(area, context =>
+      {
+         context.FillRectangle(Background, new Rect(area.Size.ToSize(1)));
+         foreach(var topLevel in shownTopLevels)
+         {
+            Draw(topLevel, context, area);
+            if(topLevel is Window) context.DrawRectangle(null, WindowOutline, GetBounds(topLevel, area));
+         }
+      });
+   }
+
+   public Bitmap RenderWindow(Window window)
+   {
+      if(windows.Find(window) is not { IsOnScreen: true }) throw new InvalidOperationException("The screenshot cannot be captured: the window is not shown, or it or its owner is minimized.");
+      var shownTopLevels = topLevels.GetWindowAndPopups(window).ToList();
+      if(shownTopLevels.Count == 1) return CaptureFrame(window);
+      var area = GetArea(shownTopLevels);
+      return Render(area, context => shownTopLevels.ForEach(it => Draw(it, context, area)));
+   }
+
+   static RenderTargetBitmap Render(PixelRect area, Action<DrawingContext> draw)
+   {
+#pragma warning disable CA2000 // The caller disposes the screenshot.
+      var screenshot = new RenderTargetBitmap(area.Size);
+#pragma warning restore CA2000
+      using var context = screenshot.CreateDrawingContext();
+      draw(context);
+      return screenshot;
+   }
+
+   static void Draw(TopLevel topLevel, DrawingContext context, PixelRect area)
+   {
+      using var frame = CaptureFrame(topLevel);
+      context.DrawImage(frame, GetBounds(topLevel, area));
+   }
+
+   static WriteableBitmap CaptureFrame(TopLevel topLevel) => topLevel.CaptureRenderedFrame() ?? throw new InvalidOperationException($"The screenshot cannot be captured: {topLevel.GetType().Name} has not rendered a frame.");
+
+   static PixelRect GetArea(IEnumerable<TopLevel> shownTopLevels) => shownTopLevels.Select(it => it.ScreenBounds).Aggregate((area, bounds) => area.Union(bounds));
+
+   ///<summary>The bounds of <paramref name="topLevel"/> in a screenshot of <paramref name="area"/>.</summary>
+   static Rect GetBounds(TopLevel topLevel, PixelRect area) => topLevel.ScreenBounds.Translate(new PixelVector(-area.X, -area.Y)).ToRect(1);
+}

@@ -10,13 +10,13 @@ namespace Testalonia._private.TopLevels;
 ///<summary>The windows and popups that are on the screen, in z-order.</summary>
 sealed class TopLevelStack(WindowManager windows, OpenPopups popups)
 {
-   public IEnumerable<TopLevel> FromBack => windows.ShownFromFront.Where(it => it.IsOnScreen).Reverse().SelectMany(it => GetWithPopups(it.Window));
+   public IEnumerable<TopLevel> TopLevelsBackToFront => windows.ShownWindowsFrontToBack.Where(it => it.IsOnScreen).Reverse().SelectMany(it => GetWindowAndPopups(it.Window));
 
    ///<summary>The frontmost window or popup that receives mouse input at <paramref name="position"/>. Null when there is none.</summary>
-   public TopLevel? FindInFront(PixelPoint position) => FromBack.LastOrDefault(it => TakesMouse(it) && it.ScreenBounds.Contains(position));
+   public TopLevel? HitTest(PixelPoint position) => TopLevelsBackToFront.LastOrDefault(it => CanReceiveMouseInput(it) && it.ScreenBounds.Contains(position));
 
    ///<summary><paramref name="window"/>, followed by the popups that are open over it, in the order in which they were opened.</summary>
-   public IEnumerable<TopLevel> GetWithPopups(Window window) => popups.GetOver(window).Select(it => it.Root).Prepend<TopLevel>(window);
+   public IEnumerable<TopLevel> GetWindowAndPopups(Window window) => popups.GetPopups(window).Select(it => it.Root).Prepend<TopLevel>(window);
 
-   static bool TakesMouse(TopLevel topLevel) => topLevel is not PopupRoot { Parent: Popup { IsHitTestVisible: false } } && topLevel.IsHitTestVisible;
+   static bool CanReceiveMouseInput(TopLevel topLevel) => topLevel is not PopupRoot { Parent: Popup { IsHitTestVisible: false } } && topLevel.IsHitTestVisible;
 }

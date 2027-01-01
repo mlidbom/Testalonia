@@ -7,9 +7,9 @@ namespace Testalonia.Specifications;
 ///<summary>A specification that uses a desktop. All specifications share one desktop, because a process can have only one. Each specification starts without windows.</summary>
 public abstract class DesktopSpecification : IDisposable
 {
-   protected static string PicturesFolder { get; } = Path.Combine(AppContext.BaseDirectory, "DesktopPictures", "Of the specifications");
+   protected static string ScreenshotsFolder { get; } = Path.Combine(AppContext.BaseDirectory, "DesktopScreenshots", "Specifications");
 
-   protected static IDesktop Desktop { get; } = IDesktop.Start(() => AppBuilder.Configure<ScenarioApplication>().UseSkia(), new DesktopOptions { PicturesFolder = PicturesFolder });
+   protected static IDesktop Desktop { get; } = IDesktop.Start(() => AppBuilder.Configure<ScenarioApplication>().UseSkia(), new DesktopOptions { ScreenshotsFolder = ScreenshotsFolder });
 
    ///<summary>
    /// With a static constructor, the desktop is started before the first specification runs. Without it, only the first use of <see cref="Desktop"/> starts it. If a specification<br/>

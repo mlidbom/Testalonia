@@ -7,8 +7,8 @@ namespace Testalonia;
 ///<remarks><see cref="Exception.InnerException"/> is the unhandled exception, or an <see cref="AggregateException"/> that contains all of them when the application threw several.</remarks>
 public sealed class EarlierUnhandledException : Exception
 {
-   ///<param name="thrown">The unhandled exceptions, at least one.</param>
-   internal EarlierUnhandledException(IReadOnlyList<Exception> thrown)
-      : base($"Before this call, the application threw {(thrown.Count == 1 ? $"an unhandled {thrown[0].GetType().Name}" : $"{thrown.Count} unhandled exceptions")} on the UI thread. This call was not executed and can be retried.",
-             thrown.Count == 1 ? thrown[0] : new AggregateException(thrown)) {}
+   ///<param name="unhandledExceptions">The unhandled exceptions, at least one.</param>
+   internal EarlierUnhandledException(IReadOnlyList<Exception> unhandledExceptions)
+      : base($"Before this call, the application threw {(unhandledExceptions.Count == 1 ? $"an unhandled {unhandledExceptions[0].GetType().Name}" : $"{unhandledExceptions.Count} unhandled exceptions")} on the UI thread. This call was not executed and can be retried.",
+             unhandledExceptions.Count == 1 ? unhandledExceptions[0] : new AggregateException(unhandledExceptions)) {}
 }

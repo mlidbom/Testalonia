@@ -10,8 +10,8 @@ sealed class Taskbar(WindowManager windows, UiThread uiThread)
    ///<summary>Clicks the taskbar button of <paramref name="window"/>.</summary>
    public void SwitchTo(Window window) => uiThread.RunUserAction(() =>
    {
-      if(windows.Find(window) is not { IsShown: true } managed) throw new ImpossibleUserActionException($"The user cannot switch to {window.Describe()}: the window is not shown.");
-      windows.Activate(managed);
-      if(window.WindowState == WindowState.Minimized) managed.Placement.Restore();
+      if(windows.Find(window) is not { IsShown: true } managedWindow) throw new ImpossibleUserActionException($"The user cannot switch to {window.Describe()}: the window is not shown.");
+      windows.Activate(managedWindow);
+      if(window.WindowState == WindowState.Minimized) managedWindow.Placement.Restore();
    });
 }

@@ -11,27 +11,27 @@ public abstract class ButtonsSpecification : DesktopSpecification
 {
    protected ButtonsSpecification()
    {
-      (Save, Other) = Read(() => (CreateButton("Save"), CreateButton("Other")));
-      Panel = ShowControl("Buttons", () => new StackPanel { Name = "Toolbar", HorizontalAlignment = HorizontalAlignment.Left, Children = { Save, Other } });
+      (SaveButton, OtherButton) = Read(() => (CreateButton("Save"), CreateButton("Other")));
+      Panel = ShowControl("Buttons", () => new StackPanel { Name = "Toolbar", HorizontalAlignment = HorizontalAlignment.Left, Children = { SaveButton, OtherButton } });
       Window = Read(() => (Window)TopLevel.GetTopLevel(Panel)!);
       Desktop.Run(() =>
       {
-         Save.Click += (_, _) => Clicks++;
-         Save.AddHandler(InputElement.PointerPressedEvent, (_, pressed) =>
+         SaveButton.Click += (_, _) => ClickCount++;
+         SaveButton.AddHandler(InputElement.PointerPressedEvent, (_, pressed) =>
          {
             LastPress = pressed;
-            LastPressPoint = pressed.GetPosition(Save);
+            LastPressPosition = pressed.GetPosition(SaveButton);
          }, RoutingStrategies.Tunnel);
       });
    }
 
    protected Window Window { get; }
    protected StackPanel Panel { get; }
-   protected Button Save { get; }
-   protected Button Other { get; }
-   protected int Clicks { get; private set; }
+   protected Button SaveButton { get; }
+   protected Button OtherButton { get; }
+   protected int ClickCount { get; private set; }
    protected PointerPressedEventArgs? LastPress { get; private set; }
-   protected Point LastPressPoint { get; private set; }
+   protected Point LastPressPosition { get; private set; }
 
    static Button CreateButton(string text) => new() { Content = text, Width = 100, Height = 40 };
 }

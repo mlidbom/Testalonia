@@ -9,5 +9,5 @@ unsafe struct TitleBarInfo
    public int Size;
    public Rectangle Bounds;
    public fixed uint States[6];
-   public Rectangle Itself, Reserved, MinimizeButton, MaximizeButton, HelpButton, CloseButton;
+   public Rectangle TitleBar, Reserved, MinimizeButton, MaximizeButton, HelpButton, CloseButton;
 }

@@ -8,14 +8,14 @@ using Testalonia.DesktopScenarios.Recorder.Win32;
 namespace Testalonia.DesktopScenarios.Recorder;
 
 ///<summary>Performs the user actions with the real mouse and keyboard, on the visible desktop.</summary>
-sealed class RealPerson : IPerson
+sealed class RealDesktopUser : IDesktopUser
 {
-   static readonly TimeSpan HardlyNoticeable = TimeSpan.FromMilliseconds(250);
-   static readonly TimeSpan BetweenPressAndRelease = TimeSpan.FromMilliseconds(30);
-   static readonly TimeSpan LongerThanDoubleClick = TimeSpan.FromMilliseconds(600);
+   static readonly TimeSpan ActionProcessingTime = TimeSpan.FromMilliseconds(250);
+   static readonly TimeSpan InputInterval = TimeSpan.FromMilliseconds(30);
+   static readonly TimeSpan MinimumClickInterval = TimeSpan.FromMilliseconds(600);
 
    ///<summary>The time of the last click, from <see cref="Stopwatch.GetTimestamp"/>.</summary>
-   static long _lastClick;
+   static long _lastClickTimestamp;
 
    public void ClickCloseButton(Window window) => ClickTitleBar(window, it => it.CloseButton);
    public void ClickMinimizeButton(Window window) => ClickTitleBar(window, it => it.MinimizeButton);
@@ -29,13 +29,13 @@ sealed class RealPerson : IPerson
 
    public void SnapToRightHalf(Window window)
    {
-      SendBoth(Input.FromKey(VirtualKeys.Windows, KeyboardInputFlags.KeyDown), Input.FromKey(VirtualKeys.ArrowRight, KeyboardInputFlags.KeyDown));
-      SendBoth(Input.FromKey(VirtualKeys.ArrowRight, KeyboardInputFlags.KeyUp), Input.FromKey(VirtualKeys.Windows, KeyboardInputFlags.KeyUp));
+      SendInputs(Input.FromKey(VirtualKeys.Windows, KeyboardInputFlags.KeyDown), Input.FromKey(VirtualKeys.ArrowRight, KeyboardInputFlags.KeyDown));
+      SendInputs(Input.FromKey(VirtualKeys.ArrowRight, KeyboardInputFlags.KeyUp), Input.FromKey(VirtualKeys.Windows, KeyboardInputFlags.KeyUp));
    }
 
    public void SwitchTo(Window window)
    {
-      if(!User32.SetForegroundWindow(GetHandle(window))) throw new InvalidOperationException($"Windows refused to bring {window.Title} to the front.");
+      if(!User32.SetForegroundWindow(GetHandle(window))) throw new InvalidOperationException($"Windows did not bring {window.Title} to the front.");
    }
 
    public void Click(Control control, MouseButton button = MouseButton.Left, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () =>
@@ -44,7 +44,7 @@ sealed class RealPerson : IPerson
       Click(button);
    });
 
-   public void ClickWhereItIs(Control control) => Click(control);
+   public void ClickControlPosition(Control control) => Click(control);
 
    public void ClickAt(PixelPoint position)
    {
@@ -52,31 +52,31 @@ sealed class RealPerson : IPerson
       Click(MouseButton.Left);
    }
 
-   public void TryTo(Action action) => action();
+   public void AttemptImpossibleAction(Action action) => action();
 
    public void MoveMouseTo(Control control) => MoveMouseTo(control.PointToScreen(new Rect(control.Bounds.Size).Center));
 
    public void Press(PhysicalKey key)
    {
       var virtualKey = VirtualKeys.Get(key);
-      SendBoth(Input.FromKey(virtualKey, KeyboardInputFlags.KeyDown), Input.FromKey(virtualKey, KeyboardInputFlags.KeyUp));
+      SendInputs(Input.FromKey(virtualKey, KeyboardInputFlags.KeyDown), Input.FromKey(virtualKey, KeyboardInputFlags.KeyUp));
    }
 
-   public void Wait() => Pump(HardlyNoticeable);
+   public void Wait() => Pump(ActionProcessingTime);
 
    static void Click(MouseButton button)
    {
-      var sinceLastClick = Stopwatch.GetElapsedTime(_lastClick);
-      if(sinceLastClick < LongerThanDoubleClick) Pump(LongerThanDoubleClick - sinceLastClick); // Otherwise, Windows can interpret two clicks as a double-click.
+      var elapsed = Stopwatch.GetElapsedTime(_lastClickTimestamp);
+      if(elapsed < MinimumClickInterval) Pump(MinimumClickInterval - elapsed); // Otherwise, Windows can interpret two clicks as a double-click.
       var (press, release) = button == MouseButton.Left ? (MouseInputFlags.LeftDown, MouseInputFlags.LeftUp) : (MouseInputFlags.RightDown, MouseInputFlags.RightUp);
-      SendBoth(Input.FromMouse(press), Input.FromMouse(release));
-      _lastClick = Stopwatch.GetTimestamp();
+      SendInputs(Input.FromMouse(press), Input.FromMouse(release));
+      _lastClickTimestamp = Stopwatch.GetTimestamp();
    }
 
    static void MoveMouseTo(PixelPoint position)
    {
       User32.SetCursorPosition(position);
-      Pump(BetweenPressAndRelease);
+      Pump(InputInterval);
    }
 
    static void ClickTitleBar(Window window, Func<TitleBarInfo, Rectangle> getButton)
@@ -102,19 +102,19 @@ sealed class RealPerson : IPerson
    static void SendKey(ushort virtualKey, KeyboardInputFlags flags)
    {
       User32.Send(Input.FromKey(virtualKey, flags));
-      Pump(BetweenPressAndRelease);
+      Pump(InputInterval);
    }
 
    ///<summary>Sends the input from another thread, because Windows runs its own message loop on the UI thread while a title bar button is pressed.</summary>
-   static void SendBoth(Input press, Input release)
+   static void SendInputs(Input first, Input second)
    {
       var frame = new DispatcherFrame();
       Task.Run(() =>
       {
-         User32.Send(press);
-         Thread.Sleep(BetweenPressAndRelease);
-         User32.Send(release);
-         Thread.Sleep(BetweenPressAndRelease);
+         User32.Send(first);
+         Thread.Sleep(InputInterval);
+         User32.Send(second);
+         Thread.Sleep(InputInterval);
          frame.Continue = false;
       });
       Dispatcher.UIThread.PushFrame(frame);

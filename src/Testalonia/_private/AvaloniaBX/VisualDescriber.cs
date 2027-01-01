@@ -25,20 +25,20 @@ static class VisualDescriber
    static string DescribeControl(Control control)
    {
       var type = control.GetType().Name;
-      if(GetText(control) is { Length: > 0 } text) return $"the {type} \"{text.Shorten()}\"";
+      if(GetText(control) is { Length: > 0 } text) return $"the {type} \"{text.Truncate()}\"";
       return string.IsNullOrEmpty(control.Name) ? $"a {type}" : $"the {type} named {control.Name}";
    }
 
-   static string? GetText(Control control) => GetOwnText(control) ?? AutomationProperties.GetName(control) ?? GetTextOfContent(control);
+   static string? GetText(Control control) => GetOwnText(control) ?? AutomationProperties.GetName(control) ?? GetContentText(control);
 
    static string? GetOwnText(Control control) => control switch
    {
-      TextBlock textBlock                              => textBlock.ShownText,
-      HeaderedItemsControl { Header: string header }   => header.WithoutAccessKeyMarker(),
-      HeaderedContentControl { Header: string header } => header.WithoutAccessKeyMarker(),
-      ContentControl { Content: string content }       => content.WithoutAccessKeyMarker(),
+      TextBlock textBlock                              => textBlock.DisplayedText,
+      HeaderedItemsControl { Header: string header }   => header.RemoveAccessKeyMarker(),
+      HeaderedContentControl { Header: string header } => header.RemoveAccessKeyMarker(),
+      ContentControl { Content: string content }       => content.RemoveAccessKeyMarker(),
       _                                                => null
    };
 
-   static string? GetTextOfContent(Control control) => control is ContentControl or MenuItem ? control.VisibleTextBlocks.JoinShownTexts() : null;
+   static string? GetContentText(Control control) => control is ContentControl or MenuItem ? control.VisibleTextBlocks.JoinDisplayedTexts() : null;
 }

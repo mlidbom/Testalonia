@@ -5,7 +5,7 @@ using Testalonia._private.AvaloniaInternals;
 using Testalonia._private.Finding;
 using Testalonia._private.Input;
 using Testalonia._private.Menus;
-using Testalonia._private.Pictures;
+using Testalonia._private.Screenshots;
 using Testalonia._private.Popups;
 using Testalonia._private.Threading;
 using Testalonia._private.TopLevels;
@@ -21,13 +21,13 @@ sealed class Desktop : IDesktop
    readonly Taskbar _taskbar;
    readonly MouseInput _mouseInput;
    readonly ControlFinder _controlFinder;
-   readonly DesktopPictures _pictures;
+   readonly DesktopScreenshots _screenshots;
    readonly ConditionWaiter _waiter;
 
    ///<param name="uiThread">The UI thread of the application.</param>
-   ///<param name="picturesFolder">The folder in which pictures are saved.</param>
-   ///<param name="draws">Whether the application has a rendering subsystem, which pictures require.</param>
-   public Desktop(UiThread uiThread, string picturesFolder, bool draws)
+   ///<param name="screenshotsFolder">The folder in which screenshots are saved.</param>
+   ///<param name="hasRenderingSubsystem">Whether the application has a rendering subsystem, which screenshots require.</param>
+   public Desktop(UiThread uiThread, string screenshotsFolder, bool hasRenderingSubsystem)
    {
       _uiThread = uiThread;
       var platformWindowMembers = new PlatformWindowMembers();
@@ -39,9 +39,9 @@ sealed class Desktop : IDesktop
       KeyboardInput = new KeyboardInput(uiThread, WindowManager);
       _mouseInput = new MouseInput(uiThread, _topLevels, KeyboardInput, DoubleClickSettings.Install());
       Keyboard = new Keyboard(uiThread, KeyboardInput);
-      Mouse = new Mouse(uiThread, _mouseInput, KeyboardInput, new MouseTargetFinder(WindowManager, Popups, _topLevels, new LightDismissLayer()), WindowManager);
-      _pictures = new DesktopPictures(new Painter(WindowManager, _topLevels), uiThread, picturesFolder, isAvailable: draws);
-      _waiter = new ConditionWaiter(uiThread, WindowManager, _pictures);
+      Mouse = new Mouse(uiThread, _mouseInput, KeyboardInput, new MouseTargetFinder(WindowManager, Popups, _topLevels, new LightDismissLayerType()), WindowManager);
+      _screenshots = new DesktopScreenshots(new ScreenshotRenderer(WindowManager, _topLevels), uiThread, screenshotsFolder, isAvailable: hasRenderingSubsystem);
+      _waiter = new ConditionWaiter(uiThread, WindowManager, _screenshots);
    }
 
    public WindowManager WindowManager { get; }
@@ -54,42 +54,42 @@ sealed class Desktop : IDesktop
 
    public IKeyboard Keyboard { get; }
 
-   public IReadOnlyList<Window> Windows => Run<IReadOnlyList<Window>>(() => [..WindowManager.ShownFromFront.Select(it => it.Window)]);
+   public IReadOnlyList<Window> Windows => Run<IReadOnlyList<Window>>(() => [..WindowManager.ShownWindowsFrontToBack.Select(it => it.Window)]);
 
-   public IReadOnlyList<TopLevel> TopLevels => Run<IReadOnlyList<TopLevel>>(() => [.._topLevels.FromBack.Reverse()]);
+   public IReadOnlyList<TopLevel> TopLevels => Run<IReadOnlyList<TopLevel>>(() => [.._topLevels.TopLevelsBackToFront.Reverse()]);
 
-   public Window? ActiveWindow => Run(() => WindowManager.Active?.Window);
+   public Window? ActiveWindow => Run(() => WindowManager.ActiveWindow?.Window);
 
    public IWindowFrame GetFrame(Window window) => new WindowFrame(window, WindowManager, _uiThread);
 
    public void SwitchTo(Window window) => _taskbar.SwitchTo(window);
 
-   public TControl Find<TControl>(string text, Window? window = null) where TControl : Control => _uiThread.SettleAndRun(() => _controlFinder.Find<TControl>(text, window));
+   public TControl Find<TControl>(string text, Window? window = null) where TControl : Control => _uiThread.RunWhenIdle(() => _controlFinder.Find<TControl>(text, window));
 
-   public IMenu GetOpenMenu() => _uiThread.SettleAndRun(() => ShownMenu.FindOpen(this, Popups) ?? throw new ImpossibleUserActionException("No menu is open."));
+   public IMenu GetOpenMenu() => _uiThread.RunWhenIdle(() => ShownMenu.FindOpenMenu(this, Popups) ?? throw new ImpossibleUserActionException("No menu is open."));
 
    public IMenu GetMenu(Menu menu) => new ShownMenu(this, Popups, "the menu", menu);
 
    public void WaitUntil(Func<bool> condition, string description, TimeSpan? timeout = null, Func<string>? getDetails = null) => _waiter.WaitUntil(condition, description, timeout, getDetails);
 
-   public void WaitUntilIdle() => _uiThread.RunWait(_uiThread.Settle);
+   public void WaitUntilIdle() => _uiThread.RunWait(_uiThread.RunUntilIdle);
 
    public TResult Run<TResult>(Func<TResult> function) => _uiThread.Run(function);
 
    public void Run(Action action) => _uiThread.Run(action);
 
-   public Bitmap CapturePicture() => _pictures.Capture();
+   public Bitmap CaptureScreenshot() => _screenshots.Capture();
 
-   public Bitmap CapturePicture(Window window) => _pictures.Capture(window);
+   public Bitmap CaptureScreenshot(Window window) => _screenshots.Capture(window);
 
-   public string SavePicture(string name) => _pictures.Save(name);
+   public string SaveScreenshot(string name) => _screenshots.Save(name);
 
-   public string SavePicture(Window window, string name) => _pictures.Save(window, name);
+   public string SaveScreenshot(Window window, string name) => _screenshots.Save(window, name);
 
    public void CloseAllWindows() => Run(() =>
    {
       WindowManager.CloseAll();
-      _uiThread.Settle();
+      _uiThread.RunUntilIdle();
       _mouseInput.Reset();
       KeyboardInput.Reset();
       ThrowIfAnyWindowIsShown();
@@ -97,7 +97,7 @@ sealed class Desktop : IDesktop
 
    void ThrowIfAnyWindowIsShown()
    {
-      var shown = WindowManager.ShownFromFront.Select(it => it.Window.Describe()).ToList();
-      if(shown.Count > 0) throw new InvalidOperationException($"Not all windows were closed. Still shown: {string.Join(", ", shown)}. The application cancelled the closing of a window, or showed a window while the windows were closed.");
+      var shownWindows = WindowManager.ShownWindowsFrontToBack.Select(it => it.Window.Describe()).ToList();
+      if(shownWindows.Count > 0) throw new InvalidOperationException($"Not all windows were closed. Still shown: {string.Join(", ", shownWindows)}. The application cancelled the closing of a window, or showed a window while the windows were closed.");
    }
 }

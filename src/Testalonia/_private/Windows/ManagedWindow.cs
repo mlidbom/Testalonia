@@ -52,10 +52,10 @@ sealed class ManagedWindow
    {
       get
       {
-         Window? blocking = null;
+         Window? blockingDialog = null;
          var window = Window;
-         while(window.OwnedWindows.FirstOrDefault(it => it is { IsDialog: true, IsVisible: true }) is {} dialog) blocking = window = dialog;
-         return blocking;
+         while(window.OwnedWindows.FirstOrDefault(it => it is { IsDialog: true, IsVisible: true }) is {} dialog) blockingDialog = window = dialog;
+         return blockingDialog;
       }
    }
 

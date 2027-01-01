@@ -13,7 +13,7 @@ public class When_popups_are_open : DesktopSpecification
    {
       _window = Show("A window", () => new Button { Content = "Save" });
       Desktop.Run(() => ToolTip.SetTip((Button)_window.Content!, "Saves the document"));
-      Mouse.RestOn(Read(() => (Button)_window.Content!));
+      Mouse.Hover(Read(() => (Button)_window.Content!));
    }
 
    [XF] public void they_are_on_the_screen_in_front_of_their_window() =>

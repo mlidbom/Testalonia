@@ -11,11 +11,11 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
 {
    readonly WindowZOrder _zOrder = new();
 
-   public IEnumerable<ManagedWindow> ShownFromFront => _zOrder.ShownFromFront;
+   public IEnumerable<ManagedWindow> ShownWindowsFrontToBack => _zOrder.ShownWindowsFrontToBack;
 
-   public ManagedWindow? Active => _zOrder.FromFront.FirstOrDefault(it => it.IsShown && it.Window.IsActive);
+   public ManagedWindow? ActiveWindow => _zOrder.WindowsFrontToBack.FirstOrDefault(it => it.IsShown && it.Window.IsActive);
 
-   public ManagedWindow? Find(TopLevel? window) => _zOrder.FromFront.SingleOrDefault(it => it.Window == window);
+   public ManagedWindow? Find(TopLevel? window) => _zOrder.WindowsFrontToBack.SingleOrDefault(it => it.Window == window);
 
    ///<summary>Activates <paramref name="window"/> and brings it to the front. Deactivates the previously active window first.</summary>
    public void Activate(ManagedWindow window)
@@ -27,28 +27,28 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
    void MakeActive(ManagedWindow window)
    {
       if(window.Window.IsActive) return;
-      foreach(var active in _zOrder.FromFront.Where(it => it.Window.IsActive).ToList()) active.Deactivate();
+      foreach(var activeWindow in _zOrder.WindowsFrontToBack.Where(it => it.Window.IsActive).ToList()) activeWindow.Deactivate();
       window.Activate();
    }
 
    ///<summary>Called when the headless platform has activated the window, which it does asynchronously after the application has shown or activated the window.</summary>
    void OnPlatformActivated(ManagedWindow window)
    {
-      var isTooLate = !window.IsShown || window.Window.IsActive;
-      if(!isTooLate) Activate(window);
+      var isObsolete = !window.IsShown || window.Window.IsActive;
+      if(!isObsolete) Activate(window);
    }
 
    ///<summary>Requests the application to close each window. The application can cancel the closing.</summary>
    public void CloseAll()
    {
-      foreach(var window in ShownFromFront.ToList())
+      foreach(var window in ShownWindowsFrontToBack.ToList())
          if(window.IsShown) window.Window.Close(); // The closing of an earlier window may have closed this one too.
    }
 
    ///<summary>Called when the application shows the window, for the first time or again.</summary>
    public void OnShowing(Window window)
    {
-      if(Find(window) is {} known) known.IsShownAgain = true;
+      if(Find(window) is {} managedWindow) managedWindow.IsShownAgain = true;
       else Manage(window);
    }
 
@@ -57,14 +57,14 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
    ///<summary>Subscribes to the events of the window instance, and not of its class, so that the handlers of the application are called first.</summary>
    void Manage(Window window)
    {
-      var managed = new ManagedWindow(window, platformWindowMembers, uiThread, OnPlatformActivated);
-      _zOrder.Raise(managed);
-      window.Opened += (_, _) => OnShown(managed);
-      window.Deactivated += (_, _) => OnDeactivated(managed);
+      var managedWindow = new ManagedWindow(window, platformWindowMembers, uiThread, OnPlatformActivated);
+      _zOrder.Raise(managedWindow);
+      window.Opened += (_, _) => OnShown(managedWindow);
+      window.Deactivated += (_, _) => OnDeactivated(managedWindow);
       window.PropertyChanged += (_, change) =>
       {
-         if(change.Property == Visual.IsVisibleProperty && !window.IsVisible) managed.Placement.OnHidden();
-         if(change.Property == Window.WindowStateProperty) OnStateChanged(managed, (WindowState)change.OldValue!, (WindowState)change.NewValue!);
+         if(change.Property == Visual.IsVisibleProperty && !window.IsVisible) managedWindow.Placement.OnHidden();
+         if(change.Property == Window.WindowStateProperty) OnStateChanged(managedWindow, (WindowState)change.OldValue!, (WindowState)change.NewValue!);
       };
    }
 
@@ -77,12 +77,12 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
       else if(window.Window.WindowState is var state and not WindowState.Normal) window.Placement.OnStateChanged(WindowState.Normal, state);
    }
 
-   void OnStateChanged(ManagedWindow window, WindowState before, WindowState after)
+   void OnStateChanged(ManagedWindow window, WindowState oldState, WindowState newState)
    {
       if(!window.IsShown) return;
-      if(after != WindowState.Minimized) Activate(window);
-      window.Placement.OnStateChanged(before, after);
-      if(Active is { IsOnScreen: false } && after == WindowState.Minimized) ActivateNextInFront();
+      if(newState != WindowState.Minimized) Activate(window);
+      window.Placement.OnStateChanged(oldState, newState);
+      if(ActiveWindow is { IsOnScreen: false } && newState == WindowState.Minimized) ActivateNextWindow();
    }
 
    ///<summary>Activates another window when the active window is closed or hidden, as Windows does: the owner of a closed window, or else the next window in z-order.</summary>
@@ -90,12 +90,12 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
    {
       if(window.IsShown) return;
       if(Find(window.Window.Owner as Window) is { IsOnScreen: true } owner) Activate(owner); // Avalonia sets Owner of a hidden window to null.
-      else ActivateNextInFront();
+      else ActivateNextWindow();
    }
 
-   void ActivateNextInFront()
+   void ActivateNextWindow()
    {
-      if(ShownFromFront.FirstOrDefault(it => it.IsOnScreen) is {} next) Activate(next);
-      else Active?.Deactivate();
+      if(ShownWindowsFrontToBack.FirstOrDefault(it => it.IsOnScreen) is {} nextWindow) Activate(nextWindow);
+      else ActiveWindow?.Deactivate();
    }
 }

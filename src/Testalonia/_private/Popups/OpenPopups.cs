@@ -13,7 +13,7 @@ sealed class OpenPopups(PlatformWindowMembers platformWindowMembers)
    public IReadOnlyList<OpenPopup> All => [.._popups.Where(it => it.Root.IsVisible)];
 
    ///<summary>The popups that are open over <paramref name="window"/>, directly or over another popup, in the order in which they were opened.</summary>
-   public IEnumerable<OpenPopup> GetOver(TopLevel window) => All.Where(it => FindWindow(it.Root) == window);
+   public IEnumerable<OpenPopup> GetPopups(TopLevel window) => All.Where(it => FindWindow(it.Root) == window);
 
    ///<summary>The window over which <paramref name="topLevel"/> is open, or <paramref name="topLevel"/> itself if it is a window. Null for a popup that is not open over a window.</summary>
    public TopLevel? FindWindow(TopLevel topLevel)

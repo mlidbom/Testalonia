@@ -8,7 +8,7 @@ using static Compze.Must.MustActions;
 namespace Testalonia.Specifications;
 
 ///<summary>Performs the user actions of a <see cref="DesktopScenario"/> on an <see cref="IDesktop"/>.</summary>
-sealed class PersonAtDesktop(IDesktop desktop) : IPerson
+sealed class TestaloniaDesktopUser(IDesktop desktop) : IDesktopUser
 {
    public void ClickCloseButton(Window window) => desktop.GetFrame(window).ClickCloseButton();
    public void ClickMinimizeButton(Window window) => desktop.GetFrame(window).ClickMinimizeButton();
@@ -25,26 +25,26 @@ sealed class PersonAtDesktop(IDesktop desktop) : IPerson
    public void SwitchTo(Window window) => desktop.SwitchTo(window);
    public void Click(Control control, MouseButton button = MouseButton.Left, KeyModifiers modifiers = KeyModifiers.None) => desktop.Mouse.Click(control, button, modifiers: modifiers);
 
-   public void ClickWhereItIs(Control control)
+   public void ClickControlPosition(Control control)
    {
       var window = TopLevel.GetTopLevel(control)!;
-      desktop.Mouse.Click(window, at: control.TranslatePoint(new Rect(control.Bounds.Size).Center, window));
+      desktop.Mouse.Click(window, position: control.TranslatePoint(new Rect(control.Bounds.Size).Center, window));
    }
 
    public void ClickAt(PixelPoint position)
    {
-      var inFront = desktop.TopLevels.First(it => new PixelRect(it.PointToScreen(default), PixelSize.FromSize(it.ClientSize, it.RenderScaling)).Contains(position));
-      desktop.Mouse.Click(inFront, at: inFront.PointToClient(position));
+      var topLevel = desktop.TopLevels.First(it => new PixelRect(it.PointToScreen(default), PixelSize.FromSize(it.ClientSize, it.RenderScaling)).Contains(position));
+      desktop.Mouse.Click(topLevel, position: topLevel.PointToClient(position));
    }
 
-   public void TryTo(Action action) => Invoking(action).Must().Throw<ImpossibleUserActionException>();
+   public void AttemptImpossibleAction(Action action) => Invoking(action).Must().Throw<ImpossibleUserActionException>();
 
-   public void MoveMouseTo(Control control) => desktop.Mouse.RestOn(control);
+   public void MoveMouseTo(Control control) => desktop.Mouse.Hover(control);
    public void Press(PhysicalKey key) => desktop.Keyboard.Press(key);
 
    public void Wait()
    {
-      var settled = 0;
-      desktop.WaitUntil(() => ++settled > 2, "the application had time to react");
+      var checkCount = 0;
+      desktop.WaitUntil(() => ++checkCount > 2, "the application had time to react");
    }
 }

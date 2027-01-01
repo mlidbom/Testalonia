@@ -12,7 +12,7 @@ static class ControlBX
       public string? ToolTipText => ToolTip.GetTip(@this) switch
       {
          string text   => text,
-         Visual visual => visual.GetSelfAndVisualDescendants().OfType<TextBlock>().JoinShownTexts(),
+         Visual visual => visual.GetSelfAndVisualDescendants().OfType<TextBlock>().JoinDisplayedTexts(),
          _             => null
       };
    }

@@ -10,9 +10,9 @@ sealed class ShownControl<TControl> where TControl : Control
 {
    readonly IReadOnlyList<string> _texts;
    readonly string _wholeText;
-   readonly string? _name;
+   readonly string? _automationName;
 
-   ///<summary>Null when <see cref="ShowsWords"/> is true. Then the displayed text identifies the control, and the tooltip does not.</summary>
+   ///<summary>Null when <see cref="HasLettersOrDigits"/> is true. Then the displayed text identifies the control, and the tooltip does not.</summary>
    readonly string? _toolTip;
 
    ///<param name="control">The control.</param>
@@ -20,20 +20,20 @@ sealed class ShownControl<TControl> where TControl : Control
    public ShownControl(TControl control, IEnumerable<TextBlock> textBlocks)
    {
       Control = control;
-      _texts = control is Window window ? [window.Title ?? ""] : [..textBlocks.Select(it => it.ShownText).Where(it => it.Length > 0)];
+      _texts = control is Window window ? [window.Title ?? ""] : [..textBlocks.Select(it => it.DisplayedText).Where(it => it.Length > 0)];
       _wholeText = string.Join(" ", _texts);
-      _name = AutomationProperties.GetName(control);
-      _toolTip = ShowsWords ? null : control.ToolTipText;
+      _automationName = AutomationProperties.GetName(control);
+      _toolTip = HasLettersOrDigits ? null : control.ToolTipText;
    }
 
    public TControl Control { get; }
 
    //refactor: VisualDescriber.GetText uses other rules to select the text that identifies a control. For a button that displays "×" and has the tooltip "Close", it selects "×", and this property "Close".
    ///<summary>The text that identifies the control in an exception message. Null when it has none.</summary>
-   public string? Text => new[] { ShowsWords ? _wholeText : null, _toolTip, _name, _wholeText }.FirstOrDefault(it => !string.IsNullOrEmpty(it));
+   public string? Text => new[] { HasLettersOrDigits ? _wholeText : null, _toolTip, _automationName, _wholeText }.FirstOrDefault(it => !string.IsNullOrEmpty(it));
 
    ///<summary>Whether the control displays letters or digits, and not only symbols, such as an icon from a font.</summary>
-   bool ShowsWords => _wholeText.EnumerateRunes().Any(Rune.IsLetterOrDigit);
+   bool HasLettersOrDigits => _wholeText.EnumerateRunes().Any(Rune.IsLetterOrDigit);
 
-   public bool IsKnownBy(string text) => _texts.Contains(text) || new[] { _wholeText, _toolTip, _name }.Contains(text);
+   public bool IsMatch(string text) => _texts.Contains(text) || new[] { _wholeText, _toolTip, _automationName }.Contains(text);
 }

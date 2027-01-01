@@ -13,9 +13,9 @@ public static class AppBuilderExtensions
    ///</summary>
    ///<param name="builder">
    /// The builder of the application. Configure the rendering subsystem, such as Skia, before this call.<br/>
-   /// Without a rendering subsystem, nothing is rendered, and no pictures can be captured.
+   /// Without a rendering subsystem, nothing is rendered, and no screenshots can be captured.
    ///</param>
    ///<param name="options">The options of the desktop. The default options when null.</param>
    ///<returns>The builder, for further configuration.</returns>
-   public static AppBuilder UseTestalonia(this AppBuilder builder, DesktopOptions? options = null) => DesktopPlatform.Configure(builder, options ?? new DesktopOptions(), failures: null);
+   public static AppBuilder UseTestalonia(this AppBuilder builder, DesktopOptions? options = null) => DesktopPlatform.Configure(builder, options ?? new DesktopOptions(), unhandledExceptions: null);
 }

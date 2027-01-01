@@ -5,7 +5,7 @@ using Compze.xUnitBDD;
 
 namespace Testalonia.Specifications.Finding;
 
-public class When_a_person_looks_for_a_control_in_a_menu_a_list_or_a_dialog : FindingSpecification
+public class When_a_user_looks_for_a_control_in_a_menu_a_list_or_a_dialog : FindingSpecification
 {
    [XF] public void it_is_found_in_an_open_menu()
    {

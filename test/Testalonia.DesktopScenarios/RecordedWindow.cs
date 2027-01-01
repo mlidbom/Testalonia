@@ -11,12 +11,12 @@ sealed class RecordedWindow
    Size _size;
    bool _isActive;
 
-   public RecordedWindow(Window window, PixelPoint startPosition, Size startSize, Action<string> record)
+   public RecordedWindow(Window window, PixelPoint initialPosition, Size initialSize, Action<string> record)
    {
       Window = window;
-      _bounds = new WindowBoundsDescriber(window, startPosition, startSize);
+      _bounds = new WindowBoundsDescriber(window, initialPosition, initialSize);
       _record = record;
-      (_position, _size) = (startPosition, startSize);
+      (_position, _size) = (initialPosition, initialSize);
       window.Opened += (_, _) => Record("opened");
       window.Activated += (_, _) => OnActivated();
       window.Deactivated += (_, _) => OnDeactivated();
@@ -26,13 +26,13 @@ sealed class RecordedWindow
       {
          if(change.Property == Window.WindowStateProperty) Record($"became {change.NewValue}");
       };
-      window.Closing += (_, closing) => Record($"was asked to close: {closing.CloseReason}{(closing.IsProgrammatic ? ", by the application" : "")}");
+      window.Closing += (_, closing) => Record($"is closing: {closing.CloseReason}{(closing.IsProgrammatic ? ", by the application" : "")}");
       window.Closed += (_, _) => Record("closed");
    }
 
    public Window Window { get; }
 
-   public bool IsAsAtStart => Window.WindowState == WindowState.Normal && _bounds.IsAsAtStart;
+   public bool HasInitialState => Window.WindowState == WindowState.Normal && _bounds.HasInitialBounds;
 
    public string Describe() => $"{Window.Title} is {Window.WindowState}, {_bounds.Describe()}";
 
@@ -57,10 +57,10 @@ sealed class RecordedWindow
 
    void OnResized(Size size)
    {
-      if(WindowBoundsDescriber.IsAlmost(size, _size)) return;
+      if(WindowBoundsDescriber.IsNearlyEqual(size, _size)) return;
       _size = size;
       Record($"became {_bounds.DescribeSize(size)}");
    }
 
-   void Record(string what) => _record($"{Window.Title} {what}");
+   void Record(string description) => _record($"{Window.Title} {description}");
 }

@@ -28,14 +28,14 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
       _lastKeyDown = null;
       window.KeyPress(key.ToQwertyKey(), modifiers, key, GetKeySymbol(key, modifiers));
       if(_lastKeyDown is not { Handled: true } && window.IsVisible && UsKeyboard.FindText(key, modifiers) is {} text) window.KeyTextInput(text);
-      uiThread.Settle();
+      uiThread.RunUntilIdle();
    }
 
    public void Release(PhysicalKey key)
    {
       _heldKeys.Remove(key);
-      windows.Active?.Window.KeyRelease(key.ToQwertyKey(), HeldModifiers, key, GetKeySymbol(key, HeldModifiers)); // No window is active when the key press has closed the last one.
-      uiThread.Settle();
+      windows.ActiveWindow?.Window.KeyRelease(key.ToQwertyKey(), HeldModifiers, key, GetKeySymbol(key, HeldModifiers)); // No window is active when the key press has closed the last one.
+      uiThread.RunUntilIdle();
    }
 
    ///<summary>
@@ -57,7 +57,7 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
 
       void HoldDown(PhysicalKey key)
       {
-         if(windows.Active is null) _heldKeys.Add(key);
+         if(windows.ActiveWindow is null) _heldKeys.Add(key);
          else Press(key);
       }
    }
@@ -67,7 +67,7 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
    public void EnterText(string text)
    {
       GetActiveWindow().KeyTextInput(text);
-      uiThread.Settle();
+      uiThread.RunUntilIdle();
    }
 
    ///<summary>Called for each key press, before the handlers of the application.</summary>
@@ -76,7 +76,7 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
    ///<summary>Clears the held keys, without sending key releases to a window.</summary>
    public void Reset() => _heldKeys.Clear();
 
-   Window GetActiveWindow() => windows.Active?.Window ?? throw new ImpossibleUserActionException("Keyboard input is not possible: no window is active.");
+   Window GetActiveWindow() => windows.ActiveWindow?.Window ?? throw new ImpossibleUserActionException("Keyboard input is not possible: no window is active.");
 
    static string? GetKeySymbol(PhysicalKey key, RawInputModifiers modifiers) => key.ToQwertyKeySymbol(modifiers.HasFlag(RawInputModifiers.Shift));
 }

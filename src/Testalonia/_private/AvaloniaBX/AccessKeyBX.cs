@@ -8,7 +8,7 @@ static class AccessKeyBX
       /// Returns the text as Avalonia displays it on a control with an access key, such as a button or a menu item: without the first single underscore, which marks the next character as the access key.<br/>
       /// A double underscore is displayed as one underscore.
       ///</summary>
-      public string WithoutAccessKeyMarker()
+      public string RemoveAccessKeyMarker()
       {
          var marker = FindMarker(@this);
          return (marker >= 0 ? @this.Remove(marker, 1) : @this).Replace("__", "_", StringComparison.Ordinal);

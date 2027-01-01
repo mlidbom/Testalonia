@@ -11,352 +11,352 @@ static class WindowScenarios
 {
    public static IReadOnlyList<DesktopScenario> All { get; } =
    [
-      new("Opening windows", stage =>
+      new("Opening windows", context =>
       {
-         var a = stage.CreateWindow("A");
-         var b = stage.CreateWindow("B");
-         var c = stage.CreateWindow("C, shown without being activated");
+         var a = context.CreateWindow("A");
+         var b = context.CreateWindow("B");
+         var c = context.CreateWindow("C, shown without being activated");
          c.ShowActivated = false;
-         stage.Do("A is shown", a.Show);
-         stage.Do("B is shown", b.Show);
-         stage.Do("C is shown", c.Show);
+         context.RunStep("A is shown", a.Show);
+         context.RunStep("B is shown", b.Show);
+         context.RunStep("C is shown", c.Show);
       }),
-      new("Switching between windows", stage =>
+      new("Switching between windows", context =>
       {
-         var windows = stage.Show("A", "B", "C");
-         stage.Do("The application activates A", windows[0].Activate);
-         stage.Do("The application activates A again", windows[0].Activate);
-         stage.Do("The person switches to B", () => stage.Person.SwitchTo(windows[1]));
+         var windows = context.ShowWindows("A", "B", "C");
+         context.RunStep("The application activates A", windows[0].Activate);
+         context.RunStep("The application activates A again", windows[0].Activate);
+         context.RunStep("The user switches to B", () => context.User.SwitchTo(windows[1]));
       }),
-      new("Closing the active window", stage =>
+      new("Closing the active window", context =>
       {
-         var windows = stage.Show("A", "B", "C", "D");
-         stage.Person.SwitchTo(windows[1]);
-         stage.Person.Wait();
-         stage.Person.SwitchTo(windows[3]);
-         stage.Do("After switching to B and then to D, the application closes D", windows[3].Close);
-         stage.Do("The person closes the active one", () => stage.Person.ClickCloseButton(windows.Single(it => it is { IsVisible: true, IsActive: true })));
+         var windows = context.ShowWindows("A", "B", "C", "D");
+         context.User.SwitchTo(windows[1]);
+         context.User.Wait();
+         context.User.SwitchTo(windows[3]);
+         context.RunStep("After switching to B and then to D, the application closes D", windows[3].Close);
+         context.RunStep("The user closes the active one", () => context.User.ClickCloseButton(windows.Single(it => it is { IsVisible: true, IsActive: true })));
       }),
-      new("Closing a window that isn't active", stage =>
+      new("Closing a window that isn't active", context =>
       {
-         var windows = stage.Show("A", "B");
-         stage.Do("The application closes A", windows[0].Close);
+         var windows = context.ShowWindows("A", "B");
+         context.RunStep("The application closes A", windows[0].Close);
       }),
-      new("Refusing to close", stage =>
+      new("Cancelling the closing", context =>
       {
-         var window = stage.Show("A")[0];
-         window.Closing += Refuse;
-         stage.Do("The person clicks the close button, and the application refuses", () => stage.Person.ClickCloseButton(window));
-         window.Closing -= Refuse;
-         stage.Do("The person clicks it again", () => stage.Person.ClickCloseButton(window));
+         var window = context.ShowWindows("A")[0];
+         window.Closing += CancelClosing;
+         context.RunStep("The user clicks the close button, and the application cancels the closing", () => context.User.ClickCloseButton(window));
+         window.Closing -= CancelClosing;
+         context.RunStep("The user clicks it again", () => context.User.ClickCloseButton(window));
 
-         static void Refuse(object? sender, WindowClosingEventArgs closing) => closing.Cancel = true;
+         static void CancelClosing(object? sender, WindowClosingEventArgs closing) => closing.Cancel = true;
       }),
-      new("Closing an owned window", stage =>
+      new("Closing an owned window", context =>
       {
-         var windows = stage.Show("Owner", "Other");
-         var owned = stage.CreateWindow("Owned");
-         stage.Do("Owned is shown while Other is active", () => owned.Show(windows[0]));
-         stage.Do("The application closes Owned", owned.Close);
+         var windows = context.ShowWindows("Owner", "Other");
+         var ownedWindow = context.CreateWindow("Owned");
+         context.RunStep("Owned is shown while Other is active", () => ownedWindow.Show(windows[0]));
+         context.RunStep("The application closes Owned", ownedWindow.Close);
       }),
-      new("Closing an owned window that isn't active", stage =>
+      new("Closing an owned window that isn't active", context =>
       {
-         var windows = stage.Show("Owner", "Other");
-         var owned = stage.CreateWindow("Owned");
-         owned.Show(windows[0]);
-         stage.Person.Wait();
-         stage.Person.SwitchTo(windows[1]);
-         stage.Person.Wait();
-         stage.Do("The application closes Owned while Other is active", owned.Close);
+         var windows = context.ShowWindows("Owner", "Other");
+         var ownedWindow = context.CreateWindow("Owned");
+         ownedWindow.Show(windows[0]);
+         context.User.Wait();
+         context.User.SwitchTo(windows[1]);
+         context.User.Wait();
+         context.RunStep("The application closes Owned while Other is active", ownedWindow.Close);
       }),
-      new("Closing an owner", stage =>
+      new("Closing an owner", context =>
       {
-         var windows = stage.Show("Other", "Owner");
-         var owned = stage.CreateWindow("Owned");
-         owned.Show(windows[1]);
-         stage.Person.Wait();
-         stage.Do("The application closes Owner while Owned is active", windows[1].Close);
+         var windows = context.ShowWindows("Other", "Owner");
+         var ownedWindow = context.CreateWindow("Owned");
+         ownedWindow.Show(windows[1]);
+         context.User.Wait();
+         context.RunStep("The application closes Owner while Owned is active", windows[1].Close);
       }),
-      new("Hiding the active window", stage =>
+      new("Hiding the active window", context =>
       {
-         var windows = stage.Show("A", "B", "C");
-         stage.Do("The application hides C", windows[2].Hide);
-         stage.Do("The application shows C again", windows[2].Show);
+         var windows = context.ShowWindows("A", "B", "C");
+         context.RunStep("The application hides C", windows[2].Hide);
+         context.RunStep("The application shows C again", windows[2].Show);
       }),
-      new("Hiding an owned window", stage =>
+      new("Hiding an owned window", context =>
       {
-         var windows = stage.Show("Owner", "Other");
-         var owned = stage.CreateWindow("Owned");
-         owned.Show(windows[0]);
-         stage.Person.Wait();
-         stage.Do("The application hides Owned", owned.Hide);
+         var windows = context.ShowWindows("Owner", "Other");
+         var ownedWindow = context.CreateWindow("Owned");
+         ownedWindow.Show(windows[0]);
+         context.User.Wait();
+         context.RunStep("The application hides Owned", ownedWindow.Hide);
       }),
-      new("Minimizing by the person", stage =>
+      new("Minimizing by the user", context =>
       {
-         var windows = stage.Show("A", "B");
-         stage.Do("The person minimizes B", () => stage.Person.ClickMinimizeButton(windows[1]));
-         stage.Do("The person restores B", () => stage.Person.Restore(windows[1]));
-         stage.Do("The person minimizes B", () => stage.Person.ClickMinimizeButton(windows[1]));
-         stage.Do("The person minimizes A", () => stage.Person.ClickMinimizeButton(windows[0]));
+         var windows = context.ShowWindows("A", "B");
+         context.RunStep("The user minimizes B", () => context.User.ClickMinimizeButton(windows[1]));
+         context.RunStep("The user restores B", () => context.User.Restore(windows[1]));
+         context.RunStep("The user minimizes B", () => context.User.ClickMinimizeButton(windows[1]));
+         context.RunStep("The user minimizes A", () => context.User.ClickMinimizeButton(windows[0]));
       }),
-      new("Minimizing by the application", stage =>
+      new("Minimizing by the application", context =>
       {
-         var windows = stage.Show("A", "B");
-         stage.Do("The application minimizes B", () => windows[1].WindowState = WindowState.Minimized);
-         stage.Do("The application activates B", windows[1].Activate);
-         stage.Do("The application restores B", () => windows[1].WindowState = WindowState.Normal);
+         var windows = context.ShowWindows("A", "B");
+         context.RunStep("The application minimizes B", () => windows[1].WindowState = WindowState.Minimized);
+         context.RunStep("The application activates B", windows[1].Activate);
+         context.RunStep("The application restores B", () => windows[1].WindowState = WindowState.Normal);
       }),
-      new("Minimizing an owner", stage =>
+      new("Minimizing an owner", context =>
       {
-         var windows = stage.Show("Other", "Owner");
-         var owned = stage.CreateWindow("Owned");
-         owned.Show(windows[1]);
-         stage.Person.Wait();
-         stage.Do("The person minimizes Owner while Owned is active", () => stage.Person.ClickMinimizeButton(windows[1]));
-         stage.Do("The person restores Owner", () => stage.Person.Restore(windows[1]));
+         var windows = context.ShowWindows("Other", "Owner");
+         var ownedWindow = context.CreateWindow("Owned");
+         ownedWindow.Show(windows[1]);
+         context.User.Wait();
+         context.RunStep("The user minimizes Owner while Owned is active", () => context.User.ClickMinimizeButton(windows[1]));
+         context.RunStep("The user restores Owner", () => context.User.Restore(windows[1]));
       }),
-      new("Maximizing by the person", stage =>
+      new("Maximizing by the user", context =>
       {
-         var windows = stage.Show("A", "B");
-         stage.Do("The person maximizes B", () => stage.Person.ClickMaximizeButton(windows[1]));
-         stage.Do("The person minimizes B", () => stage.Person.ClickMinimizeButton(windows[1]));
-         stage.Do("The person restores B", () => stage.Person.Restore(windows[1]));
-         stage.Do("The person restores B again", () => stage.Person.Restore(windows[1]));
+         var windows = context.ShowWindows("A", "B");
+         context.RunStep("The user maximizes B", () => context.User.ClickMaximizeButton(windows[1]));
+         context.RunStep("The user minimizes B", () => context.User.ClickMinimizeButton(windows[1]));
+         context.RunStep("The user restores B", () => context.User.Restore(windows[1]));
+         context.RunStep("The user restores B again", () => context.User.Restore(windows[1]));
       }),
-      new("Maximizing by the application", stage =>
+      new("Maximizing by the application", context =>
       {
-         var windows = stage.Show("A", "B");
-         stage.Do("The application maximizes A, which isn't active", () => windows[0].WindowState = WindowState.Maximized);
-         stage.Do("The application restores A", () => windows[0].WindowState = WindowState.Normal);
+         var windows = context.ShowWindows("A", "B");
+         context.RunStep("The application maximizes A, which isn't active", () => windows[0].WindowState = WindowState.Maximized);
+         context.RunStep("The application restores A", () => windows[0].WindowState = WindowState.Normal);
       }),
-      new("Restoring by the application what was maximized and then minimized", stage =>
+      new("Restoring by the application what was maximized and then minimized", context =>
       {
-         var windows = stage.Show("A", "B");
-         stage.Person.ClickMaximizeButton(windows[1]);
-         stage.Person.Wait();
-         stage.Person.ClickMinimizeButton(windows[1]);
-         stage.Person.Wait();
-         stage.Do("The application restores B", () => windows[1].WindowState = WindowState.Normal);
-         stage.Do("The application restores B again", () => windows[1].WindowState = WindowState.Normal);
+         var windows = context.ShowWindows("A", "B");
+         context.User.ClickMaximizeButton(windows[1]);
+         context.User.Wait();
+         context.User.ClickMinimizeButton(windows[1]);
+         context.User.Wait();
+         context.RunStep("The application restores B", () => windows[1].WindowState = WindowState.Normal);
+         context.RunStep("The application restores B again", () => windows[1].WindowState = WindowState.Normal);
       }),
-      new("Hiding a maximized window", stage =>
+      new("Hiding a maximized window", context =>
       {
-         var window = stage.Show("A")[0];
-         stage.Do("The person maximizes A", () => stage.Person.ClickMaximizeButton(window));
-         stage.Do("The application hides A", window.Hide);
-         stage.Do("The application shows A again", window.Show);
-         stage.Do("The person restores A", () => stage.Person.Restore(window));
+         var window = context.ShowWindows("A")[0];
+         context.RunStep("The user maximizes A", () => context.User.ClickMaximizeButton(window));
+         context.RunStep("The application hides A", window.Hide);
+         context.RunStep("The application shows A again", window.Show);
+         context.RunStep("The user restores A", () => context.User.Restore(window));
       }),
-      new("Maximizing a hidden window that was maximized by the person", stage =>
+      new("Maximizing a hidden window that was maximized by the user", context =>
       {
-         var window = stage.Show("A")[0];
-         stage.Do("The person maximizes A", () => stage.Person.ClickMaximizeButton(window));
-         stage.Do("The application hides A", window.Hide);
-         stage.Do("The application maximizes the hidden A", () => window.WindowState = WindowState.Maximized);
-         stage.Do("The application shows A again", window.Show);
-         stage.Do("The person restores A", () => stage.Person.Restore(window));
+         var window = context.ShowWindows("A")[0];
+         context.RunStep("The user maximizes A", () => context.User.ClickMaximizeButton(window));
+         context.RunStep("The application hides A", window.Hide);
+         context.RunStep("The application maximizes the hidden A", () => window.WindowState = WindowState.Maximized);
+         context.RunStep("The application shows A again", window.Show);
+         context.RunStep("The user restores A", () => context.User.Restore(window));
       }),
-      new("Hiding a window that was maximized by the application", stage =>
+      new("Hiding a window that was maximized by the application", context =>
       {
-         var window = stage.Show("A")[0];
-         stage.Do("The application maximizes A", () => window.WindowState = WindowState.Maximized);
-         stage.Do("The application hides A", window.Hide);
-         stage.Do("The application shows A again", window.Show);
-         stage.Do("The person restores A", () => stage.Person.Restore(window));
-         stage.Do("The application hides A", window.Hide);
-         stage.Do("The application shows A again", window.Show);
+         var window = context.ShowWindows("A")[0];
+         context.RunStep("The application maximizes A", () => window.WindowState = WindowState.Maximized);
+         context.RunStep("The application hides A", window.Hide);
+         context.RunStep("The application shows A again", window.Show);
+         context.RunStep("The user restores A", () => context.User.Restore(window));
+         context.RunStep("The application hides A", window.Hide);
+         context.RunStep("The application shows A again", window.Show);
       }),
-      new("Hiding a window that was minimized by the application", stage =>
+      new("Hiding a window that was minimized by the application", context =>
       {
-         var windows = stage.Show("A", "B");
-         stage.Do("The application minimizes B", () => windows[1].WindowState = WindowState.Minimized);
-         stage.Do("The application hides B", windows[1].Hide);
-         stage.Do("The application shows B again", windows[1].Show);
+         var windows = context.ShowWindows("A", "B");
+         context.RunStep("The application minimizes B", () => windows[1].WindowState = WindowState.Minimized);
+         context.RunStep("The application hides B", windows[1].Hide);
+         context.RunStep("The application shows B again", windows[1].Show);
       }),
-      new("Moving a hidden window", stage =>
+      new("Moving a hidden window", context =>
       {
-         var window = stage.Show("A")[0];
-         stage.Do("The application hides A", window.Hide);
-         stage.Do("The application moves and resizes the hidden A", () => MoveAndResize(window));
-         stage.Do("The application shows A again", window.Show);
+         var window = context.ShowWindows("A")[0];
+         context.RunStep("The application hides A", window.Hide);
+         context.RunStep("The application moves and resizes the hidden A", () => MoveAndResize(window));
+         context.RunStep("The application shows A again", window.Show);
       }),
-      new("Moving a hidden window that was maximized by the person", stage =>
+      new("Moving a hidden window that was maximized by the user", context =>
       {
-         var window = stage.Show("A")[0];
-         stage.Do("The person maximizes A", () => stage.Person.ClickMaximizeButton(window));
-         stage.Do("The application hides A", window.Hide);
-         stage.Do("The application moves and resizes the hidden A", () => MoveAndResize(window));
-         stage.Do("The application shows A again", window.Show);
+         var window = context.ShowWindows("A")[0];
+         context.RunStep("The user maximizes A", () => context.User.ClickMaximizeButton(window));
+         context.RunStep("The application hides A", window.Hide);
+         context.RunStep("The application moves and resizes the hidden A", () => MoveAndResize(window));
+         context.RunStep("The application shows A again", window.Show);
       }),
-      new("Moving and maximizing a hidden window", stage =>
+      new("Moving and maximizing a hidden window", context =>
       {
-         var window = stage.Show("A")[0];
-         stage.Do("The application hides A", window.Hide);
-         stage.Do("The application moves and resizes the hidden A", () => MoveAndResize(window));
-         stage.Do("The application maximizes the hidden A", () => window.WindowState = WindowState.Maximized);
-         stage.Do("The application shows A again", window.Show);
-         stage.Do("The person restores A", () => stage.Person.Restore(window));
+         var window = context.ShowWindows("A")[0];
+         context.RunStep("The application hides A", window.Hide);
+         context.RunStep("The application moves and resizes the hidden A", () => MoveAndResize(window));
+         context.RunStep("The application maximizes the hidden A", () => window.WindowState = WindowState.Maximized);
+         context.RunStep("The application shows A again", window.Show);
+         context.RunStep("The user restores A", () => context.User.Restore(window));
       }),
-      new("Hiding a minimized window", stage =>
+      new("Hiding a minimized window", context =>
       {
-         var window = stage.Show("A")[0];
-         stage.Do("The person minimizes A", () => stage.Person.ClickMinimizeButton(window));
-         stage.Do("The application hides A", window.Hide);
-         stage.Do("The application shows A again", window.Show);
+         var window = context.ShowWindows("A")[0];
+         context.RunStep("The user minimizes A", () => context.User.ClickMinimizeButton(window));
+         context.RunStep("The application hides A", window.Hide);
+         context.RunStep("The application shows A again", window.Show);
       }),
-      new("Opening a window maximized", stage =>
+      new("Opening a window maximized", context =>
       {
-         var window = stage.CreateWindow("A");
+         var window = context.CreateWindow("A");
          window.WindowState = WindowState.Maximized;
-         stage.Do("A is shown", window.Show);
-         stage.Do("The person restores A", () => stage.Person.Restore(window));
+         context.RunStep("A is shown", window.Show);
+         context.RunStep("The user restores A", () => context.User.Restore(window));
       }),
-      new("Full screen", stage =>
+      new("Full screen", context =>
       {
-         var window = stage.Show("A")[0];
-         stage.Do("The application makes A fill the screen", () => window.WindowState = WindowState.FullScreen);
-         stage.Do("The application restores A", () => window.WindowState = WindowState.Normal);
+         var window = context.ShowWindows("A")[0];
+         context.RunStep("The application makes A fill the screen", () => window.WindowState = WindowState.FullScreen);
+         context.RunStep("The application restores A", () => window.WindowState = WindowState.Normal);
       }),
-      new("Closing a dialog", stage =>
+      new("Closing a dialog", context =>
       {
-         var windows = stage.Show("Owner", "Other");
-         var dialog = stage.CreateWindow("Dialog");
-         stage.Do("Dialog is shown for Owner while Other is active", () => _ = dialog.ShowDialog(windows[0]));
-         stage.Do("The application activates Owner, which the dialog blocks", windows[0].Activate);
-         stage.Do("The person switches to Other", () => stage.Person.SwitchTo(windows[1]));
-         stage.Do("The person switches to Owner, which the dialog blocks", () => stage.Person.SwitchTo(windows[0]));
-         stage.Do("The application closes Dialog", dialog.Close);
+         var windows = context.ShowWindows("Owner", "Other");
+         var dialog = context.CreateWindow("Dialog");
+         context.RunStep("Dialog is shown for Owner while Other is active", () => _ = dialog.ShowDialog(windows[0]));
+         context.RunStep("The application activates Owner, which the dialog blocks", windows[0].Activate);
+         context.RunStep("The user switches to Other", () => context.User.SwitchTo(windows[1]));
+         context.RunStep("The user switches to Owner, which the dialog blocks", () => context.User.SwitchTo(windows[0]));
+         context.RunStep("The application closes Dialog", dialog.Close);
       }),
-      new("Clicking a window behind a dialog", stage =>
+      new("Clicking a window behind a dialog", context =>
       {
          var button = new Button { Content = "A button" };
-         button.Click += (_, _) => stage.Record("The button was clicked");
-         var owner = stage.CreateWindow("Owner", button);
+         button.Click += (_, _) => context.Record("The button was clicked");
+         var owner = context.CreateWindow("Owner", button);
          owner.Show();
-         stage.Person.Wait();
-         var dialog = stage.CreateWindow("Dialog");
+         context.User.Wait();
+         var dialog = context.CreateWindow("Dialog");
          dialog.Position = new(100, 300);
-         stage.Do("Dialog is shown for Owner", () => _ = dialog.ShowDialog(owner));
-         stage.Do("The person clicks a button in Owner", () => stage.Person.TryTo(() => stage.Person.Click(button)));
-         stage.Do("The person clicks the close button of Owner", () => stage.Person.TryTo(() => stage.Person.ClickCloseButton(owner)));
-         stage.Do("The person closes Dialog", () => stage.Person.ClickCloseButton(dialog));
-         stage.Do("The person clicks the button in Owner", () => stage.Person.Click(button));
+         context.RunStep("Dialog is shown for Owner", () => _ = dialog.ShowDialog(owner));
+         context.RunStep("The user clicks a button in Owner", () => context.User.AttemptImpossibleAction(() => context.User.Click(button)));
+         context.RunStep("The user clicks the close button of Owner", () => context.User.AttemptImpossibleAction(() => context.User.ClickCloseButton(owner)));
+         context.RunStep("The user closes Dialog", () => context.User.ClickCloseButton(dialog));
+         context.RunStep("The user clicks the button in Owner", () => context.User.Click(button));
       }),
-      new("Clicking a window that isn't active", stage =>
+      new("Clicking a window that isn't active", context =>
       {
          var button = new Button { Content = "A button" };
-         button.AddHandler(InputElement.PointerPressedEvent, (_, _) => stage.Record("The button was pressed"), RoutingStrategies.Tunnel);
-         button.Click += (_, _) => stage.Record("The button was clicked");
-         var a = stage.CreateWindow("A", new DockPanel { Children = { button }, LastChildFill = false });
+         button.AddHandler(InputElement.PointerPressedEvent, (_, _) => context.Record("The button was pressed"), RoutingStrategies.Tunnel);
+         button.Click += (_, _) => context.Record("The button was clicked");
+         var a = context.CreateWindow("A", new DockPanel { Children = { button }, LastChildFill = false });
          a.Show();
-         stage.Person.Wait();
-         var b = stage.CreateWindow("B");
+         context.User.Wait();
+         var b = context.CreateWindow("B");
          b.Position = new(100, 300);
-         stage.Do("B is shown", b.Show);
-         stage.Do("The person clicks a button in A", () => stage.Person.Click(button));
+         context.RunStep("B is shown", b.Show);
+         context.RunStep("The user clicks a button in A", () => context.User.Click(button));
       }),
-      new("Minimizing a snapped window", stage =>
+      new("Minimizing a snapped window", context =>
       {
-         var windows = stage.Show("A", "B");
-         stage.Do("The person snaps B to the right half of the screen", () => stage.Person.SnapToRightHalf(windows[1]));
-         stage.Do("The person minimizes B", () => stage.Person.ClickMinimizeButton(windows[1]));
-         stage.Do("The person restores B", () => stage.Person.Restore(windows[1]));
-         stage.Do("The application minimizes B", () => windows[1].WindowState = WindowState.Minimized);
-         stage.Do("The application restores B", () => windows[1].WindowState = WindowState.Normal);
+         var windows = context.ShowWindows("A", "B");
+         context.RunStep("The user snaps B to the right half of the screen", () => context.User.SnapToRightHalf(windows[1]));
+         context.RunStep("The user minimizes B", () => context.User.ClickMinimizeButton(windows[1]));
+         context.RunStep("The user restores B", () => context.User.Restore(windows[1]));
+         context.RunStep("The application minimizes B", () => windows[1].WindowState = WindowState.Minimized);
+         context.RunStep("The application restores B", () => windows[1].WindowState = WindowState.Normal);
       }),
-      new("Maximizing a snapped window", stage =>
+      new("Maximizing a snapped window", context =>
       {
-         var windows = stage.Show("A", "B");
-         stage.Do("The person snaps B to the right half of the screen", () => stage.Person.SnapToRightHalf(windows[1]));
-         stage.Do("The person maximizes B", () => stage.Person.ClickMaximizeButton(windows[1]));
-         stage.Do("The person restores B", () => stage.Person.Restore(windows[1]));
-         stage.Do("The application maximizes B", () => windows[1].WindowState = WindowState.Maximized);
-         stage.Do("The application restores B", () => windows[1].WindowState = WindowState.Normal);
+         var windows = context.ShowWindows("A", "B");
+         context.RunStep("The user snaps B to the right half of the screen", () => context.User.SnapToRightHalf(windows[1]));
+         context.RunStep("The user maximizes B", () => context.User.ClickMaximizeButton(windows[1]));
+         context.RunStep("The user restores B", () => context.User.Restore(windows[1]));
+         context.RunStep("The application maximizes B", () => windows[1].WindowState = WindowState.Maximized);
+         context.RunStep("The application restores B", () => windows[1].WindowState = WindowState.Normal);
       }),
-      new("Hiding a snapped window", stage =>
+      new("Hiding a snapped window", context =>
       {
-         var windows = stage.Show("A", "B");
-         stage.Do("The person snaps B to the right half of the screen", () => stage.Person.SnapToRightHalf(windows[1]));
-         stage.Do("The application hides B", windows[1].Hide);
-         stage.Do("The application shows B again", windows[1].Show);
+         var windows = context.ShowWindows("A", "B");
+         context.RunStep("The user snaps B to the right half of the screen", () => context.User.SnapToRightHalf(windows[1]));
+         context.RunStep("The application hides B", windows[1].Hide);
+         context.RunStep("The application shows B again", windows[1].Show);
       }),
-      new("Snapping a maximized window", stage =>
+      new("Snapping a maximized window", context =>
       {
-         var windows = stage.Show("A", "B");
-         stage.Person.ClickMaximizeButton(windows[1]);
-         stage.Person.Wait();
-         stage.Do("The person snaps B to the right half of the screen", () => stage.Person.SnapToRightHalf(windows[1]));
-         stage.Do("The application hides B", windows[1].Hide);
-         stage.Do("The application shows B again", windows[1].Show);
+         var windows = context.ShowWindows("A", "B");
+         context.User.ClickMaximizeButton(windows[1]);
+         context.User.Wait();
+         context.RunStep("The user snaps B to the right half of the screen", () => context.User.SnapToRightHalf(windows[1]));
+         context.RunStep("The application hides B", windows[1].Hide);
+         context.RunStep("The application shows B again", windows[1].Show);
       }),
-      new("Showing a window in front of the active one without activating it", stage =>
+      new("Showing a window in front of the active one without activating it", context =>
       {
-         ShowWindowWithButton(stage, "A");
-         var b = CreateWindowWithButton(stage, "B");
+         ShowWindowWithButton(context, "A");
+         var b = CreateWindowWithButton(context, "B");
          b.ShowActivated = false;
-         stage.Do("B is shown", b.Show);
-         stage.Do("The person clicks where both are", () => stage.Person.ClickAt(InAllWindows));
+         context.RunStep("B is shown", b.Show);
+         context.RunStep("The user clicks where both are", () => context.User.ClickAt(PositionInAllWindows));
       }),
-      new("Showing an owned window in front of its owner without activating it", stage =>
+      new("Showing an owned window in front of its owner without activating it", context =>
       {
-         var owner = ShowWindowWithButton(stage, "Owner");
-         var owned = CreateWindowWithButton(stage, "Owned");
-         owned.ShowActivated = false;
-         stage.Do("Owned is shown", () => owned.Show(owner));
-         stage.Do("The person clicks where both are", () => stage.Person.ClickAt(InAllWindows));
+         var owner = ShowWindowWithButton(context, "Owner");
+         var ownedWindow = CreateWindowWithButton(context, "Owned");
+         ownedWindow.ShowActivated = false;
+         context.RunStep("Owned is shown", () => ownedWindow.Show(owner));
+         context.RunStep("The user clicks where both are", () => context.User.ClickAt(PositionInAllWindows));
       }),
-      new("Showing a dialog of a topmost window", stage =>
+      new("Showing a dialog of a topmost window", context =>
       {
-         var owner = ShowWindowWithButton(stage, "Owner");
+         var owner = ShowWindowWithButton(context, "Owner");
          owner.Topmost = true;
-         var dialog = CreateWindowWithButton(stage, "Dialog");
-         stage.Do("Dialog is shown", () => _ = dialog.ShowDialog(owner));
-         stage.Do("The person clicks where both are", () => stage.Person.ClickAt(InAllWindows));
+         var dialog = CreateWindowWithButton(context, "Dialog");
+         context.RunStep("Dialog is shown", () => _ = dialog.ShowDialog(owner));
+         context.RunStep("The user clicks where both are", () => context.User.ClickAt(PositionInAllWindows));
       }),
-      new("Switching to an owner", stage =>
+      new("Switching to an owner", context =>
       {
-         var owner = ShowWindowWithButton(stage, "Owner");
-         var other = ShowWindowWithButton(stage, "Other");
-         ShowWindowWithButton(stage, "Owned", owner);
-         stage.Person.SwitchTo(other);
-         stage.Person.Wait();
-         stage.Do("The person switches to Owner", () => stage.Person.SwitchTo(owner));
-         stage.Do("The person clicks where all three are", () => stage.Person.ClickAt(InAllWindows));
+         var owner = ShowWindowWithButton(context, "Owner");
+         var otherWindow = ShowWindowWithButton(context, "Other");
+         ShowWindowWithButton(context, "Owned", owner);
+         context.User.SwitchTo(otherWindow);
+         context.User.Wait();
+         context.RunStep("The user switches to Owner", () => context.User.SwitchTo(owner));
+         context.RunStep("The user clicks where all three are", () => context.User.ClickAt(PositionInAllWindows));
       }),
-      new("Switching to an owned window", stage =>
+      new("Switching to an owned window", context =>
       {
-         var owner = ShowWindowWithButton(stage, "Owner");
-         var other = ShowWindowWithButton(stage, "Other");
-         var owned = ShowWindowWithButton(stage, "Owned", owner);
-         stage.Person.SwitchTo(other);
-         stage.Person.Wait();
-         stage.Do("The person switches to Owned", () => stage.Person.SwitchTo(owned));
-         stage.Do("The person clicks where Owner and Other are, and Owned isn't", () => stage.Person.ClickAt(InFirstTwoWindows));
+         var owner = ShowWindowWithButton(context, "Owner");
+         var otherWindow = ShowWindowWithButton(context, "Other");
+         var ownedWindow = ShowWindowWithButton(context, "Owned", owner);
+         context.User.SwitchTo(otherWindow);
+         context.User.Wait();
+         context.RunStep("The user switches to Owned", () => context.User.SwitchTo(ownedWindow));
+         context.RunStep("The user clicks where Owner and Other are, and Owned isn't", () => context.User.ClickAt(PositionInFirstTwoWindows));
       }),
-      new("Work that is posted while a window changes its state", stage =>
+      new("Work that is posted while a window changes its state", context =>
       {
-         var window = stage.Show("A")[0];
-         window.PositionChanged += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => stage.Record($"The posted work finds A {window.WindowState}"));
-         stage.Do("The person maximizes A", () => stage.Person.ClickMaximizeButton(window));
-         stage.Do("The person minimizes A", () => stage.Person.ClickMinimizeButton(window));
-         stage.Do("The person restores A", () => stage.Person.Restore(window));
-         stage.Do("The person restores A again", () => stage.Person.Restore(window));
-         stage.Do("The application maximizes A", () => window.WindowState = WindowState.Maximized);
-         stage.Do("The application restores A", () => window.WindowState = WindowState.Normal);
+         var window = context.ShowWindows("A")[0];
+         window.PositionChanged += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => context.Record($"The posted work finds A {window.WindowState}"));
+         context.RunStep("The user maximizes A", () => context.User.ClickMaximizeButton(window));
+         context.RunStep("The user minimizes A", () => context.User.ClickMinimizeButton(window));
+         context.RunStep("The user restores A", () => context.User.Restore(window));
+         context.RunStep("The user restores A again", () => context.User.Restore(window));
+         context.RunStep("The application maximizes A", () => window.WindowState = WindowState.Maximized);
+         context.RunStep("The application restores A", () => window.WindowState = WindowState.Normal);
       }),
-      new("Moving and resizing by the application", stage =>
+      new("Moving and resizing by the application", context =>
       {
-         var window = stage.Show("A")[0];
-         stage.Do("The application moves A", () => window.Position = new(300, 250));
-         stage.Do("The application resizes A", () => (window.Width, window.Height) = (500, 350));
+         var window = context.ShowWindows("A")[0];
+         context.RunStep("The application moves A", () => window.Position = new(300, 250));
+         context.RunStep("The application resizes A", () => (window.Width, window.Height) = (500, 350));
       })
    ];
 
    ///<summary>A position inside each of the first three windows of a scenario.</summary>
-   static readonly PixelPoint InAllWindows = new(300, 245);
+   static readonly PixelPoint PositionInAllWindows = new(300, 245);
 
    ///<summary>A position inside each of the first two windows of a scenario, and outside the third.</summary>
-   static readonly PixelPoint InFirstTwoWindows = new(300, 170);
+   static readonly PixelPoint PositionInFirstTwoWindows = new(300, 170);
 
    static void MoveAndResize(Window window)
    {
@@ -365,19 +365,19 @@ static class WindowScenarios
    }
 
    ///<summary>The button fills the window.</summary>
-   static Window CreateWindowWithButton(ScenarioStage stage, string name)
+   static Window CreateWindowWithButton(ScenarioContext context, string name)
    {
       var button = new Button { Content = name, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
-      button.Click += (_, _) => stage.Record($"The button in {name} was clicked");
-      return stage.CreateWindow(name, button);
+      button.Click += (_, _) => context.Record($"The button in {name} was clicked");
+      return context.CreateWindow(name, button);
    }
 
-   static Window ShowWindowWithButton(ScenarioStage stage, string name, Window? owner = null)
+   static Window ShowWindowWithButton(ScenarioContext context, string name, Window? owner = null)
    {
-      var window = CreateWindowWithButton(stage, name);
+      var window = CreateWindowWithButton(context, name);
       if(owner is null) window.Show();
       else window.Show(owner);
-      stage.Person.Wait();
+      context.User.Wait();
       return window;
    }
 }

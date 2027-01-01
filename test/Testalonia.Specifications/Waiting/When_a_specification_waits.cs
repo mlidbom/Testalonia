@@ -41,11 +41,11 @@ public class When_a_specification_waits : DesktopSpecification
       Desktop.WaitUntil(() => hasRun, "the timer ran");
    });
 
-   public class in_vain : When_a_specification_waits
+   public class and_the_wait_times_out : When_a_specification_waits
    {
       readonly string _message;
 
-      public in_vain()
+      public and_the_wait_times_out()
       {
          Show("The document");
          _message = Invoking(() => Desktop.WaitUntil(() => false, "the document was saved", TimeSpan.FromMilliseconds(50), () => "Saved so far: 3 of 5 pages.")).Must().Throw<TimeoutException>().Which.Message;
@@ -55,9 +55,9 @@ public class When_a_specification_waits : DesktopSpecification
       [XF] public void it_tells_the_details_that_the_specification_gives() => _message.Must().Contain("Saved so far: 3 of 5 pages.");
       [XF] public void it_tells_which_windows_are_shown() => _message.Must().Contain("Windows shown, from front to back: the window \"The document\", active.");
 
-      [XF] public void it_tells_where_a_picture_of_the_desktop_is_saved()
+      [XF] public void it_tells_where_a_screenshot_of_the_desktop_is_saved()
       {
-         const string label = "Picture of the desktop: ";
+         const string label = "Screenshot of the desktop: ";
          _message[(_message.IndexOf(label, StringComparison.Ordinal) + label.Length)..].Trim().Must().Satisfy(File.Exists);
       }
    }

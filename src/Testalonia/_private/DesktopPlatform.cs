@@ -19,15 +19,15 @@ static class DesktopPlatform
 
    ///<param name="builder">The builder of the application.</param>
    ///<param name="options">The options of the desktop.</param>
-   ///<param name="failures">Stores the unhandled exceptions of the application, when <see cref="DesktopThread"/> runs the UI thread. Null when other code runs it.</param>
-   public static AppBuilder Configure(AppBuilder builder, DesktopOptions options, ApplicationFailures? failures)
+   ///<param name="unhandledExceptions">Stores the unhandled exceptions of the application, when <see cref="DesktopThread"/> runs the UI thread. Null when other code runs it.</param>
+   public static AppBuilder Configure(AppBuilder builder, DesktopOptions options, UnhandledExceptionQueue? unhandledExceptions)
    {
-      var draws = builder.RenderingSubsystemInitializer is not null;
-      return builder.UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = !draws, OverlayPopups = false, UseSharedMouseDevice = true })
+      var hasRenderingSubsystem = builder.RenderingSubsystemInitializer is not null;
+      return builder.UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = !hasRenderingSubsystem, OverlayPopups = false, UseSharedMouseDevice = true })
                     .AfterPlatformServicesSetup(_ =>
                      {
                         ForwardEventsOnce();
-                        _current = new Desktop(new UiThread(Dispatcher.UIThread, failures), options.PicturesFolder, draws);
+                        _current = new Desktop(new UiThread(Dispatcher.UIThread, unhandledExceptions), options.ScreenshotsFolder, hasRenderingSubsystem);
                      });
    }
 

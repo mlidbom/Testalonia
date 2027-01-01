@@ -9,20 +9,20 @@ using static Compze.Must.MustActions;
 
 namespace Testalonia.Specifications.KeyboardInput;
 
-public class When_a_person_types : DesktopSpecification
+public class When_a_user_types : DesktopSpecification
 {
    readonly Window _window;
    readonly TextBox _textBox;
-   readonly List<string> _keys = [];
+   readonly List<string> _keyEvents = [];
 
-   public When_a_person_types()
+   public When_a_user_types()
    {
       _textBox = ShowControl("Editor", () => new TextBox { AcceptsReturn = true });
       _window = Read(() => (Window)TopLevel.GetTopLevel(_textBox)!);
       Desktop.Run(() =>
       {
-         _textBox.AddHandler(InputElement.KeyDownEvent, (_, down) => _keys.Add($"{down.Key} down, {down.KeyModifiers}"), RoutingStrategies.Tunnel);
-         _textBox.AddHandler(InputElement.KeyUpEvent, (_, up) => _keys.Add($"{up.Key} up, {up.KeyModifiers}"), RoutingStrategies.Tunnel);
+         _textBox.AddHandler(InputElement.KeyDownEvent, (_, down) => _keyEvents.Add($"{down.Key} down, {down.KeyModifiers}"), RoutingStrategies.Tunnel);
+         _textBox.AddHandler(InputElement.KeyUpEvent, (_, up) => _keyEvents.Add($"{up.Key} up, {up.KeyModifiers}"), RoutingStrategies.Tunnel);
       });
       Mouse.Click(_textBox);
    }
@@ -39,7 +39,7 @@ public class When_a_person_types : DesktopSpecification
    {
       Keyboard.Type("a\r\nb");
       Text!.ReplaceLineEndings("|").Must().Be("a|b");
-      _keys.Must().Contain("Return down, None");
+      _keyEvents.Must().Contain("Return down, None");
    }
 
    [XF] public void characters_that_the_keyboard_does_not_have_are_entered_without_a_key()
@@ -51,7 +51,7 @@ public class When_a_person_types : DesktopSpecification
    [XF] public void a_capital_letter_is_typed_with_Shift()
    {
       Keyboard.Type("A");
-      _keys.Must().SequenceEqual(["LeftShift down, Shift", "A down, Shift", "A up, Shift", "LeftShift up, None"]);
+      _keyEvents.Must().SequenceEqual(["LeftShift down, Shift", "A down, Shift", "A up, Shift", "LeftShift up, None"]);
    }
 
    [XF] public void pressing_a_key_types_its_character()
@@ -87,28 +87,28 @@ public class When_a_person_types : DesktopSpecification
 
    [XF] public void releasing_a_key_that_is_not_held_down_throws() => Invoking(() => Keyboard.Release(PhysicalKey.A)).Must().Throw<InvalidOperationException>();
 
-   public class with_another_window_active : When_a_person_types
+   public class with_another_window_active : When_a_user_types
    {
-      readonly TextBox _other;
+      readonly TextBox _otherTextBox;
 
       public with_another_window_active()
       {
-         _other = ShowControl("Other", () => new TextBox(), new PixelPoint(800, 0));
-         Mouse.Click(_other);
+         _otherTextBox = ShowControl("Other", () => new TextBox(), new PixelPoint(800, 0));
+         Mouse.Click(_otherTextBox);
          Keyboard.Type("there");
       }
 
-      [XF] public void the_text_goes_to_that_window() => (Text ?? "", Read(() => _other.Text)).Must().Be(("", "there"));
+      [XF] public void the_text_goes_to_that_window() => (Text ?? "", Read(() => _otherTextBox.Text)).Must().Be(("", "there"));
 
       [XF] public void it_goes_to_the_first_again_when_the_other_closes()
       {
-         Desktop.GetFrame((Window)Read(() => TopLevel.GetTopLevel(_other))!).ClickCloseButton();
+         Desktop.GetFrame((Window)Read(() => TopLevel.GetTopLevel(_otherTextBox))!).ClickCloseButton();
          Keyboard.Type("here");
          Text.Must().Be("here");
       }
    }
 
-   public class with_no_window_active : When_a_person_types
+   public class with_no_window_active : When_a_user_types
    {
       public with_no_window_active() => Desktop.GetFrame(_window).ClickMinimizeButton();
 

@@ -14,8 +14,8 @@ namespace Testalonia._private.AvaloniaInternals;
 class DoubleClickSettings : DispatchProxy
 #pragma warning restore CA1812
 {
-   static readonly TimeSpan Never = TimeSpan.FromMilliseconds(-1);
-   static readonly TimeSpan Always = TimeSpan.FromDays(1);
+   static readonly TimeSpan AlwaysExceededDoubleTapTime = TimeSpan.FromMilliseconds(-1);
+   static readonly TimeSpan NeverExceededDoubleTapTime = TimeSpan.FromDays(1);
 
    IPlatformSettings _original = null!;
 
@@ -37,7 +37,7 @@ class DoubleClickSettings : DispatchProxy
    ///<summary>Executes <paramref name="press"/>, which presses a mouse button.</summary>
    public void RunPress(bool isSecondOfDoubleClick, Action press)
    {
-      _doubleTapTime = isSecondOfDoubleClick ? Always : Never;
+      _doubleTapTime = isSecondOfDoubleClick ? NeverExceededDoubleTapTime : AlwaysExceededDoubleTapTime;
       try
       {
          press();
@@ -55,7 +55,7 @@ class DoubleClickSettings : DispatchProxy
       {
          return targetMethod!.Invoke(_original, args);
       }
-      catch(TargetInvocationException thrown) when(thrown.InnerException is {} original)
+      catch(TargetInvocationException exception) when(exception.InnerException is {} original)
       {
          ExceptionDispatchInfo.Throw(original);
          throw;

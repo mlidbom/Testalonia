@@ -9,21 +9,21 @@ sealed class ControlFinder(TopLevelStack topLevels)
    public TControl Find<TControl>(string text, Window? window) where TControl : Control
    {
       ArgumentException.ThrowIfNullOrWhiteSpace(text);
-      var shown = new ShownControls<TControl>(GetTopLevels(window).Reverse());
-      var wanted = $"{typeof(TControl).Name} \"{text}\"";
-      var place = window is null ? "" : $" in {window.Describe()}";
-      return shown.GetKnownBy(text) switch
+      var shownControls = new ShownControls<TControl>(GetTopLevels(window).Reverse());
+      var controlDescription = $"{typeof(TControl).Name} \"{text}\"";
+      var scopeDescription = window is null ? "" : $" in {window.Describe()}";
+      return shownControls.FindMatches(text) switch
       {
-         [var found] => found,
-         []          => throw new ImpossibleUserActionException($"No {wanted} is shown{place}. Other {typeof(TControl).Name} controls shown{place}: {(shown.IsEmpty ? "none" : shown.DescribeTexts())}."),
-         var several => throw new ImpossibleUserActionException($"{several.Count} controls match {wanted}{place}. To find one of them, {(window is null ? "specify the window that contains it, or " : "")}search with the methods of Avalonia, such as GetVisualDescendants.")
+         [var control] => control,
+         []            => throw new ImpossibleUserActionException($"No {controlDescription} is shown{scopeDescription}. Other {typeof(TControl).Name} controls shown{scopeDescription}: {(shownControls.IsEmpty ? "none" : shownControls.DescribeTexts())}."),
+         var controls  => throw new ImpossibleUserActionException($"{controls.Count} controls match {controlDescription}{scopeDescription}. To find one of them, {(window is null ? "specify the window that contains it, or " : "")}search with the methods of Avalonia, such as GetVisualDescendants.")
       };
    }
 
    IEnumerable<TopLevel> GetTopLevels(Window? window)
    {
-      if(window is null) return topLevels.FromBack;
-      if(!topLevels.FromBack.Contains(window)) throw new ImpossibleUserActionException($"Controls cannot be found in {window.Describe()}: the window is not shown, or it or its owner is minimized.");
-      return topLevels.GetWithPopups(window);
+      if(window is null) return topLevels.TopLevelsBackToFront;
+      if(!topLevels.TopLevelsBackToFront.Contains(window)) throw new ImpossibleUserActionException($"Controls cannot be found in {window.Describe()}: the window is not shown, or it or its owner is minimized.");
+      return topLevels.GetWindowAndPopups(window);
    }
 }

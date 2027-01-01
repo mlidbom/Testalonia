@@ -6,7 +6,7 @@ namespace Testalonia.Specifications.UnhandledExceptions;
 public abstract class UnhandledExceptionSpecification : DesktopSpecification
 {
    ///<summary>Throws an exception after a delay. Returns void instead of a task, as an event handler does, so that no caller can catch the exception.</summary>
-   protected static async void LoadInVain()
+   protected static async void ThrowAfterDelay()
    {
       await Task.Delay(50);
       throw new NotSupportedException("from the application");

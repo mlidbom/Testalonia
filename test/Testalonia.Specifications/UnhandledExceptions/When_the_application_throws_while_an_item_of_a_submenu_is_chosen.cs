@@ -15,7 +15,7 @@ public class When_the_application_throws_while_an_item_of_a_submenu_is_chosen : 
 
    [XF] public void after_the_submenu_was_opened_choosing_throws_the_exception_of_the_application_itself()
    {
-      var submenuTexts = new TextsThatRunAnActionWhenRead(["Open"], () => ThrowInApplication(new NotSupportedException("from the application")));
+      var submenuTexts = new ReadInterceptingTextList(["Open"], () => ThrowInApplication(new NotSupportedException("from the application")));
       Invoking(() => _menuBar.Choose("File", submenuTexts)).Must().Throw<NotSupportedException>().Which.Message.Must().Be("from the application");
    }
 
@@ -23,7 +23,7 @@ public class When_the_application_throws_while_an_item_of_a_submenu_is_chosen : 
    /// Executes <paramref name="onRead"/> when <see cref="IMenu.Choose"/> reads the text of the item in the submenu, which it does after it has opened the submenu.<br/>
    /// The application therefore always throws between two clicks, regardless of the scheduling of the threads.
    ///</summary>
-   sealed class TextsThatRunAnActionWhenRead(IReadOnlyList<string> texts, Action onRead) : IReadOnlyList<string>
+   sealed class ReadInterceptingTextList(IReadOnlyList<string> texts, Action onRead) : IReadOnlyList<string>
    {
       public int Count => texts.Count;
 

@@ -43,9 +43,9 @@ public class When_the_application_throws_while_no_specification_waits : Unhandle
 
       [XF] public void both_exceptions_of_the_application_are_in_what_the_next_call_throws()
       {
-         var thrown = CatchFromNextCall();
-         thrown.Message.Must().Be("Before this call, the application threw 2 unhandled exceptions on the UI thread. This call was not executed and can be retried.");
-         ((AggregateException)thrown.InnerException!).InnerExceptions.Select(it => it.Message).Must().SequenceEqual(["the first", "the second"]);
+         var exception = CatchFromNextCall();
+         exception.Message.Must().Be("Before this call, the application threw 2 unhandled exceptions on the UI thread. This call was not executed and can be retried.");
+         ((AggregateException)exception.InnerException!).InnerExceptions.Select(it => it.Message).Must().SequenceEqual(["the first", "the second"]);
       }
    }
 
