@@ -135,6 +135,25 @@ public class When_a_user_uses_a_menu : DesktopSpecification
       }
    }
 
+   public class bar_in_a_flyout : When_a_user_uses_a_menu
+   {
+      readonly Menu _menuBar;
+
+      public bar_in_a_flyout()
+      {
+         _menuBar = Read(() => new Menu { Items = { CreateItem("_File", CreateItem("_Open")) } });
+         Mouse.Click(ShowControl("Document", () => new Button { Content = "More", Flyout = new Flyout { Content = _menuBar } }));
+      }
+
+      [XF] public void it_is_not_the_open_menu() => Invoking(() => Desktop.GetOpenMenu()).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Be("No menu is open.");
+
+      [XF] public void an_item_of_a_menu_can_be_chosen()
+      {
+         Desktop.GetMenu(_menuBar).Choose("File", "Open");
+         _chosenItems.Must().SequenceEqual(["_Open"]);
+      }
+   }
+
    public class with_two_items_of_the_same_text : When_a_user_uses_a_menu
    {
       readonly IMenu _menuBar;

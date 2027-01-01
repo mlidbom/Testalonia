@@ -4,6 +4,11 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- **`IDesktop.GetOpenMenu` no longer returns a menu bar that is in an open `Flyout`.** It returns only a context menu or a menu flyout, as
+  documented, and throws an `ImpossibleUserActionException` when none is open. For a menu bar, call `IDesktop.GetMenu`.
+
 ## [0.7.1] - 2027-01-01
 
 ### Fixed
