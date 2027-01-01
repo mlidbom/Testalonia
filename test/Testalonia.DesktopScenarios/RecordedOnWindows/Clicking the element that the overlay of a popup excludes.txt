@@ -1,0 +1,14 @@
+The user scrolls down over the content of the box
+   the box received the mouse wheel delta 0, -1
+   in the end: active: A
+   the popup is open, the mouse pointer is over the box
+The user clicks the content of the box
+   the box received LeftButtonPressed, with the click count 1
+   the box received LeftButtonReleased at 15, 20
+   the box was tapped
+   in the end: active: A
+   the popup is open, the mouse pointer is over the box
+The user clicks the box itself
+   the popup closed
+   in the end: active: A
+   the popup is closed, the mouse pointer is over the box

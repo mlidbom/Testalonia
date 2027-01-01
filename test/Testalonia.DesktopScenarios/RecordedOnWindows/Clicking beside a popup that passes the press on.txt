@@ -1,0 +1,32 @@
+The user clicks the box
+   the box received LeftButtonPressed, with the click count 1
+   the popup closed
+   the box was dragged
+   the box received LeftButtonReleased at 50, 20
+   the box was tapped
+   in the end: active: A
+   the popup is closed, the mouse pointer is over the box
+The user right-clicks the box
+   the box received RightButtonPressed, with the click count 1
+   the popup closed
+   the box received RightButtonReleased at 50, 20
+   in the end: active: A
+   the popup is closed, the mouse pointer is over the box
+The user double-clicks the box
+   the box received LeftButtonPressed, with the click count 1
+   the popup closed
+   the box was dragged
+   the box received LeftButtonReleased at 50, 20
+   the box was tapped
+   the box received LeftButtonPressed, with the click count 2
+   the box was double-tapped
+   the box received LeftButtonReleased at 50, 20
+   in the end: active: A
+   the popup is closed, the mouse pointer is over the box
+The user drags the box to the other box
+   the box received LeftButtonPressed, with the click count 1
+   the popup closed
+   the box was dragged
+   the box received LeftButtonReleased at 50, 160
+   in the end: active: A
+   the popup is closed, the mouse pointer is not over the box

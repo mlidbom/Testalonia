@@ -1,0 +1,4 @@
+The user clicks the box
+   the popup closed
+   in the end: active: A
+   the popup is closed, the mouse pointer is over the box

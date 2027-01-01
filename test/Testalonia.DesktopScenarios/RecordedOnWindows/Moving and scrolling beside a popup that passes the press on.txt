@@ -1,0 +1,6 @@
+The user moves the mouse to the box
+   in the end: active: A
+   the popup is open, the mouse pointer is not over the box
+The user scrolls down over the box
+   in the end: active: A
+   the popup is open, the mouse pointer is not over the box
