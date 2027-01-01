@@ -60,12 +60,12 @@ public interface IMouse
    ///<exception cref="ImpossibleUserActionException">The control cannot be dragged.</exception>
    void Drag(Control control, Vector offset, KeyModifiers modifiers = KeyModifiers.None);
 
-   ///<summary>Turns the mouse wheel over <paramref name="control"/> by <paramref name="notches"/>, in the direction that scrolls down.</summary>
+   ///<summary>Turns the mouse wheel by <paramref name="notches"/> over <paramref name="control"/>, in the direction that scrolls down: content below the visible part comes into view.</summary>
    ///<exception cref="ImpossibleUserActionException">The control cannot be scrolled.</exception>
    ///<exception cref="ArgumentOutOfRangeException"><paramref name="notches"/> is less than 1.</exception>
    void ScrollDown(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None);
 
-   ///<summary>Turns the mouse wheel over <paramref name="control"/> by <paramref name="notches"/>, in the direction that scrolls up.</summary>
+   ///<summary>Turns the mouse wheel by <paramref name="notches"/> over <paramref name="control"/>, in the direction that scrolls up: content above the visible part comes into view.</summary>
    ///<exception cref="ImpossibleUserActionException">The control cannot be scrolled.</exception>
    ///<exception cref="ArgumentOutOfRangeException"><paramref name="notches"/> is less than 1.</exception>
    void ScrollUp(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None);

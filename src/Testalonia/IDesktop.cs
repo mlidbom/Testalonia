@@ -57,7 +57,7 @@ public interface IDesktop
    ///</summary>
    ///<remarks>
    /// Each popup has its own top level. The controls in a popup, such as the text of a tooltip, are therefore visual descendants of that top level,<br/>
-   /// and not of the window that the popup belongs to.
+   /// and not of the window over which the popup is open.
    ///</remarks>
    IReadOnlyList<TopLevel> TopLevels { get; }
 
@@ -112,7 +112,7 @@ public interface IDesktop
    /// and the path of a picture of the desktop, if the application has a rendering subsystem.
    ///</exception>
    ///<exception cref="Exception">
-   /// <paramref name="condition"/> or <paramref name="getDetails"/> threw the exception, or the application threw it on the UI thread without handling it, during this call or since the previous one.
+   /// An exception that <paramref name="condition"/> or <paramref name="getDetails"/> throws, or an unhandled exception that the application throws on the UI thread during this call, or threw since the previous one.
    ///</exception>
    void WaitUntil(Func<bool> condition, string description, TimeSpan? timeout = null, Func<string>? getDetails = null);
 
@@ -122,19 +122,19 @@ public interface IDesktop
    /// Can also be called on the UI thread, such as inside <see cref="Run(Action)"/>.
    ///</summary>
    ///<remarks>Does not wait for work on other threads, timers or animations. Use <see cref="WaitUntil"/> for that.</remarks>
-   ///<exception cref="Exception">The application threw the exception on the UI thread without handling it, during this call or since the previous one.</exception>
+   ///<exception cref="Exception">An unhandled exception that the application throws on the UI thread during this call, or threw since the previous one.</exception>
    void WaitUntilIdle();
 
    ///<summary>Executes <paramref name="function"/> on the UI thread and returns its result. When called on the UI thread, executes it directly.</summary>
    ///<remarks>Avalonia swallows exceptions thrown by <see cref="DispatcherTimer"/> handlers. Testalonia cannot detect them.</remarks>
-   ///<exception cref="Exception"><paramref name="function"/> threw the exception.</exception>
+   ///<exception cref="Exception">An exception that <paramref name="function"/> throws.</exception>
    TResult Run<TResult>(Func<TResult> function);
 
    ///<summary>Executes <paramref name="action"/> on the UI thread, as <see cref="Run{TResult}"/> executes a function.</summary>
    void Run(Action action);
 
    ///<summary>
-   /// Captures a picture of all windows and popups that are on the screen, cropped to the area that they cover.<br/>
+   /// Captures a picture of all windows and popups that are on the screen, cropped to the area that they occupy.<br/>
    /// The picture does not contain title bars. An outline marks the edges of each window.
    ///</summary>
    ///<returns>The picture, which the caller must dispose.</returns>
@@ -151,7 +151,7 @@ public interface IDesktop
    /// Replaces characters that a file name cannot contain, and truncates a long name.
    ///</summary>
    ///<returns>The full path of the file.</returns>
-   ///<exception cref="InvalidOperationException"><see cref="CapturePicture()"/> throws it.</exception>
+   ///<exception cref="InvalidOperationException">The picture cannot be captured, for the reasons documented for <see cref="CapturePicture()"/>.</exception>
    string SavePicture(string name);
 
    ///<summary>
@@ -159,7 +159,7 @@ public interface IDesktop
    /// Replaces characters that a file name cannot contain, and truncates a long name.
    ///</summary>
    ///<returns>The full path of the file.</returns>
-   ///<exception cref="InvalidOperationException"><see cref="CapturePicture(Window)"/> throws it.</exception>
+   ///<exception cref="InvalidOperationException">The picture cannot be captured, for the reasons documented for <see cref="CapturePicture(Window)"/>.</exception>
    string SavePicture(Window window, string name);
 
    ///<summary>Closes all windows, and releases the mouse buttons and keys that are held down. Intended for the cleanup after a test.</summary>

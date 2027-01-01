@@ -8,7 +8,7 @@ public interface IMenu
 
    ///<summary>
    /// Clicks the item with the text <paramref name="text"/>.<br/>
-   /// With <paramref name="submenuTexts"/>, opens the submenu of that item instead, and clicks one item in each submenu, until the last text.
+   /// With <paramref name="submenuTexts"/>, opens the submenu of that item, and the submenu of the item with each further text except the last. Then clicks the item with the last text.
    ///</summary>
    ///<param name="text">The text of the item, without the underscore that marks an access key.</param>
    ///<param name="submenuTexts">The texts of the items in the submenus, one for each level.</param>
