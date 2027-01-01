@@ -22,7 +22,11 @@ public class When_a_key_handler_of_the_application_throws_an_exception : Desktop
       });
    }
 
-   void ThrowOn(RoutedEvent<KeyEventArgs> keyEvent, string message) => Desktop.Run(() => _textBox.AddHandler(keyEvent, (_, _) => throw new NotSupportedException(message), RoutingStrategies.Tunnel));
+   ///<summary>Adds a handler that throws an exception for <paramref name="key"/>, or for every key when it is null.</summary>
+   void ThrowOn(RoutedEvent<KeyEventArgs> keyEvent, string message, Key? key = null) => Desktop.Run(() => _textBox.AddHandler(keyEvent, (_, keyEventArgs) =>
+   {
+      if(key is null || keyEventArgs.Key == key) throw new NotSupportedException(message);
+   }, RoutingStrategies.Tunnel));
 
    static void MustNotBeHeldDown(PhysicalKey key) => Invoking(() => Keyboard.Release(key)).Must().Throw<InvalidOperationException>();
 
@@ -72,6 +76,41 @@ public class When_a_key_handler_of_the_application_throws_an_exception : Desktop
       {
          MustNotBeHeldDown(PhysicalKey.A);
          MustNotBeHeldDown(PhysicalKey.ControlLeft);
+         MustNotBeHeldDown(PhysicalKey.ShiftLeft);
+      }
+   }
+
+   public class when_a_key_is_pressed_with_two_modifiers : When_a_key_handler_of_the_application_throws_an_exception
+   {
+      public when_a_key_is_pressed_with_two_modifiers()
+      {
+         ThrowOn(InputElement.KeyDownEvent, "on the press", Key.A);
+         Invoking(() => Keyboard.Press(PhysicalKey.A, KeyModifiers.Control | KeyModifiers.Shift)).Must().Throw<NotSupportedException>();
+      }
+
+      [XF] public void all_three_keys_are_released() => _releasedKeys.Must().Satisfy(it => it.ToHashSet().SetEquals([Key.A, Key.LeftCtrl, Key.LeftShift]));
+
+      [XF] public void no_key_is_held_down_afterwards()
+      {
+         MustNotBeHeldDown(PhysicalKey.A);
+         MustNotBeHeldDown(PhysicalKey.ControlLeft);
+         MustNotBeHeldDown(PhysicalKey.ShiftLeft);
+      }
+   }
+
+   public class when_a_capital_letter_is_typed : When_a_key_handler_of_the_application_throws_an_exception
+   {
+      public when_a_capital_letter_is_typed()
+      {
+         ThrowOn(InputElement.KeyDownEvent, "on the press", Key.A);
+         Invoking(() => Keyboard.Type("A")).Must().Throw<NotSupportedException>();
+      }
+
+      [XF] public void the_key_and_Shift_are_released() => _releasedKeys.Must().SequenceEqual([Key.A, Key.LeftShift]);
+
+      [XF] public void no_key_is_held_down_afterwards()
+      {
+         MustNotBeHeldDown(PhysicalKey.A);
          MustNotBeHeldDown(PhysicalKey.ShiftLeft);
       }
    }

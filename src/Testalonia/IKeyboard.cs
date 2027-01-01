@@ -10,13 +10,14 @@ public interface IKeyboard
 {
    ///<summary>
    /// Types <paramref name="text"/>, one character at a time. Types a line break with the Enter key.<br/>
-   /// Enters a character that has no key in the US layout as text input without a key press, as an input method does.
+   /// Enters a character that has no key in the US layout as text input without a key press, as an input method does.<br/>
+   /// The keys are released also when the call throws an exception.
    ///</summary>
    ///<exception cref="ImpossibleUserActionException">No window is active.</exception>
    void Type(string text);
 
    ///<summary>
-   /// Presses and releases <paramref name="key"/> while the keys for <paramref name="modifiers"/> are held down.<br/>
+   /// Presses and releases <paramref name="key"/> while the keys for <paramref name="modifiers"/> are held down. All of them are released also when the call throws an exception.<br/>
    /// If the key produces a character, the character is entered, unless the application handles the key press.
    ///</summary>
    ///<exception cref="ImpossibleUserActionException">No window is active.</exception>

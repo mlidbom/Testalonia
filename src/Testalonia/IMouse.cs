@@ -12,6 +12,7 @@ namespace Testalonia;
 /// <b>Target position:</b> <c>position</c> is relative to the upper left corner of the control. When it is null, the target position is the center of the visible part of the control.<br/>
 /// <b>Modifier keys:</b> the keys for <c>modifiers</c>, such as <see cref="KeyModifiers.Control"/>, are held down during the call. They are released also when the call throws an exception.<br/>
 /// To hold a key down during several calls, use <see cref="IKeyboard.HoldDown"/> and <see cref="IKeyboard.Release"/>.<br/>
+/// <b>Mouse button:</b> a click or a drag releases the button also when the call throws an exception. Only <see cref="HoldDown"/> leaves it held down, until <see cref="Release"/> is called.<br/>
 /// <b>Impossible actions:</b> a member that has a control as parameter throws an <see cref="ImpossibleUserActionException"/> when the action is not possible, because the control is disabled, hidden,<br/>
 /// covered or scrolled out of view, because a modal dialog blocks input to its window, or because a mouse button is already held down. The message states the reason.
 ///</remarks>
