@@ -15,14 +15,17 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 ## [0.10.0] - 2027-01-01
 
 **Tests with large windows run much faster, because Testalonia has the windows drawn only when something reads their image.** In one
-application with a large settings window, the window tests took less than half as long with a prototype of this change. Screenshots show
-the same as before, and layout, animations and the mouse work as before.
+application with a large settings window, the window tests took less than half as long: 45 seconds instead of 113. Layout, animations and
+the mouse work as before.
 
 **This version can make tests fail that passed before:**
 
 - **The faster run can expose errors of timing,** in a test or in the application, that the slow drawing used to hide. For example, a test
   now presses Esc before the application has loaded its data. If it is an error of the test, wait for the state that the test needs, with
   `IDesktop.WaitUntil`. But it can be a real error of the application: a user can be that fast too.
+- **A screenshot can show an animation that is still running,** because the test captures it sooner: for example a dialog that is almost
+  transparent while it fades in, or a button that still looks disabled. The slow drawing used to outlast such animations. Before the
+  screenshot, wait until the animation has ended.
 - **A test that reads the image of a window through `Avalonia.Headless`** instead of a screenshot has to change in two cases. Otherwise, it
   gets an old image or null:
   - **It calls `GetLastRenderedFrame`** after a user action or a wait. Call `CaptureRenderedFrame` instead, which draws the window first.
