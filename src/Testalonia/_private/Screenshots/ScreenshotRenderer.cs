@@ -3,7 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Testalonia._private.AvaloniaBX.ControlsBX;
+using Testalonia._private.AvaloniaBX.MediaBX.ImagingBX;
 using Testalonia._private.TopLevels;
 using Testalonia._private.Windows;
 
@@ -55,7 +57,15 @@ sealed class ScreenshotRenderer(WindowManager windows, TopLevelStack topLevels)
       context.DrawImage(frame, GetBounds(topLevel, area));
    }
 
-   static WriteableBitmap CaptureFrame(TopLevel topLevel) => topLevel.CaptureRenderedFrame() ?? throw new InvalidOperationException($"The screenshot cannot be captured: {topLevel.GetType().Name} has not rendered a frame.");
+   ///<summary>
+   /// Captures the frame of <paramref name="topLevel"/> with its transparent pixels.<br/>
+   /// Avalonia's headless platform renders them, but returns a bitmap with <see cref="AlphaFormat.Opaque"/>. Drawn into a screenshot, its transparent pixels would replace what is behind them.
+   ///</summary>
+   static WriteableBitmap CaptureFrame(TopLevel topLevel)
+   {
+      using var opaqueFrame = topLevel.CaptureRenderedFrame() ?? throw new InvalidOperationException($"The screenshot cannot be captured: {topLevel.GetType().Name} has not rendered a frame.");
+      return opaqueFrame.CopyWithAlphaFormat(AlphaFormat.Premul);
+   }
 
    static PixelRect GetArea(IEnumerable<TopLevel> shownTopLevels) => shownTopLevels.Select(it => it.ScreenBounds).Aggregate((area, bounds) => area.Union(bounds));
 

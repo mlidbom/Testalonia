@@ -21,5 +21,9 @@ sealed class LightDismissLayer(Visual layer, TopLevel topLevel)
    public Visual? HitTestBelow(Point point) => topLevel.InputHitTest(point, it => it != layer, enabledElementsOnly: false) as Visual;
 
    ///<summary>The popups that are open directly over the content that the layer covers. A popup that Avalonia renders inside the window has its own layer, but not its own top level.</summary>
+   ///<remarks>
+   /// Not handled: an application that places its own <see cref="VisualLayerManager"/> inside a window. Popups over the content of that manager have a layer of their own, but are also included for the layer of the window,<br/>
+   /// and the reverse. <see cref="PassesPressOn"/> is then wrong if popups are open over both layers, and only those over one of them pass the press on.
+   ///</remarks>
    IReadOnlyList<Popup> OpenPopups => layer.FindAncestorOfType<OverlayPopupHost>() is { Parent: Popup popup } ? popup.OpenedPopups : topLevel.OpenedPopups;
 }
