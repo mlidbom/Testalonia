@@ -33,8 +33,8 @@ A click on a control that a user could not click throws an `ImpossibleUserAction
 
 > The Button "Save" cannot be clicked: the dialog "Discard changes?" is modal and blocks input to the window "Annual report".
 
-The same applies to a control that is disabled, hidden or scrolled out of view, that another control or window covers, or that is
-outside an open menu in the same window.
+The same applies to a control that is disabled, hidden, scrolled out of view or outside the screen, that another control or window
+covers, or that is outside an open menu in the same window.
 
 ## Features
 
@@ -89,6 +89,9 @@ IDesktop.Start(() => AppBuilder.Configure<App>().UseSkia(), new DesktopOptions {
 
 `UseTestalonia` has the same parameter. The size applies to the entire application: to what it reads from `Window.Screens`, to
 maximized, full-screen and snapped windows, and to the windows and popups that Avalonia places on the screen.
+
+The mouse pointer stops at the edge of the screen. A control outside the screen therefore cannot be clicked, and `IWindowFrame.ResizeTo`
+enlarges a window only until its lower right corner is at the edge.
 
 ## Limitations
 

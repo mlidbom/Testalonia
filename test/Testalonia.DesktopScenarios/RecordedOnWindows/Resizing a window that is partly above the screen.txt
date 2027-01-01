@@ -1,0 +1,4 @@
+The user drags the lower border of A to the lower edge of the screen
+   A moved to 100, 0
+   A became 400 x as high as the screen
+   in the end: active: A; A is Normal, to 100, 0, 400 x as high as the screen

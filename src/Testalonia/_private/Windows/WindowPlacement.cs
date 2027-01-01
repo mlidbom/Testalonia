@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Platform;
 using Testalonia._private.AvaloniaInternals;
 using Testalonia._private.Threading;
+using static Testalonia._private.Windows.FrameMetrics;
 
 namespace Testalonia._private.Windows;
 
@@ -12,14 +13,8 @@ sealed class WindowPlacement(Window window, PlatformWindowMembers platformWindow
    ///<summary>The position of a minimized window.</summary>
    static readonly PixelPoint MinimizedPosition = new(-32000, -32000);
 
-   ///<summary>The distance by which the borders of a maximized window extend beyond the screen, so that only its client area and title bar are visible.</summary>
-   const int ResizeBorderThickness = 8;
-
-   ///<summary>The height of a maximized window's title bar.</summary>
-   const int MaximizedTitleBarHeight = 23;
-
-   ///<summary>The height of a snapped window's title bar. Greater than that of a maximized window, because the upper border of a snapped window is on the screen.</summary>
-   const int SnappedTitleBarHeight = 31;
+   ///<summary>The size of the frame: the client area is smaller than the window by this size.</summary>
+   static readonly PixelSize FrameSize = new(2 * ResizeBorderThickness, TitleBarHeight + ResizeBorderThickness);
 
    ///<summary>The last bounds of the window in its normal state while it was not snapped. Null until the window leaves that state for the first time.</summary>
    WindowBounds? _normalBounds;
@@ -123,6 +118,29 @@ sealed class WindowPlacement(Window window, PlatformWindowMembers platformWindow
       if(window.Position != position) window.Position = position;
    }
 
+   ///<summary>
+   /// Resizes the window as when the user drags its lower right corner. The corner stops at the edge of the screen, as the mouse pointer does, and when the window has the maximum size that Windows allows.<br/>
+   /// The application can have made the window larger than that. The user can then make it smaller, but not larger.
+   ///</summary>
+   public void DragLowerRightCornerTo(Size clientSize)
+   {
+      var maxClientSize = MaxDraggedClientSize;
+      Resize(new Size(Math.Min(clientSize.Width, Math.Max(maxClientSize.Width, window.ClientSize.Width)),
+                      Math.Min(clientSize.Height, Math.Max(maxClientSize.Height, window.ClientSize.Height))));
+   }
+
+   Size MaxDraggedClientSize
+   {
+      get
+      {
+         const int maxExcess = 20; // Windows allows a window to be larger than the screen by this number of pixels, including its frame.
+         var screen = Screen.Bounds;
+         var clientPosition = window.Position + new PixelPoint(ResizeBorderThickness, TitleBarHeight);
+         return new PixelSize(Math.Min(screen.Right - clientPosition.X, screen.Width + maxExcess - FrameSize.Width),
+                              Math.Min(screen.Bottom - clientPosition.Y, screen.Height + maxExcess - FrameSize.Height)).ToSize(window.RenderScaling);
+      }
+   }
+
    ///<summary>Resizes the window as when the user drags its borders: a dimension that changes is no longer sized to the content.</summary>
    public void Resize(Size clientSize)
    {
@@ -183,7 +201,7 @@ sealed class WindowPlacement(Window window, PlatformWindowMembers platformWindow
    {
       var workingArea = Screen.WorkingArea;
       var left = half == ScreenHalf.Left ? workingArea.X : workingArea.Center.X;
-      return new WindowBounds(new PixelPoint(left - ResizeBorderThickness, workingArea.Y), new PixelSize(workingArea.Width / 2, workingArea.Height - SnappedTitleBarHeight).ToSize(window.RenderScaling));
+      return new WindowBounds(new PixelPoint(left - ResizeBorderThickness, workingArea.Y), new PixelSize(workingArea.Width / 2, workingArea.Height - TitleBarHeight).ToSize(window.RenderScaling));
    }
 
    WindowBounds GetMaximizedBounds(PixelRect workingArea) => new(workingArea.Position - new PixelPoint(ResizeBorderThickness, ResizeBorderThickness),

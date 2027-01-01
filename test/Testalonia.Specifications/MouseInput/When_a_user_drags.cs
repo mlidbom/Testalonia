@@ -32,7 +32,11 @@ public class When_a_user_drags : ButtonsSpecification
 
    public class a_control_out_of_the_window : When_a_user_drags
    {
-      public a_control_out_of_the_window() => Mouse.Drag(SaveButton, new Vector(-200, 0));
+      public a_control_out_of_the_window()
+      {
+         Desktop.Run(() => Window.Position = new PixelPoint(300, 0));
+         Mouse.Drag(SaveButton, new Vector(-200, 0));
+      }
 
       [XF] public void the_window_gets_the_moves_and_the_release_there_too() => _events.Must().SequenceEqual(["pressed", "dragged to -50, 20", "dragged to -150, 20", "released"]);
    }

@@ -22,6 +22,13 @@ static class ScreenEdgeScenarios
          var window = Show(context, content: null, _ => new PixelPoint(-300, 100));
          context.RunStep("The user drags the right border of A to the right edge of the screen", () => context.User.ResizeTo(window, window.ClientSize + FarBeyondScreen.WithHeight(0)));
       }),
+      new("Resizing a window slightly that is partly above the screen", context =>
+      {
+         var window = Show(context, content: null, _ => new PixelPoint(100, -150));
+         context.RunStep("The user resizes A", () => context.User.ResizeTo(window, new Size(500, 250)));
+         context.RunStep("The application moves A above the screen again", () => window.Position = new PixelPoint(100, -150));
+         context.RunStep("The user widens A", () => context.User.ResizeTo(window, new Size(600, 250)));
+      }),
       new("Resizing a window that is partly above the screen", context =>
       {
          var window = Show(context, content: null, _ => new PixelPoint(100, -150));

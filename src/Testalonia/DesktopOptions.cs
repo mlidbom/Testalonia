@@ -17,6 +17,7 @@ public sealed record DesktopOptions
    ///<remarks>
    /// The application reads this size from <see cref="TopLevel.Screens"/>. <see cref="Screen.WorkingArea"/> is the entire screen, and <see cref="Screen.Scaling"/> is 1.<br/>
    /// The size determines the size of maximized, full-screen and snapped windows, and the position of the windows and popups that Avalonia places on the screen.<br/>
+   /// The mouse pointer stops at the edge of the screen.<br/>
    /// A window or popup that is sized to its content has at most 1920 x 1080 pixels, regardless of this size. On a small screen, such a window can therefore be larger than the screen.
    ///</remarks>
    ///<exception cref="ArgumentOutOfRangeException">The width or the height is not positive.</exception>

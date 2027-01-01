@@ -30,7 +30,7 @@ sealed class WindowFrame(Window window, WindowManager windows, UiThread uiThread
    public void ResizeTo(Size clientSize) => PerformAction("resize", managedWindow =>
    {
       if(!window.CanResize) throw CreateImpossibleUserActionException("resize", "CanResize is false.");
-      managedWindow.Placement.Resize(clientSize);
+      managedWindow.Placement.DragLowerRightCornerTo(clientSize);
    });
 
    void SnapTo(ScreenHalf half) => PerformAction("snap", managedWindow =>

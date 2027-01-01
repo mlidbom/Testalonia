@@ -47,7 +47,12 @@ public interface IWindowFrame
    ///<exception cref="ImpossibleUserActionException">The window cannot be snapped, for example because <see cref="Window.CanResize"/> is false.</exception>
    void SnapToRightHalf();
 
-   ///<summary>Drags the borders of the window until its client area has the size <paramref name="clientSize"/>, or the nearest size that the window allows.</summary>
+   ///<summary>Drags the lower right corner of the window until its client area has the size <paramref name="clientSize"/>, or the nearest size that the window and the screen allow.</summary>
+   ///<remarks>
+   /// The corner stops at the edge of the screen, and the upper left corner does not move. The maximum size therefore depends on the position of the window:<br/>
+   /// move the window up or to the left first, with <see cref="MoveTo"/>, or specify a larger screen with <see cref="DesktopOptions.ScreenSize"/>.<br/>
+   /// The title bar and the borders need room too. At the position 0, 0, the client area can become 8 pixels narrower and 31 pixels lower than the screen.
+   ///</remarks>
    ///<exception cref="ImpossibleUserActionException">The window cannot be resized, for example because <see cref="Window.CanResize"/> is false.</exception>
    void ResizeTo(Size clientSize);
 }

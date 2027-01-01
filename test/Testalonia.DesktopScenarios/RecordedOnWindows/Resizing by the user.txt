@@ -1,0 +1,6 @@
+The user resizes A
+   A became 500 x 350
+   in the end: active: A; A is Normal, where it started, 500 x 350
+The user drags the lower right corner of A to the lower right corner of the screen
+   A became so large that it reaches the lower right corner of the screen
+   in the end: active: A; A is Normal, where it started, so large that it reaches the lower right corner of the screen

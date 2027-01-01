@@ -10,7 +10,7 @@ using Testalonia._private.TopLevels;
 namespace Testalonia._private.Input;
 
 ///<summary>Tracks the position of the mouse pointer and the button that is held down, and sends mouse input to the window or popup that receives it on Windows.</summary>
-sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInput keyboard, DoubleClickSettings doubleClickSettings)
+sealed class MouseInput(UiThread uiThread, DesktopScreen screen, TopLevelStack topLevels, KeyboardInput keyboard, DoubleClickSettings doubleClickSettings)
 {
    static readonly Point PositionOutsideWindow = new(-1, -1);
 
@@ -32,8 +32,10 @@ sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInpu
       else MoveTo(target.Position);
    }
 
-   public void MoveTo(PixelPoint position)
+   ///<summary>Moves the mouse pointer to <paramref name="requestedPosition"/>, or to the edge of the screen if that position is outside it.</summary>
+   public void MoveTo(PixelPoint requestedPosition)
    {
+      var position = screen.StopAtEdge(requestedPosition);
       if(FindReceiver(position) is {} topLevel) Move(topLevel, position);
       else
       {

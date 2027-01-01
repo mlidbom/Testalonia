@@ -21,7 +21,7 @@ sealed class Mouse(UiThread uiThread, MouseInput input, KeyboardInput keyboard, 
    public void MoveTo(Control control, Point? position = null) => uiThread.RunUserAction(() =>
    {
       if(input.HeldButton is null) input.MoveTo(targets.Find(control, position, MouseAction.Move));
-      else input.MoveTo(MouseTargetFinder.GetPosition(control, position));
+      else input.MoveTo(targets.GetDragPosition(control, position));
    });
 
    public void MoveBy(Vector offset) => uiThread.RunUserAction(() => input.MoveBy(offset));
@@ -43,8 +43,8 @@ sealed class Mouse(UiThread uiThread, MouseInput input, KeyboardInput keyboard, 
 
    public void Drag(Control control, Control target, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () => input.Drag(PreparePress(control, position: null, MouseAction.Drag), move: () =>
    {
-      input.MoveHalfwayTo(MouseTargetFinder.GetPosition(target, position: null));
-      input.MoveTo(MouseTargetFinder.GetPosition(target, position: null)); // The application may have moved the target since the drag began.
+      input.MoveHalfwayTo(targets.GetDragPosition(target, position: null));
+      input.MoveTo(targets.GetDragPosition(target, position: null)); // The application may have moved the target since the drag began.
    }));
 
    public void Drag(Control control, Vector offset, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () => input.Drag(PreparePress(control, position: null, MouseAction.Drag), move: () =>

@@ -38,6 +38,35 @@ public class When_a_user_uses_the_frame_of_a_window : DesktopSpecification
       Read(() => _window.ClientSize).Must().Be(new Size(300, 350));
    }
 
+   [XF] public void it_becomes_no_larger_than_the_screen()
+   {
+      _frame.ResizeTo(new Size(3000, 1800));
+      Read(() => (_window.Position, _window.ClientSize)).Must().Be((new PixelPoint(0, 0), new Size(1920 - 8, 1280 - 31)));
+   }
+
+   [XF] public void its_lower_right_corner_stops_at_that_of_the_screen()
+   {
+      _frame.MoveTo(new PixelPoint(300, 200));
+      _frame.ResizeTo(new Size(3000, 1800));
+      Read(() => (_window.Position, _window.ClientSize)).Must().Be((new PixelPoint(300, 200), new Size(1620 - 8, 1080 - 31)));
+   }
+
+   [XF] public void it_becomes_slightly_larger_than_the_screen_when_it_is_partly_outside()
+   {
+      _frame.MoveTo(new PixelPoint(-300, -100));
+      _frame.ResizeTo(new Size(3000, 1800));
+      Read(() => _window.ClientSize).Must().Be(new Size(1920 + 4, 1280 - 19));
+   }
+
+   [XF] public void a_window_that_the_application_has_made_larger_than_the_screen_can_only_be_made_smaller()
+   {
+      Desktop.Run(() => (_window.Width, _window.Height) = (3000, 1800));
+      _frame.ResizeTo(new Size(3500, 1700));
+      Read(() => _window.ClientSize).Must().Be(new Size(3000, 1700));
+      _frame.ResizeTo(new Size(2500, 1500));
+      Read(() => _window.ClientSize).Must().Be(new Size(2500, 1500));
+   }
+
    [XF] public void a_size_that_followed_the_content_no_longer_does()
    {
       Desktop.Run(() => _window.SizeToContent = SizeToContent.WidthAndHeight);
