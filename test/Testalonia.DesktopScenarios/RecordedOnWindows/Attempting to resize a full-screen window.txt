@@ -1,0 +1,7 @@
+The application makes A full screen
+   A became FullScreen
+   A moved to the corner of the screen
+   A became as large as the whole screen
+   in the end: active: A; A is FullScreen, to the corner of the screen, as large as the whole screen
+The user attempts to resize A
+   in the end: active: A; A is FullScreen, to the corner of the screen, as large as the whole screen

@@ -9,12 +9,13 @@ namespace Testalonia;
 /// Two calls of <see cref="Click"/> never produce a double-click, regardless of the time between them. Only <see cref="DoubleClick"/> does.
 ///</summary>
 ///<remarks>
-/// <b>Target position:</b> <c>position</c> is relative to the upper left corner of the control. When it is null, the target position is the center of the visible part of the control.<br/>
+/// <b>Target position:</b> <c>position</c> is relative to the upper left corner of the control. When it is null, the target position is the center of the part of the control that is visible and on the screen.<br/>
 /// <b>Modifier keys:</b> the keys for <c>modifiers</c>, such as <see cref="KeyModifiers.Control"/>, are held down during the call. They are released also when the call throws an exception.<br/>
 /// To hold a key down during several calls, use <see cref="IKeyboard.HoldDown"/> and <see cref="IKeyboard.Release"/>.<br/>
 /// <b>Mouse button:</b> a click or a drag releases the button also when the call throws an exception. Only <see cref="HoldDown"/> leaves it held down, until <see cref="Release"/> is called.<br/>
 /// <b>Impossible actions:</b> a member that has a control as parameter throws an <see cref="ImpossibleUserActionException"/> when the action is not possible, because the control is disabled, hidden,<br/>
-/// covered or scrolled out of view, because a modal dialog blocks input to its window, or because a mouse button is already held down. The message states the reason.
+/// covered, scrolled out of view or outside the screen, because a modal dialog blocks input to its window, or because a mouse button is already held down. The message states the reason.<br/>
+/// <b>Edge of the screen:</b> the mouse pointer stops there, also while a button is held down. <see cref="DesktopOptions.ScreenSize"/> specifies the size of the screen.
 ///</remarks>
 public interface IMouse
 {
@@ -32,13 +33,13 @@ public interface IMouse
 
    ///<summary>Moves the mouse pointer to <paramref name="control"/>, which can be disabled.</summary>
    ///<remarks>
-   /// While a button is held down, the mouse pointer can be moved to any position, such as a covered control or a position outside the control.<br/>
+   /// While a button is held down, the mouse pointer can be moved to any position on the screen, such as a covered control or a position outside the control. It stops at the edge of the screen.<br/>
    /// When <paramref name="position"/> is null, the target position is then the center of the control, including parts that are not visible.
    ///</remarks>
    ///<exception cref="ImpossibleUserActionException">The mouse pointer cannot reach the control.</exception>
    void MoveTo(Control control, Point? position = null);
 
-   ///<summary>Moves the mouse pointer by <paramref name="offset"/> from its current position.</summary>
+   ///<summary>Moves the mouse pointer by <paramref name="offset"/> from its current position. It stops at the edge of the screen.</summary>
    void MoveBy(Vector offset);
 
    ///<summary>Moves the mouse pointer to <paramref name="control"/>, and waits until the show delay of the control's <see cref="ToolTip"/> has elapsed, so that a tooltip opens.</summary>
@@ -53,11 +54,11 @@ public interface IMouse
    ///<exception cref="InvalidOperationException">No button is held down.</exception>
    void Release();
 
-   ///<summary>Drags from <paramref name="control"/> to the center of <paramref name="target"/> with the left button.</summary>
-   ///<exception cref="ImpossibleUserActionException"><paramref name="control"/> cannot be dragged, or <paramref name="target"/> is not in a window or popup that is shown.</exception>
+   ///<summary>Drags from <paramref name="control"/> to the center of <paramref name="target"/> with the left button. The drag ends at the edge of the screen when that center is outside it.</summary>
+   ///<exception cref="ImpossibleUserActionException"><paramref name="control"/> cannot be dragged, or <paramref name="target"/> is not in a window or popup that is shown, or is entirely outside the screen.</exception>
    void Drag(Control control, Control target, KeyModifiers modifiers = KeyModifiers.None);
 
-   ///<summary>Drags <paramref name="control"/> by <paramref name="offset"/> with the left button.</summary>
+   ///<summary>Drags <paramref name="control"/> by <paramref name="offset"/> with the left button. The drag ends at the edge of the screen when it would go beyond it.</summary>
    ///<exception cref="ImpossibleUserActionException">The control cannot be dragged.</exception>
    void Drag(Control control, Vector offset, KeyModifiers modifiers = KeyModifiers.None);
 

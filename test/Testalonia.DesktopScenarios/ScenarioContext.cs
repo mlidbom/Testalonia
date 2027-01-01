@@ -19,10 +19,14 @@ public sealed class ScenarioContext(IDesktopUser user)
    internal string Recording => _recording.ToString();
 
    ///<summary>Creates a window without showing it. Its events are recorded under <paramref name="name"/>. The windows that are created after it do not cover its title bar.</summary>
-   public Window CreateWindow(string name, object? content = null)
+   public Window CreateWindow(string name, object? content = null) => CreateWindow(name, content, _ => new PixelPoint(100 + 30 * _windows.Count, 60 + 60 * _windows.Count));
+
+   ///<summary>Creates a window without showing it. Its events are recorded under <paramref name="name"/>. <paramref name="getPosition"/> receives the bounds of the screen, and returns the initial position of the window.</summary>
+   public Window CreateWindow(string name, object? content, Func<PixelRect, PixelPoint> getPosition)
    {
-      var initialPosition = new PixelPoint(100 + 30 * _windows.Count, 60 + 60 * _windows.Count);
-      var window = new Window { Title = name, Position = initialPosition, WindowStartupLocation = WindowStartupLocation.Manual, Width = InitialSize.Width, Height = InitialSize.Height, Content = content };
+      var window = new Window { Title = name, WindowStartupLocation = WindowStartupLocation.Manual, Width = InitialSize.Width, Height = InitialSize.Height, Content = content };
+      var initialPosition = getPosition(window.Screens.Primary!.Bounds);
+      window.Position = initialPosition;
       _windows.Add(new RecordedWindow(window, initialPosition, InitialSize, Record));
       return window;
    }

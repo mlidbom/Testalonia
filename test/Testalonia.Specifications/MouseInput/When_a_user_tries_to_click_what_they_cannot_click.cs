@@ -129,7 +129,7 @@ public class When_a_user_tries_to_click_what_they_cannot_click : ButtonsSpecific
    {
       Desktop.Run(() => OtherButton.ContextFlyout = new MenuFlyout { Items = { new MenuItem { Header = "Copy" } } });
       Mouse.RightClick(OtherButton);
-      ClickMustThrow("a menu or drop-down list is open, and a click outside the menu or list only closes it. Close it first, for example by pressing Escape.");
+      ClickMustThrow("a popup, such as a menu or a drop-down list, is open, and a click outside the popup only closes it. Close the popup first. Escape closes a menu or a drop-down list.");
    }
 
    [XF] public void a_point_outside_of_the_button() =>

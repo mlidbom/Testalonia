@@ -15,6 +15,51 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 - **`IDesktop.GetOpenMenu` no longer returns a menu bar that is in an open `Flyout`.** It returns only a context menu or a menu flyout, as
   documented, and throws an `ImpossibleUserActionException` when none is open. For a menu bar, call `IDesktop.GetMenu`.
 
+## [0.8.0] - 2027-01-01
+
+**This version can make tests fail that passed before,** if they do something that a user cannot do:
+
+- **Use the mouse outside the screen, or enlarge a window beyond it.** The screen has 1920 x 1280 pixels by default. Specify a larger one:
+  `new DesktopOptions { ScreenSize = new PixelSize(3840, 2160) }`. Or move the window first, with `IWindowFrame.MoveTo`, or show it at
+  another position.
+- **Resize a window while it is maximized or full screen.** Restore the window first.
+
+### Changed
+
+- **The mouse pointer stops at the edge of the screen,** as on a real desktop:
+  - A click or any other mouse action on a control outside the screen throws an `ImpossibleUserActionException` that states the reason. The
+    same applies to a `position` outside the screen.
+  - A control that is partly on the screen can still be clicked. Without a `position`, the target is the center of the part that is visible
+    and on the screen.
+  - `IMouse.Drag`, `IMouse.MoveBy`, and `IMouse.MoveTo` while a button is held down stop at the edge. Before, the documentation of
+    `IMouse.MoveTo` stated that the mouse pointer can then be moved to any position. A drag to a control that is entirely outside the
+    screen throws an `ImpossibleUserActionException`.
+- **`IWindowFrame.ResizeTo` stops when the lower right corner of the window is at the edge of the screen,** as on Windows. The maximum size
+  therefore depends on the position of the window. At the position 0, 0, the maximum client area is 8 pixels less wide and 31 pixels less
+  high than the screen: the title bar and the borders need room too. The application can still give its windows any size.
+- **`IWindowFrame.ResizeTo` moves a window down that is partly above the screen,** to the upper edge of the screen, as Windows does.
+- **`IWindowFrame.ResizeTo` throws an `ImpossibleUserActionException` when the window is maximized or full screen.** Before, it resized the
+  window, which remained maximized or full screen. On Windows, a user cannot resize such a window. Restore a maximized window first, with
+  `IWindowFrame.ClickMaximizeButton`.
+
+## [0.7.2] - 2027-01-01
+
+### Fixed
+
+- **A control can be clicked while a popup is open that passes the click on to the control.** `IMouse.Click`, `RightClick`, `DoubleClick`,
+  `HoldDown` and `Drag` threw an `ImpossibleUserActionException` for a control outside such a popup. Now they close the popup and click,
+  press or drag the control, as on Windows. This applies to a popup with `Popup.OverlayDismissEventPassThrough`, and to every
+  `ContextMenu`, because Avalonia sets that property for it. **A test that expects the exception for a control beside an open
+  `ContextMenu` now fails.** Beside other menus, such as a `MenuFlyout`, a click is still impossible by default.
+
+### Changed
+
+- **The documentation no longer promises an `ImpossibleUserActionException` for every control outside an open menu.** It now promises the
+  exception only if a click there does nothing but close the menu or other popup. Beside a `ContextMenu`, the click is possible.
+- **The message of the `ImpossibleUserActionException` for a control outside an open popup** now also applies to popups other than menus and
+  drop-down lists. For a mouse move, a hover and the mouse wheel, the message states the actual reason: these do not reach the controls
+  outside the popup.
+
 ## [0.7.1] - 2027-01-01
 
 ### Fixed

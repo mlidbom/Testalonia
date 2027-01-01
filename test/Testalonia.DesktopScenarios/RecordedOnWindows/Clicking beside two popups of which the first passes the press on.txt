@@ -1,0 +1,11 @@
+The user clicks the box
+   the box received LeftButtonPressed, with the click count 1
+   the first popup closed
+   the box received LeftButtonReleased at 50, 20
+   the box was tapped
+   in the end: active: A
+   the first popup is closed, the second popup is open, the mouse pointer is not over the box
+The user clicks the box again
+   the second popup closed
+   in the end: active: A
+   the first popup is closed, the second popup is closed, the mouse pointer is over the box

@@ -1,0 +1,11 @@
+The user resizes A
+   A moved to 100, 0
+   A became 500 x 250
+   in the end: active: A; A is Normal, to 100, 0, 500 x 250
+The application moves A above the screen again
+   A moved where it started
+   in the end: active: A; A is Normal, where it started, 500 x 250
+The user widens A
+   A moved to 100, 0
+   A became 600 x 250
+   in the end: active: A; A is Normal, to 100, 0, 600 x 250

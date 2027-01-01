@@ -18,10 +18,18 @@ public interface IDesktopUser
    ///<summary>Snaps <paramref name="window"/>, which must be the active window, to the right half of the screen, as Win+Right does.</summary>
    void SnapToRightHalf(Window window);
 
+   ///<summary>Drags the lower right corner of <paramref name="window"/> until its client area has the size <paramref name="clientSize"/>, or until the mouse pointer is at the edge of the screen.</summary>
+   void ResizeTo(Window window, Size clientSize);
+
    ///<summary>Activates <paramref name="window"/> and brings it to the front, as a click on its taskbar button does.</summary>
    void SwitchTo(Window window);
 
    void Click(Control control, MouseButton button = MouseButton.Left, KeyModifiers modifiers = KeyModifiers.None);
+
+   void DoubleClick(Control control);
+
+   ///<summary>Drags from <paramref name="control"/> to <paramref name="target"/> with the left button.</summary>
+   void Drag(Control control, Control target);
 
    ///<summary>Clicks at the position of <paramref name="control"/>, even if another control or window covers it.</summary>
    void ClickControlPosition(Control control);

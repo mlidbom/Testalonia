@@ -1,0 +1,3 @@
+The user drags to a button whose center is outside the screen
+   A received the release 1 pixels from the right edge of the screen
+   in the end: active: A

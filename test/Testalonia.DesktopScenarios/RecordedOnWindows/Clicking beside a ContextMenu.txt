@@ -1,0 +1,5 @@
+The user clicks another button of the window
+   the menu closed
+   Another was clicked
+   in the end: active: A
+   the menu is closed

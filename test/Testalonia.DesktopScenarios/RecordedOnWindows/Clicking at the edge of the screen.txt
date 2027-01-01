@@ -1,0 +1,5 @@
+The user clicks a button that is partly outside the screen
+   the button that is partly outside the screen was clicked
+   in the end: active: A
+The user attempts to click a button that is outside the screen
+   in the end: active: A

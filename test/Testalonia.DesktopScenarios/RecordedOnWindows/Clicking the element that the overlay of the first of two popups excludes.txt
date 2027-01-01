@@ -1,0 +1,5 @@
+The user clicks the content of the box
+   the first popup closed
+   the second popup closed
+   in the end: active: A
+   the first popup is closed, the second popup is closed, the mouse pointer is over the box

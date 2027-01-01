@@ -39,9 +39,9 @@ sealed class Desktop : IDesktop
       _controlFinder = new ControlFinder(_topLevels);
       _taskbar = new Taskbar(WindowManager, uiThread);
       KeyboardInput = new KeyboardInput(uiThread, WindowManager);
-      _mouseInput = new MouseInput(uiThread, _topLevels, KeyboardInput, DoubleClickSettings.Install());
+      _mouseInput = new MouseInput(uiThread, Screen, _topLevels, KeyboardInput, DoubleClickSettings.Install());
       Keyboard = new Keyboard(uiThread, KeyboardInput);
-      Mouse = new Mouse(uiThread, _mouseInput, KeyboardInput, new MouseTargetFinder(WindowManager, Popups, _topLevels, new LightDismissLayerType()), WindowManager);
+      Mouse = new Mouse(uiThread, _mouseInput, KeyboardInput, new MouseTargetFinder(Screen, WindowManager, Popups, _topLevels, new LightDismissLayerType()), WindowManager);
       _screenshots = new DesktopScreenshots(new ScreenshotRenderer(WindowManager, _topLevels), uiThread, options.ScreenshotsFolder, isAvailable: hasRenderingSubsystem);
       _waiter = new ConditionWaiter(uiThread, WindowManager, _screenshots);
    }

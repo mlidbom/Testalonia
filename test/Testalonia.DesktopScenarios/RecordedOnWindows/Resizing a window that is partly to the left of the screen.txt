@@ -1,0 +1,3 @@
+The user drags the right border of A to the right edge of the screen
+   A became as wide as the screen x 200
+   in the end: active: A; A is Normal, where it started, as wide as the screen x 200
