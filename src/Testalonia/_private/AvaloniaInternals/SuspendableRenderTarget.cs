@@ -26,5 +26,5 @@ class SuspendableRenderTarget : DispatchProxy
    }
 
    protected override object? Invoke(MethodInfo? targetMethod, object?[]? args) =>
-      targetMethod == _members.GetRenderTargetState && _isSuspended() ? NotReady : targetMethod!.InvokeWithoutWrappingExceptions(_original, args);
+      targetMethod == _members.RenderTargetStateGetter && _isSuspended() ? NotReady : targetMethod!.InvokeWithoutWrappingExceptions(_original, args);
 }

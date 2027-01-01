@@ -39,8 +39,8 @@ class SuspendableRenderSurface : DispatchProxy
 
    protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
    {
-      if(targetMethod == _members.GetIsSurfaceReady && _isSuspended()) return false;
+      if(targetMethod == _members.IsSurfaceReadyGetter && _isSuspended()) return false;
       var result = targetMethod!.InvokeWithoutWrappingExceptions(_original, args);
-      return targetMethod == _members.CreateRenderTarget ? SuspendableRenderTarget.Create((IFramebufferRenderTarget)result!, _members, _isSuspended) : result;
+      return targetMethod == _members.CreateRenderTargetMethod ? SuspendableRenderTarget.Create((IFramebufferRenderTarget)result!, _members, _isSuspended) : result;
    }
 }

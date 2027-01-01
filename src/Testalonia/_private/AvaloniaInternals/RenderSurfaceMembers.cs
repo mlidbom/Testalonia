@@ -13,13 +13,13 @@ sealed class RenderSurfaceMembers
    readonly MethodInfo _getSurfaces = FindGetter(typeof(ITopLevelImpl), "Surfaces", typeof(IPlatformRenderSurface[]));
 
    ///<summary>The compositor calls it before it has created the render target of the surface.</summary>
-   public MethodInfo GetIsSurfaceReady { get; } = FindGetter(typeof(IPlatformRenderSurface), "IsReady", typeof(bool));
+   public MethodInfo IsSurfaceReadyGetter { get; } = FindGetter(typeof(IPlatformRenderSurface), "IsReady", typeof(bool));
 
    ///<summary>The compositor calls it once for a surface, and then renders all frames to that render target.</summary>
-   public MethodInfo CreateRenderTarget { get; } = FindCreateRenderTarget();
+   public MethodInfo CreateRenderTargetMethod { get; } = FindCreateRenderTargetMethod();
 
    ///<summary>The compositor calls it before it renders a frame. The default value of <see cref="PlatformRenderTargetState"/> means that the render target is not ready.</summary>
-   public MethodInfo GetRenderTargetState { get; } = FindGetter(typeof(IPlatformRenderSurfaceRenderTarget), "State", typeof(PlatformRenderTargetState));
+   public MethodInfo RenderTargetStateGetter { get; } = FindGetter(typeof(IPlatformRenderSurfaceRenderTarget), "State", typeof(PlatformRenderTargetState));
 
    ///<summary>The array from which the compositor reads the surfaces. A surface that replaces another in it is the one that the compositor uses.</summary>
    public IPlatformRenderSurface[] GetSurfaces(ITopLevelImpl topLevel) => (IPlatformRenderSurface[])_getSurfaces.Invoke(topLevel, null)!;
@@ -32,7 +32,7 @@ sealed class RenderSurfaceMembers
                 : throw MissingMember.CreateException($"the property {type.Name}.{propertyName} of type {propertyType}");
    }
 
-   static MethodInfo FindCreateRenderTarget()
+   static MethodInfo FindCreateRenderTargetMethod()
    {
       const string name = "CreateFramebufferRenderTarget";
       var method = typeof(IFramebufferPlatformSurface).GetMethod(name, []);
