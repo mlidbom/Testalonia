@@ -48,12 +48,12 @@ sealed class MouseTargetFinder(WindowManager windows, OpenPopups popups, TopLeve
       if(!control.IsVisible) return "it is hidden.";
       if(!control.IsEffectivelyVisible) return $"{control.GetVisualAncestors().First(it => !it.IsVisible).Describe()}, which contains it, is hidden.";
       if(!action.NeedsEnabledControl || control.IsEffectivelyEnabled) return null;
-
-      //bug: A Button whose Command cannot execute is disabled, although IsEnabled is true and no ancestor is disabled. First then throws an InvalidOperationException, "Sequence contains no matching element".
-      //     The reason should be that the command cannot execute.
-      return control.IsEnabled ? $"{control.GetVisualAncestors().OfType<InputElement>().First(IsOutermostDisabled).Describe()}, which contains it, is disabled." : "it is disabled.";
+      if(!control.IsEnabled) return "it is disabled.";
+      if(control.GetVisualAncestors().OfType<InputElement>().FirstOrDefault(IsOutermostDisabled) is {} container) return $"{container.Describe()}, which contains it, is disabled.";
+      return HasCommandThatCannotExecute() ? "it is disabled, because its Command cannot execute." : "it is disabled.";
 
       static bool IsOutermostDisabled(InputElement element) => !element.IsEffectivelyEnabled && element.GetVisualParent() is not InputElement { IsEffectivelyEnabled: false };
+      bool HasCommandThatCannotExecute() => control is ICommandSource { Command: {} command } source && !command.CanExecute(source.CommandParameter);
    }
 
    static string? FindObstacleOfSight(Control control, Point? at)

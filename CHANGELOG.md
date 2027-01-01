@@ -17,6 +17,9 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ### Fixed
 
+- A click on a `Button` whose `Command` cannot execute throws an `ImpossibleUserActionException` that states this reason. It threw an
+  `InvalidOperationException` with the message "Sequence contains no matching element". The same applies to a control that overrides
+  `IsEnabledCore`.
 - Three exception messages stated an incorrect reason:
   - For a control whose `IsHitTestVisible` is false, that the control behind it was in front of it.
   - For a control in a window whose `IsHitTestVisible` is false, that the control was outside the window.

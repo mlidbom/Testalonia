@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -20,6 +21,18 @@ public class When_a_person_tries_to_click_what_they_cannot_click : ButtonsSpecif
    {
       Desktop.Run(() => Save.IsEnabled = false);
       MustRefuse("it is disabled.");
+   }
+
+   [XF] public void a_button_whose_command_cannot_execute()
+   {
+      Desktop.Run(() => Save.Command = new CommandThatCannotExecute());
+      MustRefuse("it is disabled, because its Command cannot execute.");
+   }
+
+   [XF] public void a_control_that_its_own_class_disables()
+   {
+      var control = ShowControl("Self-disabling", () => new SelfDisablingControl());
+      Invoking(() => Mouse.Click(control)).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Be("A SelfDisablingControl cannot be clicked: it is disabled.");
    }
 
    [XF] public void a_button_in_a_disabled_panel()
@@ -126,5 +139,17 @@ public class When_a_person_tries_to_click_what_they_cannot_click : ButtonsSpecif
    {
       Desktop.Run(() => (Save.Content, Save.IsEnabled) = ("_Save all__files_", false));
       Invoking(() => Mouse.Click(Save)).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Be("The Button \"Save all_files_\" cannot be clicked: it is disabled.");
+   }
+
+   sealed class CommandThatCannotExecute : ICommand
+   {
+      public event EventHandler? CanExecuteChanged { add {} remove {} }
+      public bool CanExecute(object? parameter) => false;
+      public void Execute(object? parameter) => throw new InvalidOperationException("The command cannot execute.");
+   }
+
+   sealed class SelfDisablingControl : Border
+   {
+      protected override bool IsEnabledCore => false;
    }
 }
