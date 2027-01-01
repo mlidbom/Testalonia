@@ -16,7 +16,7 @@ sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInpu
 
    PixelPoint _position;
 
-   ///<summary>The window or popup under the mouse pointer, which must be notified when the mouse pointer leaves it.</summary>
+   ///<summary>The window or popup under the mouse pointer, which must be notified when the mouse pointer leaves it. Null when there is none, or when it has closed.</summary>
    TopLevel? _pointerOverTopLevel;
 
    HeldMouseButton? _heldMouseButton;
@@ -44,12 +44,13 @@ sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInpu
 
    public void MoveHalfwayTo(PixelPoint position) => MoveTo(new PixelPoint((_position.X + position.X) / 2, (_position.Y + position.Y) / 2));
 
-   public void MoveBy(Vector offset) => MoveTo(_position + PixelPoint.FromPoint(new Point(offset.X, offset.Y), (_heldMouseButton?.CapturingTopLevel ?? _pointerOverTopLevel)?.RenderScaling ?? 1));
+   public void MoveBy(Vector offset) => MoveTo(_position + PixelPoint.FromPoint(new Point(offset.X, offset.Y), RenderScaling));
 
    ///<summary>Presses <paramref name="button"/> in <paramref name="topLevel"/> at the position of the mouse pointer, and holds it down.</summary>
    public void Press(TopLevel topLevel, MouseButton button, bool isSecondOfDoubleClick = false)
    {
       var previousModifiers = HeldInputModifiers;
+      ClearWhenClosed(topLevel);
       _heldMouseButton = new HeldMouseButton(button, topLevel);
       doubleClickSettings.RunPress(isSecondOfDoubleClick, () => topLevel.MouseDown(topLevel.PointToClient(_position), button, previousModifiers));
       uiThread.RunUntilIdle();
@@ -76,12 +77,16 @@ sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInpu
 
    RawInputModifiers HeldInputModifiers => keyboard.HeldModifiers | (_heldMouseButton?.Button.ToRawInputModifiers() ?? RawInputModifiers.None);
 
+   ///<summary>The render scaling of the window or popup that captures the mouse while a button is held down, or else of the one under the mouse pointer. 1 when there is none, or when it has closed.</summary>
+   double RenderScaling => (_heldMouseButton is null ? _pointerOverTopLevel : _heldMouseButton.CapturingTopLevel)?.RenderScaling ?? 1;
+
    ///<summary>Finds the window or popup that receives mouse input at <paramref name="position"/>: the one in which the held button was pressed, if it is still shown, or else the frontmost one at <paramref name="position"/>.</summary>
    TopLevel? FindReceiver(PixelPoint position) => _heldMouseButton is { CapturingTopLevel: { IsVisible: true } capturingTopLevel } ? capturingTopLevel : topLevels.HitTest(position);
 
    void Move(TopLevel topLevel, PixelPoint position)
    {
       if(_pointerOverTopLevel != topLevel) Leave();
+      ClearWhenClosed(topLevel);
       (_pointerOverTopLevel, _position) = (topLevel, position);
       topLevel.MouseMove(topLevel.PointToClient(position), HeldInputModifiers);
       uiThread.RunUntilIdle();
@@ -93,7 +98,20 @@ sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInpu
       _pointerOverTopLevel = null;
    }
 
+   ///<summary>Clears the references to <paramref name="topLevel"/> when it closes. Otherwise, it would stay in memory until the next mouse input.</summary>
+   void ClearWhenClosed(TopLevel topLevel)
+   {
+      topLevel.Closed -= OnClosed; // Prevents a second subscription.
+      topLevel.Closed += OnClosed;
+   }
+
+   void OnClosed(object? topLevel, EventArgs closed)
+   {
+      if(_pointerOverTopLevel == topLevel) _pointerOverTopLevel = null;
+      if(_heldMouseButton is {} heldButton && heldButton.CapturingTopLevel == topLevel) _heldMouseButton = heldButton with { CapturingTopLevel = null };
+   }
+
    ///<param name="Button">The button that is held down.</param>
-   ///<param name="CapturingTopLevel">The window or popup that captures the mouse: it receives all mouse input until the button is released, regardless of the position of the mouse pointer.</param>
-   sealed record HeldMouseButton(MouseButton Button, TopLevel CapturingTopLevel);
+   ///<param name="CapturingTopLevel">The window or popup that captures the mouse: it receives all mouse input until the button is released, regardless of the position of the mouse pointer. Null after it has closed.</param>
+   sealed record HeldMouseButton(MouseButton Button, TopLevel? CapturingTopLevel);
 }
