@@ -26,6 +26,9 @@ user cannot do either. The screen has 1920 x 1280 pixels by default. What to do 
   therefore depends on the position of the window. At the position 0, 0, the maximum client area is 8 pixels less wide and 31 pixels less
   high than the screen: the title bar and the borders need room too. The application can still give its windows any size.
 - **`IWindowFrame.ResizeTo` moves a window down that is partly above the screen,** to the upper edge of the screen, as Windows does.
+- **`IWindowFrame.ResizeTo` throws an `ImpossibleUserActionException` when the window is maximized or full screen.** Before, it resized the
+  window, which remained maximized or full screen. On Windows, a user cannot resize such a window. Restore a maximized window first, with
+  `IWindowFrame.ClickMaximizeButton`.
 
 ## [0.7.2] - 2027-01-01
 

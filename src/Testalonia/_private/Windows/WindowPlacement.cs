@@ -129,7 +129,7 @@ sealed class WindowPlacement(Window window, PlatformWindowMembers platformWindow
       var draggedSize = new Size(Math.Min(clientSize.Width, Math.Max(maxClientSize.Width, window.ClientSize.Width)),
                                  Math.Min(clientSize.Height, Math.Max(maxClientSize.Height, window.ClientSize.Height)));
       if(draggedSize == window.ClientSize) return;
-      if(window.WindowState == WindowState.Normal && window.Position.Y < Screen.WorkingArea.Y) MoveTo(window.Position.WithY(Screen.WorkingArea.Y));
+      if(window.Position.Y < Screen.WorkingArea.Y) MoveTo(window.Position.WithY(Screen.WorkingArea.Y));
       Resize(draggedSize);
    }
 

@@ -55,6 +55,7 @@ active window is closed or hidden, minimized windows have another position, and 
 - **The user drags the lower right corner of a window:** the corner stops at the edge of the screen, because the mouse pointer does.
 - **When the user resizes a window that is partly above the screen,** Windows also moves it down, so that its title bar is at the upper
   edge. The position changes before the size.
+- **The user cannot resize a maximized or full-screen window.** An attempt has no effect.
 - **Windows limits the size of a window,** including its frame, to that of the screen plus 20 pixels in each direction. That is noticeable
   when a part of the window is to the left of the screen or above it. On a screen of 1024 x 768 pixels, the client area became 1028
   pixels wide and 749 pixels high.
