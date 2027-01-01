@@ -27,10 +27,11 @@ sealed class WindowFrame(Window window, WindowManager windows, UiThread uiThread
 
    public void SnapToRightHalf() => SnapTo(ScreenHalf.Right);
 
-   //bug: A maximized window is resized too, and remains maximized. On Windows, a user cannot drag the borders of a maximized window.
    public void ResizeTo(Size clientSize) => PerformAction("resize", managedWindow =>
    {
       if(!window.CanResize) throw CreateImpossibleUserActionException("resize", "CanResize is false.");
+      if(window.WindowState == WindowState.Maximized) throw CreateImpossibleUserActionException("resize", $"the window is maximized, so its borders are outside the screen. Restore the window first, with {nameof(IWindowFrame)}.{nameof(ClickMaximizeButton)}.");
+      if(window.WindowState == WindowState.FullScreen) throw CreateImpossibleUserActionException("resize", "the window is full screen, and has no borders.");
       managedWindow.Placement.DragLowerRightCornerTo(clientSize);
    });
 

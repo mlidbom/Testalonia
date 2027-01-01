@@ -54,6 +54,6 @@ public interface IWindowFrame
    /// The title bar and the borders need room too. At the position 0, 0, the maximum client area is 8 pixels less wide and 31 pixels less high than the screen.<br/>
    /// A window that is partly above the screen is also moved down to the upper edge of the screen, as on Windows.
    ///</remarks>
-   ///<exception cref="ImpossibleUserActionException">The window cannot be resized, for example because <see cref="Window.CanResize"/> is false.</exception>
+   ///<exception cref="ImpossibleUserActionException">The window cannot be resized, for example because <see cref="Window.CanResize"/> is false, or because the window is maximized or full screen.</exception>
    void ResizeTo(Size clientSize);
 }

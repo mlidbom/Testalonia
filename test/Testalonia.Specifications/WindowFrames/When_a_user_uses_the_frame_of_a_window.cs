@@ -93,6 +93,22 @@ public class When_a_user_uses_the_frame_of_a_window : DesktopSpecification
       Invoking(() => _frame.ResizeTo(new Size(500, 350))).Must().Throw<ImpossibleUserActionException>();
    }
 
+   [XF] public void a_maximized_window_cannot_be_resized_until_it_is_restored()
+   {
+      _frame.ClickMaximizeButton();
+      Invoking(() => _frame.ResizeTo(new Size(500, 350))).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Contain("the window is maximized");
+      Read(() => _window.ClientSize).Must().Be(new Size(1920, 1257));
+      _frame.ClickMaximizeButton();
+      _frame.ResizeTo(new Size(500, 350));
+      Read(() => _window.ClientSize).Must().Be(new Size(500, 350));
+   }
+
+   [XF] public void a_full_screen_window_cannot_be_resized()
+   {
+      Desktop.Run(() => _window.WindowState = WindowState.FullScreen);
+      Invoking(() => _frame.ResizeTo(new Size(500, 350))).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Contain("the window is full screen");
+   }
+
    [XF] public void a_window_without_a_frame_has_none_to_use()
    {
       Desktop.Run(() => _window.WindowDecorations = WindowDecorations.None);
