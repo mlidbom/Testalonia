@@ -9,6 +9,7 @@ using Testalonia._private.Menus;
 using Testalonia._private.Popups;
 using Testalonia._private.Rendering;
 using Testalonia._private.Screenshots;
+using Testalonia._private.SystemBX;
 using Testalonia._private.Threading;
 using Testalonia._private.TopLevels;
 using Testalonia._private.Waiting;
@@ -91,11 +92,7 @@ sealed class Desktop : IDesktop
 
    public TResult Run<TResult>(Func<TResult> function) => _uiThread.Run(() => Rendering.RunResumed(function));
 
-   public void Run(Action action) => Run(() =>
-   {
-      action();
-      return true;
-   });
+   public void Run(Action action) => Run(action.ToFunc());
 
    public Bitmap CaptureScreenshot() => _screenshots.Capture();
 

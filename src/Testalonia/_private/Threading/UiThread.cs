@@ -1,6 +1,7 @@
 using Avalonia.Headless;
 using Avalonia.Threading;
 using Testalonia._private.Rendering;
+using Testalonia._private.SystemBX;
 
 namespace Testalonia._private.Threading;
 
@@ -18,11 +19,7 @@ sealed class UiThread(Dispatcher dispatcher, UnhandledExceptionQueue? unhandledE
    });
 
    ///<exception cref="EarlierUnhandledException">The application threw an unhandled exception after the previous call.</exception>
-   public void Run(Action action) => Run(() =>
-   {
-      action();
-      return true;
-   });
+   public void Run(Action action) => Run(action.ToFunc());
 
    ///<summary>Executes <paramref name="function"/>, which reads the state of the desktop, after <see cref="RunUntilIdle"/>.</summary>
    public TResult RunWhenIdle<TResult>(Func<TResult> function) => Run(() =>
@@ -38,11 +35,7 @@ sealed class UiThread(Dispatcher dispatcher, UnhandledExceptionQueue? unhandledE
    public void RunWait(Action wait)
    {
       unhandledExceptions?.ThrowIfAny();
-      Invoke(() =>
-      {
-         wait();
-         return true;
-      });
+      Invoke(wait.ToFunc());
    }
 
    ///<summary>Executes <paramref name="action"/>, which performs a user action, with <see cref="RunUntilIdle"/> before and after it, so that the application has processed earlier work first, and the effects of the action when this method returns.</summary>

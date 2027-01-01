@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Testalonia._private.AvaloniaInternals;
+using Testalonia._private.SystemBX;
 
 namespace Testalonia._private.Rendering;
 
@@ -19,13 +20,8 @@ sealed class WindowRendering(bool isSuspendedByDefault)
       if(topLevel is WindowBase window) SuspendableRenderSurface.Install(window, _renderSurfaceMembers, () => _isSuspended);
    }
 
-   //refactor: This conversion of an Action to a Func<bool> is repeated in Desktop.Run, UiThread.Run and UiThread.RunWait. Move it to an extension member of Action in SystemBX.
    ///<summary>Executes <paramref name="action"/>, in which Testalonia runs frames that nothing reads.</summary>
-   public void RunSuspended(Action action) => Run(isSuspended: true, () =>
-   {
-      action();
-      return true;
-   });
+   public void RunSuspended(Action action) => Run(isSuspended: true, action.ToFunc());
 
    ///<summary>Executes <paramref name="function"/>, which can read the image of a window. The windows are rendered only if <paramref name="function"/> runs a frame.</summary>
    public TResult RunResumed<TResult>(Func<TResult> function) => Run(isSuspended: false, function);
