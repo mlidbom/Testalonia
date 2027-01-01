@@ -11,8 +11,8 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
 {
    readonly HeldKeys _heldKeys = new();
 
-   ///<summary>The last key press that a control of the application received.</summary>
-   KeyEventArgs? _lastKeyDown;
+   ///<summary>Null except while <see cref="SendKeyPress"/> sends a key press, because the event of a key press refers to a control, which would otherwise stay in memory after the application has removed it.</summary>
+   SentKeyPress? _sentKeyPress;
 
    public RawInputModifiers HeldModifiers => _heldKeys.Modifiers;
 
@@ -25,10 +25,24 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
       var window = GetActiveWindow();
       _heldKeys.Add(key);
       var modifiers = HeldModifiers;
-      _lastKeyDown = null;
-      window.KeyPress(key.ToQwertyKey(), modifiers, key, GetKeySymbol(key, modifiers));
-      if(_lastKeyDown is not { Handled: true } && window.IsVisible && UsKeyboard.FindText(key, modifiers) is {} text) window.KeyTextInput(text);
+      var isHandled = SendKeyPress(window, key, modifiers);
+      if(!isHandled && window.IsVisible && UsKeyboard.FindText(key, modifiers) is {} text) window.KeyTextInput(text);
       uiThread.RunUntilIdle();
+   }
+
+   ///<summary>Returns whether the application has handled the key press.</summary>
+   bool SendKeyPress(Window window, PhysicalKey key, RawInputModifiers modifiers)
+   {
+      var keyPress = _sentKeyPress = new SentKeyPress();
+      try
+      {
+         window.KeyPress(key.ToQwertyKey(), modifiers, key, GetKeySymbol(key, modifiers));
+         return keyPress.IsHandled;
+      }
+      finally
+      {
+         _sentKeyPress = null;
+      }
    }
 
    public void Release(PhysicalKey key)
@@ -70,8 +84,8 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
       uiThread.RunUntilIdle();
    }
 
-   ///<summary>Called for each key press, before the handlers of the application.</summary>
-   public void OnKeyDown(KeyEventArgs keyDown) => _lastKeyDown = keyDown;
+   ///<summary>Called for each key press, before the handlers of the application. Ignores those that <see cref="Press"/> does not send, such as one that a specification sends directly through <c>Avalonia.Headless</c>.</summary>
+   public void OnKeyDown(KeyEventArgs keyDown) => _sentKeyPress?.OnKeyDown(keyDown);
 
    ///<summary>Clears the held keys, without sending key releases to a window.</summary>
    public void Reset() => _heldKeys.Clear();
@@ -79,4 +93,15 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
    Window GetActiveWindow() => windows.ActiveWindow?.Window ?? throw new ImpossibleUserActionException("Keyboard input is not possible: no window is active.");
 
    static string? GetKeySymbol(PhysicalKey key, RawInputModifiers modifiers) => key.ToQwertyKeySymbol(modifiers.HasFlag(RawInputModifiers.Shift));
+
+   sealed class SentKeyPress
+   {
+      ///<summary>Null when no control received the key press.</summary>
+      KeyEventArgs? _keyDown;
+
+      public bool IsHandled => _keyDown is { Handled: true };
+
+      ///<summary>Only the first event is that of the key press. A key handler of the application can raise others, for example to forward the key press to another control.</summary>
+      public void OnKeyDown(KeyEventArgs keyDown) => _keyDown ??= keyDown;
+   }
 }

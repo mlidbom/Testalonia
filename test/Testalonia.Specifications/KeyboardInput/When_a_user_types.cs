@@ -76,6 +76,28 @@ public class When_a_user_types : DesktopSpecification
       Text.Must().Be("ac");
    }
 
+   [XF] public void a_key_that_the_application_handles_by_forwarding_it_to_another_control_types_nothing()
+   {
+      ForwardKeyPresses(onForwarded: (keyDown, _) => keyDown.Handled = true);
+      Keyboard.Press(PhysicalKey.A);
+      (Text ?? "").Must().Be("");
+   }
+
+   [XF] public void a_key_that_only_the_control_to_which_the_application_forwards_it_handles_types_its_character()
+   {
+      ForwardKeyPresses(onForwarded: (_, forwardedKeyDown) => forwardedKeyDown.Handled = true);
+      Keyboard.Press(PhysicalKey.A);
+      Text.Must().Be("a");
+   }
+
+   ///<summary>Adds a key handler to the text box that raises a key press of its own on another control.</summary>
+   void ForwardKeyPresses(Action<KeyEventArgs, KeyEventArgs> onForwarded) => Desktop.Run(() => _textBox.AddHandler(InputElement.KeyDownEvent, (_, keyDown) =>
+   {
+      var forwardedKeyDown = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = keyDown.Key };
+      new Button().RaiseEvent(forwardedKeyDown);
+      onForwarded(keyDown, forwardedKeyDown);
+   }, RoutingStrategies.Tunnel));
+
    [XF] public void a_key_that_is_held_down_can_be_released()
    {
       Keyboard.HoldDown(PhysicalKey.ShiftLeft);

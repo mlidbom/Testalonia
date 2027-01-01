@@ -38,5 +38,12 @@ public abstract class DesktopSpecification : IDisposable
 
    protected static TResult Read<TResult>(Func<TResult> read) => Desktop.Run(read);
 
+   ///<summary>Waits, because Avalonia itself refers to some controls until its timers have elapsed: for example, to a pressed control until the time has elapsed after which a press becomes a hold gesture.</summary>
+   protected static void WaitUntilGarbageCollected(WeakReference reference, string description) => Desktop.WaitUntil(() =>
+   {
+      GC.Collect();
+      return !reference.IsAlive;
+   }, $"{description} was garbage collected", TimeSpan.FromSeconds(5));
+
    public virtual void Dispose() => Desktop.CloseAllWindows();
 }
