@@ -8,6 +8,8 @@ namespace Testalonia._private.Input;
 
 sealed class Mouse(UiThread uiThread, MouseInput input, KeyboardInput keyboard, MouseTargetFinder targets, WindowManager windows) : IMouse
 {
+   readonly ControlScroller _controlScroller = new(input, targets);
+
    public void Click(Control control, MouseButton button = MouseButton.Left, Point? position = null, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () => input.Click(PreparePress(control, position, MouseAction.Click), button));
 
    public void RightClick(Control control, Point? position = null, KeyModifiers modifiers = KeyModifiers.None) => Click(control, MouseButton.Right, position, modifiers);
@@ -53,13 +55,15 @@ sealed class Mouse(UiThread uiThread, MouseInput input, KeyboardInput keyboard, 
       MoveBy(offset / 2);
    }));
 
-   public void ScrollDown(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None) => Scroll(control, new Vector(0, -1), notches, modifiers);
+   public void ScrollDown(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None) => Scroll(control, WheelDirection.Down, notches, modifiers);
 
-   public void ScrollUp(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None) => Scroll(control, new Vector(0, 1), notches, modifiers);
+   public void ScrollUp(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None) => Scroll(control, WheelDirection.Up, notches, modifiers);
 
-   public void ScrollLeft(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None) => Scroll(control, new Vector(1, 0), notches, modifiers);
+   public void ScrollLeft(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None) => Scroll(control, WheelDirection.Left, notches, modifiers);
 
-   public void ScrollRight(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None) => Scroll(control, new Vector(-1, 0), notches, modifiers);
+   public void ScrollRight(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None) => Scroll(control, WheelDirection.Right, notches, modifiers);
+
+   public void ScrollIntoView(Control control) => uiThread.RunUserAction(() => _controlScroller.ScrollIntoView(control));
 
    void Scroll(Control control, Vector direction, int notches, KeyModifiers modifiers) => RunWithKeysHeldDown(modifiers, () =>
    {

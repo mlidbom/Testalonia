@@ -5,7 +5,6 @@ using Avalonia.VisualTree;
 using Testalonia._private.AvaloniaBX;
 using Testalonia._private.AvaloniaInternals;
 using Testalonia._private.Popups;
-using Testalonia._private.SystemBX;
 using Testalonia._private.TopLevels;
 using Testalonia._private.Windows;
 
@@ -20,15 +19,26 @@ sealed class MouseTargetFinder(DesktopScreen screen, WindowManager windows, Open
    ///<exception cref="ImpossibleUserActionException">The action is not possible.</exception>
    public MouseTarget Find(Control control, Point? position, MouseAction action)
    {
-      if(TopLevel.GetTopLevel(control) is not { IsVisible: true } topLevel) throw CreateImpossibleUserActionException("it is not in a window or popup that is shown.");
+      ThrowIfNotShown(control, action);
+      if(FindBoundsObstacle(control, position) is {} boundsObstacle) throw action.CreateImpossibleException(control, boundsObstacle);
+      var topLevel = TopLevel.GetTopLevel(control)!;
       var window = windows.Find(popups.FindWindow(topLevel));
-      if((FindWindowObstacle(window) ?? FindStateObstacle(control, action) ?? FindBoundsObstacle(control, position)) is {} controlObstacle) throw CreateImpossibleUserActionException(controlObstacle);
 
       var target = new MouseTarget(topLevel, control.TranslatePoint(position ?? GetCenterOfReachablePart(control, topLevel), topLevel)!.Value);
-      if((FindScreenObstacle(target) ?? FindTopLevelObstacle(window, target) ?? FindElementObstacle(control, target, action)) is {} targetObstacle) throw CreateImpossibleUserActionException(targetObstacle);
+      if((FindScreenObstacle(target) ?? FindTopLevelObstacle(window, target) ?? FindElementObstacle(control, target, action)) is {} targetObstacle) throw action.CreateImpossibleException(control, targetObstacle);
       return target;
+   }
 
-      ImpossibleUserActionException CreateImpossibleUserActionException(string reason) => new($"{control.Describe().Capitalize()} cannot be {action.Participle}: {reason}");
+   ///<exception cref="ImpossibleUserActionException">The action is not possible wherever <paramref name="control"/> is in its window: it is hidden or disabled, or its window is not shown, is minimized or is blocked by a modal dialog.</exception>
+   public void ThrowIfNotShown(Control control, MouseAction action)
+   {
+      if(FindObstacle() is {} obstacle) throw action.CreateImpossibleException(control, obstacle);
+
+      string? FindObstacle()
+      {
+         if(TopLevel.GetTopLevel(control) is not { IsVisible: true } topLevel) return "it is not in a window or popup that is shown.";
+         return FindWindowObstacle(windows.Find(popups.FindWindow(topLevel))) ?? FindStateObstacle(control, action) ?? FindSizeObstacle(control);
+      }
    }
 
    ///<summary>The position at which the mouse pointer stops when it is moved to <paramref name="control"/> while a button is held down. It can then reach any position on the screen, such as a covered control.</summary>
@@ -80,9 +90,10 @@ sealed class MouseTargetFinder(DesktopScreen screen, WindowManager windows, Open
       bool HasNonExecutableCommand() => control is ICommandSource { Command: {} command } source && !command.CanExecute(source.CommandParameter);
    }
 
+   static string? FindSizeObstacle(Control control) => control.Bounds is { Width: > 0, Height: > 0 } ? null : "its width or height is 0.";
+
    static string? FindBoundsObstacle(Control control, Point? position)
    {
-      if(control.Bounds is not { Width: > 0, Height: > 0 }) return "its width or height is 0.";
       if(position is {} requestedPosition && !control.LocalBounds.Contains(requestedPosition)) return $"the position {requestedPosition} is outside its bounds. Its size is {control.Bounds.Size}.";
       var visibleBounds = control.VisibleBounds;
       var isInView = visibleBounds is { Width: > 0, Height: > 0 } && (position is not {} point || visibleBounds.Contains(point));

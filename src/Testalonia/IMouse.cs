@@ -84,4 +84,20 @@ public interface IMouse
    ///<exception cref="ImpossibleUserActionException">The control cannot be scrolled.</exception>
    ///<exception cref="ArgumentOutOfRangeException"><paramref name="notches"/> is less than 1.</exception>
    void ScrollRight(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None);
+
+   ///<summary>
+   /// Turns the mouse wheel until <paramref name="control"/> is entirely visible, one notch at a time. Does nothing when it already is.<br/>
+   /// <c>desktop.Mouse.ScrollIntoView(saveButton); desktop.Mouse.Click(saveButton);</c>
+   ///</summary>
+   ///<remarks>
+   /// The mouse wheel is turned, or tilted, over the control that scrolls <paramref name="control"/>, such as a list or a page. When that control is out of view too, it is brought into view first.<br/>
+   /// <b>The control can remain partly hidden</b> when it is larger than the visible area, or when one notch scrolls too far. A click is then possible in its visible part.<br/>
+   /// <b>A row of a virtualizing list</b> that is not near the visible area has no control yet. Scroll the list with <see cref="ScrollDown"/> until it exists.
+   ///</remarks>
+   ///<param name="control">The control, which can be disabled.</param>
+   ///<exception cref="ImpossibleUserActionException">
+   /// No part of the control can be brought into view with the mouse wheel. The message states the reason, for example that nothing scrolls the control, that it is hidden,<br/>
+   /// or that another window covers the control that scrolls it.
+   ///</exception>
+   void ScrollIntoView(Control control);
 }

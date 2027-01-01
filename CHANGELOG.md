@@ -4,6 +4,12 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- **`IMouse.ScrollIntoView(control)`** turns the mouse wheel until a control is visible: `desktop.Mouse.ScrollIntoView(saveButton)`. A
+  click on a control that is scrolled out of view still throws an `ImpossibleUserActionException`, because a user has to scroll first
+  too.
+
 ## [0.8.0] - 2027-01-01
 
 **This version can make tests fail that passed before:** tests that use the mouse outside the screen, or that enlarge a window beyond it. A
