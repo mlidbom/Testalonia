@@ -1,12 +1,14 @@
 using Avalonia.Headless;
 using Avalonia.Threading;
+using Testalonia._private.Rendering;
 
 namespace Testalonia._private.Threading;
 
 ///<summary>The UI thread of the application.</summary>
 ///<param name="dispatcher">The dispatcher of the thread.</param>
 ///<param name="unhandledExceptions">Stores the unhandled exceptions of the application, when <see cref="DesktopThread"/> runs the thread. Null when other code runs it, which then receives the exceptions.</param>
-sealed class UiThread(Dispatcher dispatcher, UnhandledExceptionQueue? unhandledExceptions)
+///<param name="rendering">Suspended in each method that runs frames.</param>
+sealed class UiThread(Dispatcher dispatcher, UnhandledExceptionQueue? unhandledExceptions, WindowRendering rendering)
 {
    ///<exception cref="EarlierUnhandledException">The application threw an unhandled exception after the previous call.</exception>
    public TResult Run<TResult>(Func<TResult> function) => Invoke(() =>
@@ -44,24 +46,24 @@ sealed class UiThread(Dispatcher dispatcher, UnhandledExceptionQueue? unhandledE
    }
 
    ///<summary>Executes <paramref name="action"/>, which performs a user action, with <see cref="RunUntilIdle"/> before and after it, so that the application has processed earlier work first, and the effects of the action when this method returns.</summary>
-   public void RunUserAction(Action action) => Run(() =>
+   public void RunUserAction(Action action) => Run(() => rendering.RunSuspended(() => // Avalonia's headless platform runs frames before and after each input.
    {
       RunUntilIdle();
       action();
       RunUntilIdle();
-   });
+   }));
 
-   ///<summary>Executes all queued dispatcher operations, and lays out and renders the windows. Must be called on the UI thread.</summary>
-   public void RunUntilIdle()
+   ///<summary>Executes all queued dispatcher operations, and lays out the windows, without rendering them. Must be called on the UI thread.</summary>
+   public void RunUntilIdle() => rendering.RunSuspended(() =>
    {
-      const int frames = 2; // The first frame lays out and renders the changes. Hit testing takes them into account only from the second frame on.
+      const int frames = 2; // The first frame lays out the changes. Hit testing takes them into account only from the second frame on.
       dispatcher.RunJobs();
       for(var frame = 0; frame < frames; frame++)
       {
          AvaloniaHeadlessPlatform.ForceRenderTimerTick();
          dispatcher.RunJobs();
       }
-   }
+   });
 
    ///<summary>
    /// Completes the resizing of a window, which Avalonia's headless platform posts to the dispatcher, unlike the real platform. Executes only operations with the priority <see cref="DispatcherPriority.Send"/>,<br/>
@@ -73,7 +75,7 @@ sealed class UiThread(Dispatcher dispatcher, UnhandledExceptionQueue? unhandledE
    public void Pump(TimeSpan time)
    {
       var frame = new DispatcherFrame();
-      using(DispatcherTimer.RunOnce(() => frame.Continue = false, time, DispatcherPriority.Send)) dispatcher.PushFrame(frame);
+      using(DispatcherTimer.RunOnce(() => frame.Continue = false, time, DispatcherPriority.Send)) rendering.RunSuspended(() => dispatcher.PushFrame(frame));
       unhandledExceptions?.ThrowIfAny();
    }
 

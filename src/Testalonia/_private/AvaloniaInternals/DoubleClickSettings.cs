@@ -1,7 +1,7 @@
 using System.Reflection;
-using System.Runtime.ExceptionServices;
 using Avalonia.Input;
 using Avalonia.Platform;
+using Testalonia._private.SystemBX.ReflectionBX;
 
 namespace Testalonia._private.AvaloniaInternals;
 
@@ -51,14 +51,6 @@ class DoubleClickSettings : DispatchProxy
    protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
    {
       if(_doubleTapTime is {} time && targetMethod!.Name == nameof(IPlatformSettings.GetDoubleTapTime) && args is [PointerType.Mouse]) return time;
-      try
-      {
-         return targetMethod!.Invoke(_original, args);
-      }
-      catch(TargetInvocationException exception) when(exception.InnerException is {} original)
-      {
-         ExceptionDispatchInfo.Throw(original);
-         throw;
-      }
+      return targetMethod!.InvokeWithoutWrappingExceptions(_original, args);
    }
 }
