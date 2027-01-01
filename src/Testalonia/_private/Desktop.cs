@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Testalonia._private.AvaloniaBX;
+using Testalonia._private.AvaloniaBX.ControlsBX;
 using Testalonia._private.AvaloniaInternals;
 using Testalonia._private.Finding;
 using Testalonia._private.Input;
@@ -65,6 +66,8 @@ sealed class Desktop : IDesktop
    public void SwitchTo(Window window) => _taskbar.SwitchTo(window);
 
    public TControl Find<TControl>(string text, Window? window = null) where TControl : Control => _uiThread.RunWhenIdle(() => _controlFinder.Find<TControl>(text, window));
+
+   public IReadOnlyList<string> GetDisplayedTexts(Control control) => _uiThread.RunWhenIdle<IReadOnlyList<string>>(() => _topLevels.IsDisplayed(control) ? [..control.VisibleTextBlocks.DisplayedTexts] : []);
 
    public IMenu GetOpenMenu() => _uiThread.RunWhenIdle(() => ShownMenu.FindOpenMenu(this, Popups) ?? throw new ImpossibleUserActionException("No menu is open."));
 

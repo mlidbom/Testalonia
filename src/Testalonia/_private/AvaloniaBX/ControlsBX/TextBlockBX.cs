@@ -18,6 +18,9 @@ static class TextBlockBX
 
    extension(IEnumerable<TextBlock> @this)
    {
+      ///<summary>The displayed texts, without the empty ones.</summary>
+      public IEnumerable<string> DisplayedTexts => @this.Select(it => it.DisplayedText).Where(it => it.Length > 0);
+
       ///<summary>Joins the displayed texts, separated by spaces.</summary>
       public string JoinDisplayedTexts() => string.Join(" ", @this.Select(it => it.DisplayedText));
    }

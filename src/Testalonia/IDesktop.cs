@@ -95,6 +95,24 @@ public interface IDesktop
    ///<exception cref="ArgumentException"><paramref name="text"/> is empty or consists only of white space.</exception>
    TControl Find<TControl>(string text, Window? window = null) where TControl : Control;
 
+   ///<summary>
+   /// Returns the texts that <paramref name="control"/> displays, such as the labels in a dialog or the columns of a row. Empty when it displays none.<br/>
+   /// <c>desktop.GetDisplayedTexts(dialog).Contains("Discard changes?")</c>
+   ///</summary>
+   ///<remarks>
+   /// <b>Each text</b> is the complete text of one <see cref="TextBlock"/>, without the underscore that marks an access key and without white space at the beginning and the end.<br/>
+   /// <b>The order</b> is that of the visual tree, in which a panel lists its children in the order in which they were added.<br/>
+   /// <b>Included</b> are texts that are covered or scrolled out of view, and the placeholder of an empty text box.<br/>
+   /// <b>Not included</b> are:<br/>
+   /// - hidden texts. The list is empty when the control itself is hidden, or its window is closed or minimized.<br/>
+   /// - the content of a text box. Read <see cref="TextBox.Text"/>.<br/>
+   /// - the title of a window. Read <see cref="Window.Title"/>.<br/>
+   /// - texts in the open popups of the control, such as its tooltip. Specify the top level of the popup, which <see cref="TopLevels"/> contains.<br/>
+   /// - text that a control renders without a <see cref="TextBlock"/>.
+   ///</remarks>
+   ///<param name="control">The control. Can also be a window, or the top level of a popup.</param>
+   IReadOnlyList<string> GetDisplayedTexts(Control control);
+
    ///<summary>Returns the context menu or menu flyout that is open. When several are open, returns the one that was opened last.</summary>
    ///<exception cref="ImpossibleUserActionException">No menu is open.</exception>
    IMenu GetOpenMenu();

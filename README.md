@@ -41,6 +41,7 @@ outside an open menu in the same window.
 | | |
 | --- | --- |
 | `IDesktop.Find<Button>("Save")` | Finds a control by its displayed text, including controls in open menus, drop-down lists and dialogs. Finds an icon by its tooltip, and any control, such as a text box, by its `AutomationProperties.Name`. When no control matches, the exception message lists the other controls of that type |
+| `IDesktop.GetDisplayedTexts(dialog)` | Reads the texts that a control displays, such as the labels in a dialog, the columns of a row, or a tooltip |
 | `IDesktop.Mouse` | Clicks, double-clicks, right-clicks, drags, scrolls, holds a button down, and hovers over a control to open its tooltip. With Ctrl held down: `Click(row, modifiers: KeyModifiers.Control)` |
 | `IDesktop.Keyboard` | Types text, presses keys and keyboard shortcuts, and holds keys down |
 | `IDesktop.GetFrame(window)` | Closes, minimizes and maximizes a window with its title bar buttons, moves and resizes it, and snaps it to half of the screen |

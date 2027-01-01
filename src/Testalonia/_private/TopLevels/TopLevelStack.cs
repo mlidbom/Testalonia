@@ -18,5 +18,10 @@ sealed class TopLevelStack(WindowManager windows, OpenPopups popups)
    ///<summary><paramref name="window"/>, followed by the popups that are open over it, in the order in which they were opened.</summary>
    public IEnumerable<TopLevel> GetWindowAndPopups(Window window) => popups.GetPopups(window).Select(it => it.Root).Prepend<TopLevel>(window);
 
+   ///<summary>Whether <paramref name="control"/> is visible in a window or popup that is on the screen. Also true when it is covered or scrolled out of view.</summary>
+   public bool IsDisplayed(Control control) => control.IsEffectivelyVisible && TopLevel.GetTopLevel(control) is {} topLevel && IsOnScreen(topLevel);
+
+   bool IsOnScreen(TopLevel topLevel) => topLevel.IsVisible && windows.Find(popups.FindWindow(topLevel)) is not { IsOnScreen: false }; // The window manager does not know a top level that an application shows without a Window, such as an EmbeddableControlRoot.
+
    static bool CanReceiveMouseInput(TopLevel topLevel) => topLevel is not PopupRoot { Parent: Popup { IsHitTestVisible: false } } && topLevel.IsHitTestVisible;
 }

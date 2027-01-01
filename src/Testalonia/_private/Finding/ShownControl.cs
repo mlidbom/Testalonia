@@ -20,7 +20,7 @@ sealed class ShownControl<TControl> where TControl : Control
    public ShownControl(TControl control, IEnumerable<TextBlock> textBlocks)
    {
       Control = control;
-      _texts = control is Window window ? [window.Title ?? ""] : [..textBlocks.Select(it => it.DisplayedText).Where(it => it.Length > 0)];
+      _texts = control is Window window ? [window.Title ?? ""] : [..textBlocks.DisplayedTexts];
       _wholeText = string.Join(" ", _texts);
       _automationName = AutomationProperties.GetName(control);
       _toolTip = HasLettersOrDigits ? null : control.ToolTipText;

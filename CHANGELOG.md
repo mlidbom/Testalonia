@@ -4,6 +4,12 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- **`IDesktop.GetDisplayedTexts(control)`** returns the texts that a control displays, such as the labels in a dialog or the columns of a
+  row: `desktop.GetDisplayedTexts(dialog)`. It reads the texts by which `IDesktop.Find` finds a control: without hidden texts, and
+  without the underscore that marks an access key.
+
 ## [0.4.0] - 2027-01-01
 
 **Breaking:** some public names are renamed to the standard terms. No behavior changes, and the old names are removed. To upgrade,
