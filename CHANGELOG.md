@@ -4,6 +4,12 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- **`IDesktop.IsMenuOpen`** is true when a context menu or menu flyout is open, which `IDesktop.GetOpenMenu` then returns. A test can
+  thereby check that a right-click opens no menu, or that a menu has closed. Drop-down lists, tooltips and the submenus of a menu bar
+  don't count.
+
 ### Fixed
 
 - **`IDesktop.GetOpenMenu` no longer returns a menu bar that is in an open `Flyout`.** It returns only a context menu or a menu flyout, as

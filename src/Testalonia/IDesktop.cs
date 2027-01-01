@@ -113,8 +113,12 @@ public interface IDesktop
    ///<param name="control">The control. Can also be a window, or the top level of a popup.</param>
    IReadOnlyList<string> GetDisplayedTexts(Control control);
 
+   ///<summary>Whether a context menu or menu flyout is open, which <see cref="GetOpenMenu"/> then returns.</summary>
+   ///<remarks>False when only other popups are open, such as drop-down lists, tooltips and the submenus of a menu bar.</remarks>
+   bool IsMenuOpen { get; }
+
    ///<summary>Returns the context menu or menu flyout that is open. When several are open, returns the one that was opened last.</summary>
-   ///<exception cref="ImpossibleUserActionException">No menu is open.</exception>
+   ///<exception cref="ImpossibleUserActionException">No such menu is open: <see cref="IsMenuOpen"/> is false.</exception>
    IMenu GetOpenMenu();
 
    ///<summary>Returns the <see cref="IMenu"/> of a menu that is always shown, such as the menu bar of a window.</summary>

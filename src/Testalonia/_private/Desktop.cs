@@ -72,7 +72,11 @@ sealed class Desktop : IDesktop
 
    public IReadOnlyList<string> GetDisplayedTexts(Control control) => _uiThread.RunWhenIdle<IReadOnlyList<string>>(() => _topLevels.IsDisplayed(control) ? [..control.VisibleTextBlocks.DisplayedTexts] : []);
 
-   public IMenu GetOpenMenu() => _uiThread.RunWhenIdle(() => ShownMenu.FindOpenMenu(this, Popups) ?? throw new ImpossibleUserActionException("No menu is open."));
+   public bool IsMenuOpen => FindOpenMenu() is not null;
+
+   public IMenu GetOpenMenu() => FindOpenMenu() ?? throw new ImpossibleUserActionException("No menu is open.");
+
+   ShownMenu? FindOpenMenu() => _uiThread.RunWhenIdle(() => ShownMenu.FindOpenMenu(this, Popups));
 
    public IMenu GetMenu(Menu menu) => new ShownMenu(this, Popups, "the menu", menu);
 
