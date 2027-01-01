@@ -4,7 +4,7 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
-## [0.7.1] - 2027-01-01
+## [0.7.2] - 2027-01-01
 
 ### Fixed
 
@@ -19,6 +19,18 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 - **The message of the `ImpossibleUserActionException` for a control outside an open popup** now also applies to popups other than menus and
   drop-down lists. For a mouse move, a hover and the mouse wheel, the message states the actual reason: these do not reach the controls
   outside the popup.
+
+## [0.7.1] - 2027-01-01
+
+### Fixed
+
+- **The transparent parts of a popup or window no longer make a hole in a screenshot.** They show what is behind them, as on Windows, and
+  partly transparent parts are blended with it. Before, for example, the pixels at the rounded corners of a menu were transparent in the
+  screenshot, although the window was behind them. The screenshot is still transparent where nothing is behind a popup.
+- **A saved screenshot of a transparent window is transparent.** Before, its transparent pixels were black in the file, unless a popup was
+  open.
+
+Every pixel of an opaque window has the same color as before. The PNG file of a window without an open popup now has an alpha channel.
 
 ## [0.7.0] - 2027-01-01
 

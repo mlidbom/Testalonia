@@ -81,6 +81,13 @@ the window with a transparent overlay while such a popup is open.
   them does not close the popup. The element itself does not: a click on its background closes the popup. When several popups are
   open, only the element of the popup that was opened last counts.
 
+### Transparency
+
+- **The transparent parts of a popup** show what is behind them: its window, and beside it the other windows. Partly transparent parts
+  are blended with what is behind them. Avalonia's Fluent theme makes the background of every popup transparent.
+- **A window with a transparent background** and `WindowTransparencyLevel.Transparent` in its `TransparencyLevelHint` shows what is
+  behind it in the same way.
+
 ### Modifier keys
 
 - **A click in another window while Ctrl is held down:** the previously active window receives the key press. The clicked window

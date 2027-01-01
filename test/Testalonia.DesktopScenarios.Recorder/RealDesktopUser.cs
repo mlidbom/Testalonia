@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Testalonia.DesktopScenarios.Recorder.Win32;
 
@@ -94,6 +95,8 @@ sealed class RealDesktopUser : IDesktopUser
       var virtualKey = VirtualKeys.Get(key);
       SendInputs(Input.FromKey(virtualKey, KeyboardInputFlags.KeyDown), Input.FromKey(virtualKey, KeyboardInputFlags.KeyUp));
    }
+
+   public Color GetColorAt(PixelPoint position) => User32.GetScreenColor(position);
 
    public void Wait() => Pump(ActionProcessingTime);
 

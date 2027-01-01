@@ -1,8 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Media;
 using Compze.Must;
 using Testalonia.DesktopScenarios;
+using Testalonia.Specifications.AvaloniaBX.MediaBX.ImagingBX;
 using static Compze.Must.MustActions;
 
 namespace Testalonia.Specifications;
@@ -36,7 +38,7 @@ sealed class TestaloniaDesktopUser(IDesktop desktop) : IDesktopUser
 
    public void ClickAt(PixelPoint position)
    {
-      var topLevel = desktop.TopLevels.First(it => new PixelRect(it.PointToScreen(default), PixelSize.FromSize(it.ClientSize, it.RenderScaling)).Contains(position));
+      var topLevel = desktop.TopLevels.First(it => GetScreenBounds(it).Contains(position));
       desktop.Mouse.Click(topLevel, position: topLevel.PointToClient(position));
    }
 
@@ -58,9 +60,18 @@ sealed class TestaloniaDesktopUser(IDesktop desktop) : IDesktopUser
 
    public void Press(PhysicalKey key) => desktop.Keyboard.Press(key);
 
+   public Color GetColorAt(PixelPoint position)
+   {
+      using var screenshot = desktop.CaptureScreenshot();
+      var screenshotArea = desktop.TopLevels.Select(GetScreenBounds).Aggregate((area, bounds) => area.Union(bounds));
+      return screenshot.GetColorAt(position.X - screenshotArea.X, position.Y - screenshotArea.Y);
+   }
+
    public void Wait()
    {
       var checkCount = 0;
       desktop.WaitUntil(() => ++checkCount > 2, "the application had time to react");
    }
+
+   static PixelRect GetScreenBounds(TopLevel topLevel) => new(topLevel.PointToScreen(default), PixelSize.FromSize(topLevel.ClientSize, topLevel.RenderScaling));
 }

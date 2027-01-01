@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Avalonia;
+using Avalonia.Media;
 
 namespace Testalonia.DesktopScenarios.Recorder.Win32;
 
@@ -35,6 +36,22 @@ static unsafe partial class User32
       PostMessage(window, systemCommand, restore, 0);
    }
 
+   ///<summary>Returns the color that the screen displays at <paramref name="position"/>.</summary>
+   ///<exception cref="Win32Exception">Windows rejected a call.</exception>
+   public static Color GetScreenColor(PixelPoint position)
+   {
+      var screen = GetDC(0);
+      if(screen == 0) throw new Win32Exception("Windows did not return the device context of the screen.");
+      try
+      {
+         return Gdi32.GetColor(screen, position);
+      }
+      finally
+      {
+         _ = ReleaseDC(0, screen);
+      }
+   }
+
    ///<returns>Whether Windows brought the window to the front.</returns>
    [LibraryImport("user32.dll")]
    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -49,6 +66,14 @@ static unsafe partial class User32
    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
    [return: MarshalAs(UnmanagedType.Bool)]
    private static partial bool SetCursorPos(int x, int y);
+
+   [LibraryImport("user32.dll")]
+   [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+   private static partial nint GetDC(nint window);
+
+   [LibraryImport("user32.dll")]
+   [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+   private static partial int ReleaseDC(nint window, nint deviceContext);
 
    [LibraryImport("user32.dll", EntryPoint = "SendMessageW")]
    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
