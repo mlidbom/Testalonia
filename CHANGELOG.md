@@ -4,6 +4,22 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.7.1] - 2027-01-01
+
+### Fixed
+
+- **A control can be clicked while a popup is open that passes the click on to the control.** `IMouse.Click`, `RightClick`, `DoubleClick`,
+  `HoldDown` and `Drag` threw an `ImpossibleUserActionException` for a control outside such a popup. Now they close the popup and click,
+  press or drag the control, as on Windows. This applies to a popup with `Popup.OverlayDismissEventPassThrough`, and to every
+  `ContextMenu`, because Avalonia sets that property for it. **A test that expects the exception for a control beside an open
+  `ContextMenu` now fails.** Beside other menus, such as a `MenuFlyout`, a click is still impossible by default.
+
+### Changed
+
+- **The message of the `ImpossibleUserActionException` for a control outside an open popup** now also applies to popups other than menus and
+  drop-down lists. For a mouse move, a hover and the mouse wheel, the message states the actual reason: these do not reach the controls
+  outside the popup.
+
 ## [0.7.0] - 2027-01-01
 
 ### Added
