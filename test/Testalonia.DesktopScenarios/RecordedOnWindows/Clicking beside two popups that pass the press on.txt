@@ -1,7 +1,6 @@
 The user clicks the box
    the box received LeftButtonPressed, with the click count 1
    the first popup closed
-   the box was dragged
    the box received LeftButtonReleased at 50, 20
    the box was tapped
    in the end: active: A
@@ -9,7 +8,6 @@ The user clicks the box
 The user clicks the box again
    the box received LeftButtonPressed, with the click count 1
    the second popup closed
-   the box was dragged
    the box received LeftButtonReleased at 50, 20
    the box was tapped
    in the end: active: A

@@ -57,8 +57,29 @@ active window is closed or hidden, minimized windows have another position, and 
 ### Menus, drop-down lists and tooltips
 
 - **They do not become the active window.** The focused control in them receives the keyboard input.
-- **An open menu closes** when another window becomes active, and when the user clicks outside the menu. In the same window, that
-  click has no other effect. In another window, it also activates that window and clicks the control under the mouse pointer.
+- **An open menu closes** when another window becomes active, and when the user clicks outside the menu. In another window, that click
+  also activates the window and clicks the control under the mouse pointer. In the same window, the effect of the click depends on the
+  popup: see the next section.
+
+### Input outside a popup that closes on a click outside it
+
+This applies to every popup with `Popup.IsLightDismissEnabled`, such as menus, drop-down lists and flyouts. Avalonia covers the rest of
+the window with a transparent overlay while such a popup is open.
+
+- **A click in the same window** closes the popup. It has no other effect, unless the popup passes the press on to the control under the
+  mouse pointer: a `ContextMenu` always does, and other popups do when `Popup.OverlayDismissEventPassThrough` is true. The default of a
+  `MenuFlyout` is false.
+- **When the popup passes the press on,** the control receives the press before the popup closes, and then the moves and the release. A
+  click, a right-click, a double-click and a drag therefore have their normal effect.
+- **Mouse moves and the mouse wheel** do not reach the controls outside the popup, also when the popup passes the press on.
+- **When several popups are open over the window,** one that passes the press on is sufficient. The popups are notified of the press in
+  the order in which they were opened, up to and including the first one that passes it on. These close, and the popups that were opened
+  later stay open.
+- **A menu that was opened from a control in a popup** closes together with that popup. A click in the popup, outside the menu, closes
+  only the menu.
+- **`Popup.OverlayInputPassThroughElement`:** the controls in that element receive all mouse input as if no popup were open, and a click on
+  them does not close the popup. The element itself does not: a click on its background closes the popup. When several popups are
+  open, only the element of the popup that was opened last counts.
 
 ### Modifier keys
 
@@ -78,6 +99,9 @@ active window is closed or hidden, minimized windows have another position, and 
   active after that event, because Avalonia's headless platform activates it later. For the same reason, a window that the
   application activates with `Activate()` becomes active when the UI thread executes its next operations, and not before `Activate()`
   returns.
+- **When a popup closes during a press:** Windows sends an additional mouse move to the control that received the press, without a change of
+  position, if the popup has its own window. Testalonia does not. An application that starts a drag on any move while the button is held
+  down would therefore start it on Windows, and not on Testalonia.
 - **While a window is hidden:** on Windows, `Window.WindowState` is the state that the application set last. On Testalonia, it is the
   state in which the window was hidden. No public or private API of Avalonia's headless platform can change that. Only code that reads
   the state of a hidden window is affected. The window is shown again in the correct state.

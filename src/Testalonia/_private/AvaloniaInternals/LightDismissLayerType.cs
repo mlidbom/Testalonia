@@ -1,9 +1,10 @@
 using Avalonia;
 using Avalonia.Controls.Primitives;
+using Testalonia._private.Popups;
 
 namespace Testalonia._private.AvaloniaInternals;
 
-///<summary>The type of the layer that Avalonia places over the content of a window while a menu or drop-down list is open. A click on the layer closes the menu or list. The type is private API of Avalonia.</summary>
+///<summary>The type of the visual in a <see cref="LightDismissLayer"/>. The type is private API of Avalonia.</summary>
 sealed class LightDismissLayerType
 {
    const string TypeName = "Avalonia.Controls.Primitives.LightDismissOverlayLayer";

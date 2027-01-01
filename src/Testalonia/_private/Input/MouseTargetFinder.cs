@@ -25,7 +25,7 @@ sealed class MouseTargetFinder(WindowManager windows, OpenPopups popups, TopLeve
       if((FindWindowObstacle(window) ?? FindStateObstacle(control, action) ?? FindBoundsObstacle(control, position)) is {} controlObstacle) throw CreateImpossibleUserActionException(controlObstacle);
 
       var target = new MouseTarget(topLevel, control.TranslatePoint(position ?? control.VisibleBounds.Center, topLevel)!.Value);
-      if((FindTopLevelObstacle(window, target) ?? FindElementObstacle(control, target)) is {} targetObstacle) throw CreateImpossibleUserActionException(targetObstacle);
+      if((FindTopLevelObstacle(window, target) ?? FindElementObstacle(control, target, action)) is {} targetObstacle) throw CreateImpossibleUserActionException(targetObstacle);
       return target;
 
       ImpossibleUserActionException CreateImpossibleUserActionException(string reason) => new($"{control.Describe().Capitalize()} cannot be {action.Participle}: {reason}");
@@ -78,10 +78,26 @@ sealed class MouseTargetFinder(WindowManager windows, OpenPopups popups, TopLeve
       };
    }
 
-   string? FindElementObstacle(Control control, MouseTarget target)
+   string? FindElementObstacle(Control control, MouseTarget target, MouseAction action)
    {
-      if(target.TopLevel.InputHitTest(target.Point, enabledElementsOnly: false) is not Visual hitVisual) return "no control receives mouse input at the target position. The control has no background there, or its IsHitTestVisible is false.";
-      if(lightDismissLayerType.IsInstance(hitVisual) && control is not TopLevel) return "a menu or drop-down list is open, and a click outside the menu or list only closes it. Close it first, for example by pressing Escape.";
+      var hitVisual = target.TopLevel.InputHitTest(target.Point, enabledElementsOnly: false) as Visual;
+      if(hitVisual is null || control is TopLevel || !lightDismissLayerType.IsInstance(hitVisual)) return FindCoveringObstacle(control, hitVisual);
+      var layer = new LightDismissLayer(hitVisual, target.TopLevel);
+      return FindLightDismissObstacle(layer, action) ?? FindCoveringObstacle(control, layer.HitTestBelow(target.Point));
+   }
+
+   static string? FindLightDismissObstacle(LightDismissLayer layer, MouseAction action)
+   {
+      const string advice = "Close the popup first. Escape closes a menu or a drop-down list.";
+      if(!action.IsPress) return $"a popup, such as a menu or a drop-down list, is open, and the other controls in its window receive no mouse moves and no mouse wheel input until the popup is closed. {advice}";
+      return layer.PassesPressOn ? null : $"a popup, such as a menu or a drop-down list, is open, and a click outside the popup only closes it. {advice}";
+   }
+
+   ///<param name="control">The control on which the action is performed.</param>
+   ///<param name="hitVisual">The visual that receives the mouse input at the target position. Null when there is none.</param>
+   static string? FindCoveringObstacle(Control control, Visual? hitVisual)
+   {
+      if(hitVisual is null) return "no control receives mouse input at the target position. The control has no background there, or its IsHitTestVisible is false.";
       return IsPartOf(hitVisual, control) ? null : $"{hitVisual.Describe()} receives the mouse input at the target position instead. It covers the control, or IsHitTestVisible of the control is false.";
    }
 
