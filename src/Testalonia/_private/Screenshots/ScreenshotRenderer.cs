@@ -20,6 +20,7 @@ sealed class ScreenshotRenderer(WindowManager windows, TopLevelStack topLevels)
    public Bitmap RenderDesktop()
    {
       var shownTopLevels = topLevels.TopLevelsBackToFront.ToList();
+      RequestFullRedraw(shownTopLevels);
       var area = shownTopLevels.Count == 0 ? new PixelRect(0, 0, 1, 1) : GetArea(shownTopLevels);
       return Render(area, context =>
       {
@@ -36,10 +37,18 @@ sealed class ScreenshotRenderer(WindowManager windows, TopLevelStack topLevels)
    {
       if(windows.Find(window) is not { IsOnScreen: true }) throw new InvalidOperationException("The screenshot cannot be captured: the window is not shown, or it or its owner is minimized.");
       var shownTopLevels = topLevels.GetWindowAndPopups(window).ToList();
+      RequestFullRedraw(shownTopLevels);
       if(shownTopLevels.Count == 1) return CaptureFrame(window);
       var area = GetArea(shownTopLevels);
       return Render(area, context => shownTopLevels.ForEach(it => Draw(it, context, area)));
    }
+
+   ///<summary>
+   /// Makes Avalonia draw <paramref name="shownTopLevels"/> entirely with the next frame, which <see cref="CaptureFrame"/> runs.<br/>
+   /// Otherwise, Avalonia draws only the part that has changed since the previous frame. An antialiased edge that crosses the border of that part then gets slightly different colors, and two screenshots of the same state can differ.<br/>
+   /// The next frame draws all windows. Therefore, this must be called before the first call of <see cref="CaptureFrame"/>. Otherwise, the other windows are drawn twice.
+   ///</summary>
+   static void RequestFullRedraw(List<TopLevel> shownTopLevels) => shownTopLevels.ForEach(it => it.RequestFullRedraw());
 
    static RenderTargetBitmap Render(PixelRect area, Action<DrawingContext> draw)
    {

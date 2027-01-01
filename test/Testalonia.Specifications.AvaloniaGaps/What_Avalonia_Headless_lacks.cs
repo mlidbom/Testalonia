@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Compze.Must;
 using Compze.xUnitBDD;
 using Testalonia.DesktopScenarios;
+using Testalonia.DesktopScenarios.AvaloniaBX.MediaBX.ImagingBX;
 
 namespace Testalonia.Specifications.AvaloniaGaps;
 
@@ -119,6 +120,16 @@ public class What_Avalonia_Headless_lacks
       var initialCount = content.DrawingCount;
       Click(window);
       content.DrawingCount.Must().BeGreaterThan(initialCount);
+   });
+
+   [XF] public Task a_frame_shows_a_rounded_corner_slightly_differently_after_a_part_of_it_was_redrawn() => RunOnUiThread(() =>
+   {
+      var content = new RoundedRectangle();
+      var window = Show(content);
+      using var firstFrame = window.CaptureRenderedFrame()!;
+      content.RequestRedrawOfCorner();
+      using var secondFrame = window.CaptureRenderedFrame()!;
+      secondFrame.GetPixelsThatDifferFrom(firstFrame).Must().NotBeEmpty();
    });
 
    [XF] public Task no_number_of_frames_ends_an_animation_before_its_time() => RunOnUiThread(() =>

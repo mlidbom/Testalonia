@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Compze.Must;
 using Compze.xUnitBDD;
+using Testalonia.DesktopScenarios;
 using Testalonia.DesktopScenarios.AvaloniaBX.MediaBX.ImagingBX;
 using static Compze.Must.MustActions;
 
@@ -93,6 +94,27 @@ public class When_a_screenshot_is_captured : DesktopSpecification
       {
          Desktop.GetFrame(_window).ClickMinimizeButton();
          Invoking(() => Desktop.CaptureScreenshot(_window)).Must().Throw<InvalidOperationException>();
+      }
+   }
+
+   public class when_Avalonia_has_to_redraw_a_part_of_a_window_that_looks_the_same_as_before : When_a_screenshot_is_captured
+   {
+      readonly RoundedRectangle _content = ShowControl("Rounded", () => new RoundedRectangle());
+
+      [XF] public void one_of_the_window_is_identical_to_the_one_before_in_every_pixel()
+      {
+         var window = Read(() => (Window)TopLevel.GetTopLevel(_content)!);
+         GetPixelsThatARedrawChanges(() => Desktop.CaptureScreenshot(window)).Must().BeEmpty();
+      }
+
+      [XF] public void one_of_the_desktop_is_identical_to_the_one_before_in_every_pixel() => GetPixelsThatARedrawChanges(() => Desktop.CaptureScreenshot()).Must().BeEmpty();
+
+      IReadOnlyList<PixelPoint> GetPixelsThatARedrawChanges(Func<Bitmap> captureScreenshot)
+      {
+         using var screenshotBefore = captureScreenshot();
+         Desktop.Run(_content.RequestRedrawOfCorner);
+         using var screenshotAfter = captureScreenshot();
+         return screenshotAfter.GetPixelsThatDifferFrom(screenshotBefore);
       }
    }
 
