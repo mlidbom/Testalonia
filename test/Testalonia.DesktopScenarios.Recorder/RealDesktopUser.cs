@@ -37,11 +37,12 @@ sealed class RealDesktopUser : IDesktopUser
    {
       const int distanceToBorder = 4; // To the middle of the border, which begins at the edge of the client area.
       var corner = window.PointToScreen(new Point(window.ClientSize.Width, window.ClientSize.Height)) + new PixelPoint(distanceToBorder, distanceToBorder);
-      var offset = PixelPoint.FromPoint(new Point(clientSize.Width - window.ClientSize.Width, clientSize.Height - window.ClientSize.Height), window.RenderScaling);
+      var target = corner + PixelPoint.FromPoint(new Point(clientSize.Width - window.ClientSize.Width, clientSize.Height - window.ClientSize.Height), window.RenderScaling);
+      var lowestTarget = window.Screens.Primary!.WorkingArea.Bottom - 2; // At the lower edge, Windows would snap the window instead: it would move to the upper edge and become as high as the screen.
       MoveMouseTo(corner);
-      SendInputs(() => User32.Send(Input.FromMouse(MouseInputFlags.LeftDown)), () => User32.SetCursorPosition(corner + offset), () => User32.Send(Input.FromMouse(MouseInputFlags.LeftUp)));
+      SendInputs(() => User32.Send(Input.FromMouse(MouseInputFlags.LeftDown)), () => User32.SetCursorPosition(target.WithY(Math.Min(target.Y, lowestTarget))), () => User32.Send(Input.FromMouse(MouseInputFlags.LeftUp)));
       _lastClickTimestamp = Stopwatch.GetTimestamp();
-      Console.WriteLine($"Resized \"{window.Title}\" at {window.Position} to {window.ClientSize}. Requested: {clientSize}. Screen: {window.Screens.Primary!.Bounds}, working area: {window.Screens.Primary.WorkingArea}.");
+      Console.WriteLine($"Resized \"{window.Title}\" at {window.Position} to {window.ClientSize}. Requested: {clientSize}. Screen: {window.Screens.Primary.Bounds}, working area: {window.Screens.Primary.WorkingArea}.");
    }
 
    public void SwitchTo(Window window)
