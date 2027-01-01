@@ -17,6 +17,9 @@ public interface IDesktopUser
    ///<summary>Snaps <paramref name="window"/>, which must be the active window, to the right half of the screen, as Win+Right does.</summary>
    void SnapToRightHalf(Window window);
 
+   ///<summary>Drags the lower right corner of <paramref name="window"/> until its client area has the size <paramref name="clientSize"/>, or until it cannot be dragged any further.</summary>
+   void ResizeTo(Window window, Size clientSize);
+
    ///<summary>Activates <paramref name="window"/> and brings it to the front, as a click on its taskbar button does.</summary>
    void SwitchTo(Window window);
 
