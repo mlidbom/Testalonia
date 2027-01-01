@@ -1,13 +1,10 @@
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using Avalonia.Platform;
-using Avalonia.Rendering.Composition;
 using Avalonia.Styling;
 using Compze.Must;
 using Compze.xUnitBDD;
@@ -17,7 +14,7 @@ using static Compze.Must.MustActions;
 namespace Testalonia.Specifications.UsingHeadlessUnitTestSession;
 
 ///<summary>Specifies <see cref="DesktopOptions.SkipAnimationsBeforeScreenshots"/>, which applies to an entire application. Here, each specification has its own.</summary>
-public class When_screenshots_skip_animations
+public class When_screenshots_skip_animations : AnimationSpecification
 {
    ///<summary>A class of its own, because <see cref="HeadlessUnitTestSession.StartNew(Type)"/> waits until another thread has called <see cref="BuildAvaloniaApp"/>.</summary>
    static class ApplicationThatSkipsAnimations
@@ -27,52 +24,11 @@ public class When_screenshots_skip_animations
       public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<ScenarioApplication>().UseSkia().UseTestalonia(new DesktopOptions { SkipAnimationsBeforeScreenshots = true });
    }
 
-   ///<inheritdoc cref="ApplicationThatSkipsAnimations"/>
-   static class ApplicationWithDefaultOptions
-   {
-      ///<inheritdoc cref="ApplicationThatSkipsAnimations.BuildAvaloniaApp"/>
-      // ReSharper disable once UnusedMember.Local
-      public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<ScenarioApplication>().UseSkia().UseTestalonia();
-   }
-
    static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(ApplicationThatSkipsAnimations));
-   static readonly HeadlessUnitTestSession SessionWithDefaultOptions = HeadlessUnitTestSession.StartNew(typeof(ApplicationWithDefaultOptions));
-
-   ///<summary>Longer than a slow machine takes for a screenshot, so that the animation is still running when nothing skips it.</summary>
-   static readonly TimeSpan FadeTime = TimeSpan.FromSeconds(5);
 
    static Task RunOnUiThread(Action specification) => Session.Dispatch(specification, CancellationToken.None);
-   static Task RunOnUiThreadWithDefaultOptions(Action specification) => SessionWithDefaultOptions.Dispatch(specification, CancellationToken.None);
-
-   ///<summary>Shows a white window with <paramref name="content"/>.</summary>
-   static Window Show(Control content)
-   {
-      var window = new Window { Content = content, Width = 200, Height = 100, Background = Brushes.White };
-      window.Show();
-      IDesktop.Current.WaitUntilIdle();
-      return window;
-   }
-
-   static Border CreateRedBorder() => new() { Background = Brushes.Red };
 
    static void CaptureScreenshot() => IDesktop.Current.CaptureScreenshot().Dispose();
-
-   static Color GetColorInScreenshot(Window window)
-   {
-      using var screenshot = IDesktop.Current.CaptureScreenshot(window);
-      return GetColor(screenshot);
-   }
-
-   ///<summary>The color of the upper left pixel.</summary>
-   static Color GetColor(Bitmap screenshot)
-   {
-      using var copy = new WriteableBitmap(screenshot.PixelSize, screenshot.Dpi, PixelFormat.Rgba8888, AlphaFormat.Unpremul);
-      using var pixels = copy.Lock();
-      screenshot.CopyPixels(pixels);
-      var rgba = new byte[4];
-      Marshal.Copy(pixels.Address, rgba, 0, rgba.Length);
-      return Color.FromArgb(rgba[3], rgba[0], rgba[1], rgba[2]);
-   }
 
    static Animation CreateFadeIn(TimeSpan duration, IterationCount iterations) => new()
    {
@@ -87,28 +43,6 @@ public class When_screenshots_skip_animations
    };
 
    static Task FadeInAsync(Control control) => CreateFadeIn(FadeTime, new IterationCount(1)).RunAsync(control);
-
-   static Border CreateBorderWithTransition(TimeSpan? duration = null) => new() { Background = Brushes.Red, Opacity = 0, Transitions = [new DoubleTransition { Property = Visual.OpacityProperty, Duration = duration ?? FadeTime }] };
-
-   ///<summary>Shows a red control that has just begun to fade in with a transition.</summary>
-   static (Window Window, Border Border) ShowTransition()
-   {
-      var border = CreateBorderWithTransition();
-      var window = Show(border);
-      border.Opacity = 1;
-      return (window, border);
-   }
-
-   ///<summary>Fades <paramref name="control"/> in with an animation that runs in Avalonia's compositor.</summary>
-   static void FadeInInCompositor(Control control)
-   {
-      var visual = ElementComposition.GetElementVisual(control)!;
-      var fade = visual.Compositor.CreateScalarKeyFrameAnimation();
-      fade.InsertKeyFrame(0, 0);
-      fade.InsertKeyFrame(1, 1);
-      fade.Duration = FadeTime;
-      visual.StartAnimation("Opacity", fade);
-   }
 
    public class the_screenshot_shows_the_end_of : When_screenshots_skip_animations
    {
@@ -242,22 +176,4 @@ public class When_screenshots_skip_animations
       GetColor(screenshot).Must().NotBe(Colors.Red);
       border.Opacity.Must().BeLessThan(1);
    });
-
-   public class by_default_a_screenshot_shows_as_it_is : When_screenshots_skip_animations
-   {
-      [XF] public Task a_transition() => RunOnUiThreadWithDefaultOptions(() =>
-      {
-         var (window, border) = ShowTransition();
-         GetColorInScreenshot(window).Must().NotBe(Colors.Red);
-         border.Opacity.Must().BeLessThan(1);
-      });
-
-      [XF] public Task an_animation_that_runs_in_the_compositor() => RunOnUiThreadWithDefaultOptions(() =>
-      {
-         var border = CreateRedBorder();
-         var window = Show(border);
-         FadeInInCompositor(border);
-         GetColorInScreenshot(window).Must().NotBe(Colors.Red);
-      });
-   }
 }
