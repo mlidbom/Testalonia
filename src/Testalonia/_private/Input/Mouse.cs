@@ -10,6 +10,7 @@ sealed class Mouse(UiThread uiThread, MouseInput input, KeyboardInput keyboard, 
 {
    public void Click(Control control, MouseButton button = MouseButton.Left, Point? position = null, KeyModifiers modifiers = KeyModifiers.None) => RunWithKeysHeldDown(modifiers, () =>
    {
+      //bug: When a pointer handler of the application throws an exception in PressOn, the button is never released, and each later press throws an ImpossibleUserActionException. DoubleClick and both Drag methods have the same problem, and Keyboard.PressAndRelease has it with the key.
       PressOn(control, button, position, MouseAction.Click);
       input.Release();
    });
