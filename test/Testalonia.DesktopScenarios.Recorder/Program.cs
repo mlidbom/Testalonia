@@ -14,6 +14,7 @@ if(Environment.GetEnvironmentVariable("CI") != "true") throw new InvalidOperatio
 AppBuilder.Configure<ScenarioApplication>().UsePlatformDetect().SetupWithoutStarting();
 
 var folder = Directory.CreateDirectory(typeof(RealDesktopUser).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(it => it.Key == "RecordingsFolder").Value!).FullName;
+foreach(var previousRecording in Directory.EnumerateFiles(folder, "*.txt")) File.Delete(previousRecording); // Otherwise, the recordings of renamed and removed scenarios would remain.
 using var mainLoopCancellation = new CancellationTokenSource();
 Dispatcher.UIThread.Post(() =>
 {
