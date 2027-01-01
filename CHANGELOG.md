@@ -16,6 +16,8 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ### Changed
 
+- **The documentation no longer promises an `ImpossibleUserActionException` for every control outside an open menu.** It now promises the
+  exception only if a click there does nothing but close the menu or other popup. Beside a `ContextMenu`, the click is possible.
 - **The message of the `ImpossibleUserActionException` for a control outside an open popup** now also applies to popups other than menus and
   drop-down lists. For a mouse move, a hover and the mouse wheel, the message states the actual reason: these do not reach the controls
   outside the popup.
