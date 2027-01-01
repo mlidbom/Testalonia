@@ -24,7 +24,7 @@ sealed class MouseTargetFinder(DesktopScreen screen, WindowManager windows, Open
       var topLevel = TopLevel.GetTopLevel(control)!;
       var window = windows.Find(popups.FindWindow(topLevel));
 
-      var target = new MouseTarget(topLevel, control.TranslatePoint(position ?? GetCenterOfReachablePart(control, topLevel), topLevel)!.Value);
+      var target = new MouseTarget(topLevel, control.TranslatePoint(position ?? GetReachablePart(control, topLevel).Center, topLevel)!.Value);
       if((FindScreenObstacle(target) ?? FindTopLevelObstacle(window, target) ?? FindElementObstacle(control, target, action)) is {} targetObstacle) throw action.CreateImpossibleException(control, targetObstacle);
       return target;
    }
@@ -54,11 +54,11 @@ sealed class MouseTargetFinder(DesktopScreen screen, WindowManager windows, Open
       ImpossibleUserActionException CreateImpossibleUserActionException(string reason) => new($"The mouse pointer cannot be moved to {control.Describe()}: {reason}");
    }
 
-   ///<summary>The center of the part of <paramref name="control"/> that is visible and on the screen. The center of the visible part when none of it is on the screen.</summary>
-   Point GetCenterOfReachablePart(Control control, TopLevel topLevel)
+   ///<summary>The part of <paramref name="control"/> that is visible and on the screen, in the control's own coordinates. The entire visible part when none of it is on the screen.</summary>
+   public Rect GetReachablePart(Control control, TopLevel topLevel)
    {
       var reachablePart = control.VisibleBounds.Intersect(GetMouseArea(control, topLevel));
-      return (reachablePart is { Width: > 0, Height: > 0 } ? reachablePart : control.VisibleBounds).Center;
+      return reachablePart is { Width: > 0, Height: > 0 } ? reachablePart : control.VisibleBounds;
    }
 
    ///<summary>The positions that the mouse pointer can reach, in the coordinates of <paramref name="control"/>.</summary>

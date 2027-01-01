@@ -97,6 +97,15 @@ public class When_a_user_scrolls_a_control_into_view : DesktopSpecification
       (IsEntirelyVisible(button), ClickAndCount(button)).Must().Be((true, 1));
    }
 
+   [XF] public void a_control_in_a_window_that_is_mostly_outside_the_screen_becomes_visible()
+   {
+      var button = Read(() => CreateButton(top: 1000));
+      var screenWidth = Read(() => new Window().Screens.Primary!.Bounds.Width);
+      Show("The document", () => CreateViewer(CreateStack(button, CreateSpace(1000))), new PixelPoint(screenWidth - 100, 0));
+      Mouse.ScrollIntoView(button);
+      (IsEntirelyVisible(button), ClickAndCount(button)).Must().Be((true, 1));
+   }
+
    [XF] public void a_partly_visible_row_of_a_virtualizing_list_becomes_visible()
    {
       var list = ShowControl("The document", () => new ListBox { Height = 110, ItemsSource = Enumerable.Range(1, 100).ToList() });

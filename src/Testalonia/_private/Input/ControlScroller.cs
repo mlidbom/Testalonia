@@ -46,10 +46,10 @@ sealed class ControlScroller(MouseInput input, MouseTargetFinder targets)
    }
 
    ///<summary>A position in <paramref name="receiver"/> at which no other control scrolls instead, such as a list in a page. Null, which means the center, when there is none.</summary>
-   static Point? FindPosition(Control receiver, Orientation orientation)
+   Point? FindPosition(Control receiver, Orientation orientation)
    {
       if(TopLevel.GetTopLevel(receiver) is not {} topLevel) return null;
-      var area = receiver.VisibleBounds;
+      var area = targets.GetReachablePart(receiver, topLevel);
       return new[] { (0.5, 0.5), (0.5, 0.1), (0.5, 0.9), (0.1, 0.5), (0.9, 0.5) }.Select(it => (Point?)new Point(area.X + area.Width * it.Item1, area.Y + area.Height * it.Item2)).FirstOrDefault(IsFree);
 
       bool IsFree(Point? position) =>
