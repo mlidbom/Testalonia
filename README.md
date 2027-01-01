@@ -48,6 +48,7 @@ Some popups, such as a `ContextMenu`, also pass the click on to the control. Tha
 | `IDesktop.GetFrame(window)` | Closes, minimizes and maximizes a window with its title bar buttons, moves and resizes it, and snaps it to half of the screen |
 | `IDesktop.SwitchTo(window)` | Activates a window and brings it to the front, as a click on its taskbar button does |
 | `IDesktop.GetOpenMenu()`, `GetMenu(menu)` | Reads the items of a menu, and chooses from it: `desktop.GetOpenMenu().Choose("Move to", "Another folder")` |
+| `IDesktop.IsMenuOpen` | Whether a context menu or menu flyout is open, for example to check that a right-click opens none |
 | `IDesktop.TopLevels` | The windows and the open menus, drop-down lists and tooltips that are on the screen, in z-order from front to back |
 | `IDesktop.WaitUntil(condition, description)` | Waits until a condition is true, while the application runs with its timers and animations. The message of the `TimeoutException` contains the description and the path of a screenshot of the desktop |
 | `IDesktop.WaitUntilIdle()` | Waits until the application has laid out a change that the test has made directly |

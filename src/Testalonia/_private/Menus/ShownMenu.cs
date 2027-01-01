@@ -20,11 +20,14 @@ sealed class ShownMenu(IDesktop desktop, OpenPopups popups, string name, Control
 
    public IReadOnlyList<IMenuItem> Items => Snapshots;
 
-   ///<summary>The open menu. When several are open, the one that was opened last. Null when none is open.</summary>
+   ///<summary>The context menu or menu flyout that is open. When several are open, the one that was opened last. Null when none is open.</summary>
    public static ShownMenu? FindOpenMenu(IDesktop desktop, OpenPopups popups) =>
-      popups.All.Select(it => it.Root.GetVisualDescendants().OfType<MenuBase>().FirstOrDefault()).LastOrDefault(it => it is not null) is {} menu
+      popups.All.Select(it => FindContextMenuOrMenuFlyout(it.Root)).LastOrDefault(it => it is not null) is {} menu
          ? new ShownMenu(desktop, popups, "the open menu", menu)
          : null;
+
+   ///<summary>The context menu or menu flyout that <paramref name="popup"/> shows. Null when it shows something else, such as a <see cref="Flyout"/>, also when that contains a <see cref="Menu"/>, which is a menu bar.</summary>
+   static MenuBase? FindContextMenuOrMenuFlyout(PopupRoot popup) => popup.GetVisualDescendants().OfType<MenuBase>().FirstOrDefault(it => it is not Menu);
 
    public void Choose(string text, params IReadOnlyList<string> submenuTexts) => desktop.Run(() =>
    {

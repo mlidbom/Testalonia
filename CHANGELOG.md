@@ -32,6 +32,19 @@ the same as before, and layout, animations and the mouse work as before.
   `IFramebufferPlatformSurface.CreateFramebufferRenderTarget` and `IPlatformRenderSurfaceRenderTarget.State`. When the desktop is created,
   it checks that they exist.
 
+## [0.9.0] - 2027-01-01
+
+### Added
+
+- **`IDesktop.IsMenuOpen`** is true when a context menu or menu flyout is open, which `IDesktop.GetOpenMenu` then returns. A test can
+  thereby check that a right-click opens no menu, or that a menu has closed. Drop-down lists, tooltips and the submenus of a menu bar
+  don't count.
+
+### Fixed
+
+- **`IDesktop.GetOpenMenu` no longer returns a menu bar that is in an open `Flyout`.** It returns only a context menu or a menu flyout, as
+  documented, and throws an `ImpossibleUserActionException` when none is open. For a menu bar, call `IDesktop.GetMenu`.
+
 ## [0.8.0] - 2027-01-01
 
 **This version can make tests fail that passed before,** if they do something that a user cannot do:
