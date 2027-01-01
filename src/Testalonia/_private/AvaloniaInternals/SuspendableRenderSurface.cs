@@ -23,7 +23,10 @@ class SuspendableRenderSurface : DispatchProxy
    {
       var surfaces = members.GetSurfaces(window.PlatformImpl!);
       for(var index = 0; index < surfaces.Length; index++)
-         if(surfaces[index] is IFramebufferPlatformSurface original and not SuspendableRenderSurface) surfaces[index] = Create(original, members, isSuspended);
+      {
+         object surface = surfaces[index];
+         if(surface is not SuspendableRenderSurface && surface is IFramebufferPlatformSurface original) surfaces[index] = Create(original, members, isSuspended);
+      }
    }
 
    static IFramebufferPlatformSurface Create(IFramebufferPlatformSurface original, RenderSurfaceMembers members, Func<bool> isSuspended)
