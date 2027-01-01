@@ -2,9 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using Compze.Must;
 using Compze.xUnitBDD;
+using Testalonia.Specifications.AvaloniaBX.MediaBX.ImagingBX;
 using static Compze.Must.MustActions;
 
 namespace Testalonia.Specifications.Screenshots;
@@ -20,21 +20,12 @@ public class When_a_screenshot_is_captured : DesktopSpecification
 
    void AddContextMenu() => Desktop.Run(() => Content.ContextFlyout = new MenuFlyout { Items = { new MenuItem { Header = "Copy" } } });
 
-   static unsafe Color GetColorAt(Bitmap screenshot, int x, int y)
-   {
-      using var pixel = new WriteableBitmap(new PixelSize(1, 1), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
-      using var framebuffer = pixel.Lock();
-      screenshot.CopyPixels(new PixelRect(x, y, 1, 1), framebuffer.Address, framebuffer.RowBytes, framebuffer.RowBytes);
-      var bytes = (byte*)framebuffer.Address;
-      return screenshot.Format == PixelFormat.Rgba8888 ? Color.FromArgb(bytes[3], bytes[0], bytes[1], bytes[2]) : Color.FromArgb(bytes[3], bytes[2], bytes[1], bytes[0]);
-   }
-
    public class of_a_window : When_a_screenshot_is_captured
    {
       [XF] public void it_shows_the_window()
       {
          using var screenshot = Desktop.CaptureScreenshot(_window);
-         (screenshot.PixelSize, GetColorAt(screenshot, 200, 150)).Must().Be((new PixelSize(400, 300), Red));
+         (screenshot.PixelSize, screenshot.GetColorAt(200, 150)).Must().Be((new PixelSize(400, 300), Red));
       }
 
       [XF] public void it_shows_the_menu_that_is_open_over_the_window()
@@ -43,8 +34,8 @@ public class When_a_screenshot_is_captured : DesktopSpecification
          using var screenshotWithoutMenu = Desktop.CaptureScreenshot(_window);
          Mouse.RightClick(Content);
          using var screenshotWithMenu = Desktop.CaptureScreenshot(_window);
-         GetColorAt(screenshotWithoutMenu, 215, 165).Must().Be(Red);
-         GetColorAt(screenshotWithMenu, 215, 165).Must().NotBe(Red);
+         screenshotWithoutMenu.GetColorAt(215, 165).Must().Be(Red);
+         screenshotWithMenu.GetColorAt(215, 165).Must().NotBe(Red);
       }
 
       [XF] public void it_is_larger_than_the_window_when_a_menu_reaches_out_of_it()
@@ -69,14 +60,14 @@ public class When_a_screenshot_is_captured : DesktopSpecification
       [XF] public void it_shows_all_windows_where_they_are_with_the_active_one_in_front()
       {
          using var screenshot = Desktop.CaptureScreenshot();
-         (screenshot.PixelSize, OnlyRed: GetColorAt(screenshot, 10, 10), Both: GetColorAt(screenshot, 300, 200), OnlyBlue: GetColorAt(screenshot, 590, 390)).Must().Be((new PixelSize(600, 400), Red, Blue, Blue));
+         (screenshot.PixelSize, OnlyRed: screenshot.GetColorAt(10, 10), Both: screenshot.GetColorAt(300, 200), OnlyBlue: screenshot.GetColorAt(590, 390)).Must().Be((new PixelSize(600, 400), Red, Blue, Blue));
       }
 
       [XF] public void it_shows_another_window_in_front_after_switching_to_it()
       {
          Desktop.SwitchTo(_window);
          using var screenshot = Desktop.CaptureScreenshot();
-         GetColorAt(screenshot, 300, 200).Must().Be(Red);
+         screenshot.GetColorAt(300, 200).Must().Be(Red);
       }
    }
 

@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Media;
 
 namespace Testalonia.DesktopScenarios;
 
@@ -37,6 +38,9 @@ public interface IDesktopUser
 
    ///<summary>Attempts a user action that Windows does not allow. On real windows, the action has no effect. On the desktop of Testalonia, it throws an exception.</summary>
    void AttemptImpossibleAction(Action action);
+
+   ///<summary>Returns the color that the user sees at <paramref name="position"/> on the screen.</summary>
+   Color GetColorAt(PixelPoint position);
 
    ///<summary>Waits for a short time, so that the application can process the previous action.</summary>
    void Wait();
