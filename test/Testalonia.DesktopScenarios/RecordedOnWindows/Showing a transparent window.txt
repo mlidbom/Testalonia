@@ -1,0 +1,6 @@
+Transparent is shown in front of Blue
+   Blue was deactivated
+   Transparent was activated
+   Transparent opened
+   in the end: active: Transparent; Transparent is Normal, to 300, 120, as large as at the start
+   in front of Blue, the transparent stripe is Blue, the partly transparent one #ff0000cc, the opaque one Lime
