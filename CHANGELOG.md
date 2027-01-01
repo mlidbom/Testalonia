@@ -4,6 +4,8 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.12.1] - 2027-01-01
+
 ### Fixed
 
 - **Two screenshots of the same state of a window could differ by a few pixels,** which nobody sees, but which a test that compares
