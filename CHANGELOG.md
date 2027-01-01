@@ -23,8 +23,8 @@ user cannot do either. The screen has 1920 x 1280 pixels by default. What to do 
     `IMouse.MoveTo` stated that the mouse pointer can then be moved to any position. A drag to a control that is entirely outside the
     screen throws an `ImpossibleUserActionException`.
 - **`IWindowFrame.ResizeTo` stops when the lower right corner of the window is at the edge of the screen,** as on Windows. The maximum size
-  therefore depends on the position of the window. At the position 0, 0, the client area can become 8 pixels narrower and 31 pixels lower
-  than the screen: the title bar and the borders need room too. The application can still give its windows any size.
+  therefore depends on the position of the window. At the position 0, 0, the maximum client area is 8 pixels less wide and 31 pixels less
+  high than the screen: the title bar and the borders need room too. The application can still give its windows any size.
 - **`IWindowFrame.ResizeTo` moves a window down that is partly above the screen,** to the upper edge of the screen, as Windows does.
 
 ## [0.7.2] - 2027-01-01
