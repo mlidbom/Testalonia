@@ -9,119 +9,160 @@ using Testalonia._private;
 namespace Testalonia;
 
 ///<summary>
-/// A desktop that exists only in memory, on which an Avalonia application shows its windows. It does with them what Windows does, and a specification does with them, through<br/>
-/// <see cref="Mouse"/>, <see cref="Keyboard"/> and <see cref="GetFrame"/>, what a person can do, and nothing else.
+/// An in-memory desktop on which an Avalonia application shows its windows. Windows, dialogs, menus and tooltips behave as on Windows.<br/>
+/// <see cref="Mouse"/>, <see cref="Keyboard"/>, <see cref="GetFrame"/> and <see cref="SwitchTo"/> perform user actions. An action that a user could not perform throws an <see cref="ImpossibleUserActionException"/>.
 ///</summary>
 ///<remarks>
-/// There are two ways to get one:<br/>
-/// - <see cref="Start"/> runs the application on a UI thread of its own, as a real one does. Every member can then be used from any thread.<br/>
-/// - <see cref="AppBuilderExtensions.UseTestalonia"/>, where something else runs the UI thread, such as Avalonia's <see cref="HeadlessUnitTestSession"/>. The members must then be used on that thread.<br/>
-/// <b>An unhandled exception that the application throws on the UI thread</b> would end a real application. After <see cref="Start"/>, a member throws it instead:<br/>
-/// - The member that is being executed throws the exception as it is.<br/>
-/// - When none is, the next member that is called throws it in an <see cref="EarlierUnhandledException"/>. That call was not executed and can be retried.<br/>
-/// - <see cref="WaitUntil"/> and <see cref="WaitUntilIdle"/> throw it as it is in both cases.
+/// There are two ways to create a desktop:<br/>
+/// - <see cref="Start"/> runs the application on a dedicated UI thread. Every member can then be called from any thread.<br/>
+/// - <see cref="AppBuilderExtensions.UseTestalonia"/> is for an application whose UI thread is run by other code, such as Avalonia's <see cref="HeadlessUnitTestSession"/>.<br/>
+///   The members must then be called on that thread. On another thread, they throw an <see cref="InvalidOperationException"/>.<br/>
+/// <b>Unhandled exceptions:</b> an unhandled exception on the UI thread normally terminates the process. After <see cref="Start"/>, the members throw it instead:<br/>
+/// - An exception that the application throws during a call is thrown unchanged by that call.<br/>
+/// - An exception that the application throws between two calls is thrown by the next call, in an <see cref="EarlierUnhandledException"/>. That call is not executed and can be retried.<br/>
+/// - <see cref="WaitUntil"/> and <see cref="WaitUntilIdle"/> throw the exception unchanged in both cases.<br/>
+/// - Several exceptions are thrown in an <see cref="AggregateException"/>.
 ///</remarks>
 public interface IDesktop
 {
-   ///<summary>The desktop of the application that runs.</summary>
-   ///<exception cref="InvalidOperationException">No application runs on a desktop.</exception>
+   ///<summary>The desktop of the running application.</summary>
+   ///<exception cref="InvalidOperationException">No desktop has been created in this process.</exception>
    static IDesktop Current => DesktopPlatform.Current;
 
-   ///<summary>Starts an application on a desktop, and on a UI thread that runs until the process ends. Avalonia allows one per process.</summary>
-   ///<param name="buildApplication">Configures the application, without a windowing subsystem: <c>() => AppBuilder.Configure&lt;App>().UseSkia()</c>.<br/>
-   /// Without a rendering subsystem such as Skia, nothing is drawn, and there are no pictures.</param>
-   ///<param name="options">The defaults, when null.</param>
+   ///<summary>
+   /// Starts an application on a new desktop, and returns when the application is initialized.<br/>
+   /// The application runs on a dedicated UI thread until the process exits. Avalonia allows only one application per process.
+   ///</summary>
+   ///<param name="buildApplication">
+   /// Configures the application, without a windowing subsystem: <c>() => AppBuilder.Configure&lt;App>().UseSkia()</c>.<br/>
+   /// Without a rendering subsystem, such as Skia, nothing is rendered, and no pictures can be captured.
+   ///</param>
+   ///<param name="options">The options of the desktop. The default options when null.</param>
+   ///<exception cref="InvalidOperationException"><see cref="Start"/> has already been called in this process.</exception>
+   ///<exception cref="NotSupportedException">This version of Testalonia is not compatible with the version of Avalonia. The message names the member of Avalonia that is missing.</exception>
    static IDesktop Start(Func<AppBuilder> buildApplication, DesktopOptions? options = null) => DesktopThread.Start(buildApplication, options ?? new DesktopOptions());
 
-   ///<summary>The mouse that the person uses.</summary>
+   ///<summary>The mouse, which performs the mouse actions of a user.</summary>
    IMouse Mouse { get; }
 
-   ///<summary>The keyboard that the person uses.</summary>
+   ///<summary>The keyboard, which performs the keyboard actions of a user.</summary>
    IKeyboard Keyboard { get; }
 
-   ///<summary>The windows that are shown, also those that are minimized, from the one in front to the one at the back.</summary>
+   ///<summary>The windows that are shown, including minimized windows, in z-order from front to back.</summary>
    IReadOnlyList<Window> Windows { get; }
 
-   ///<summary>All that is on the screen, from what is in front: the windows, and the menus, lists, tooltips and other popups that are open over them, which each have a top level of their own.</summary>
-   ///<remarks>What is in a popup is found here, such as the text of a tooltip. It isn't found by searching the window that the popup is open over.</remarks>
+   ///<summary>
+   /// The top levels that are on the screen, in z-order from front to back: windows, and open popups such as menus, drop-down lists and tooltips.<br/>
+   /// A window is not on the screen while it or its owner is minimized.
+   ///</summary>
+   ///<remarks>
+   /// Each popup has its own top level. The controls in a popup, such as the text of a tooltip, are therefore visual descendants of that top level,<br/>
+   /// and not of the window that the popup belongs to.
+   ///</remarks>
    IReadOnlyList<TopLevel> TopLevels { get; }
 
-   ///<summary>The window that has the keyboard. Null when none has.</summary>
+   ///<summary>The active window, which receives the keyboard input. Null when no window is active.</summary>
    Window? ActiveWindow { get; }
 
-   ///<summary>The title bar and the edges of <paramref name="window"/>, which Windows draws and Avalonia doesn't have.</summary>
+   ///<summary>Returns the frame of <paramref name="window"/>: the title bar and the borders, which Windows draws and Avalonia has no controls for.</summary>
    IWindowFrame GetFrame(Window window);
 
-   ///<summary>Brings <paramref name="window"/> to the front, as a click on its button in the taskbar does. Restores it if it's minimized.</summary>
-   ///<exception cref="ImpossibleUserActionException">The window isn't shown.</exception>
+   ///<summary>Activates <paramref name="window"/> and brings it to the front, as a click on its taskbar button does. Restores the window if it is minimized.</summary>
+   ///<exception cref="ImpossibleUserActionException">The window is not shown.</exception>
    void SwitchTo(Window window);
 
    ///<summary>
-   /// Finds a control as a person does: by its text, in what is on the screen now, also in the dialogs, menus and lists that are open.<br/>
+   /// Finds the control with the text <paramref name="text"/> on the screen, including open dialogs, menus and drop-down lists.<br/>
    /// <c>desktop.Mouse.Click(desktop.Find&lt;Button>("Save"))</c>
    ///</summary>
    ///<remarks>
-   /// <b>The text</b> is what the control shows, or one of the texts in it, such as a column of a row. A control that shows no words, such as a button with an icon, is found by its <see cref="ToolTip"/>.<br/>
-   /// A control is also found by its <see cref="AutomationProperties.NameProperty">AutomationProperties.Name</see>, which screen readers tell. What is typed in a text box doesn't count as its text.<br/>
-   /// <b>It's found also when it can't be clicked,</b> because it's disabled, covered, or scrolled out of sight. The message of the <see cref="Mouse"/> then tells why.<br/>
-   /// <b>It doesn't wait</b> until the control is shown. <see cref="WaitUntil"/> does.
+   /// <b>A control matches</b> when one of these is equal to <paramref name="text"/>:<br/>
+   /// - a text that the control displays, such as one column of a row, or all of its texts, separated by spaces<br/>
+   /// - its <see cref="ToolTip"/>, if the control displays no letters or digits, such as a button with an icon<br/>
+   /// - its <see cref="AutomationProperties.NameProperty">AutomationProperties.Name</see>, which screen readers use<br/>
+   /// - the title, if the control is a window<br/>
+   /// The content of a text box is not compared.<br/>
+   /// <b>The control does not have to be clickable.</b> It can be disabled, covered or scrolled out of view. The exception that <see cref="Mouse"/> then throws states the reason.<br/>
+   /// <b>The method does not wait</b> until the control is shown. Use <see cref="WaitUntil"/> for that.
    ///</remarks>
-   ///<param name="text">The whole text, without the underscore of an access key. Upper and lower case matter.</param>
-   ///<param name="window">Where to look, and in the menus, lists and tooltips that are open over it. Null for everywhere.</param>
-   ///<typeparam name="TControl">What kind of control it is, such as <see cref="Button"/>. One of a derived type is found too.</typeparam>
-   ///<exception cref="ImpossibleUserActionException">No such control is shown, and the message lists the others of its kind. Or there are several.</exception>
+   ///<param name="text">The complete text, without the underscore that marks an access key. The comparison is case-sensitive.</param>
+   ///<param name="window">The window to search, together with its open popups. All windows and popups when null.</param>
+   ///<typeparam name="TControl">The type of the control, such as <see cref="Button"/>. Derived types match too.</typeparam>
+   ///<exception cref="ImpossibleUserActionException">
+   /// No control matches, or several do. When none does, the message lists the texts of the other controls of that type.<br/>
+   /// Also thrown when <paramref name="window"/> is not on the screen.
+   ///</exception>
+   ///<exception cref="ArgumentException"><paramref name="text"/> is empty or consists only of white space.</exception>
    TControl Find<TControl>(string text, Window? window = null) where TControl : Control;
 
-   ///<summary>The menu that is open: the one that a click with the right button, or a button, has opened.</summary>
+   ///<summary>Returns the context menu or menu flyout that is open. When several are open, returns the one that was opened last.</summary>
    ///<exception cref="ImpossibleUserActionException">No menu is open.</exception>
    IMenu GetOpenMenu();
 
-   ///<summary>A menu that is always shown, such as the menu bar of a window.</summary>
+   ///<summary>Returns the <see cref="IMenu"/> of a menu that is always shown, such as the menu bar of a window.</summary>
    IMenu GetMenu(Menu menu);
 
-   ///<summary>Waits until <paramref name="condition"/> is true. Meanwhile, the application runs as it does for a person: its timers, its animations, and what it does in the background.</summary>
-   ///<param name="condition">Runs on the UI thread, many times.</param>
-   ///<param name="description">What is waited for, as the end of "Waited in vain until …".</param>
-   ///<param name="timeout">30 seconds when null.</param>
-   ///<param name="getDetails">Runs on the UI thread, after the timeout. Returns what helps to find out why the condition isn't true.</param>
-   ///<exception cref="TimeoutException">The condition didn't become true in time. The message tells what was waited for, and where pictures of the windows are saved.</exception>
-   ///<exception cref="Exception">What <paramref name="condition"/> throws, or what the application throws on the UI thread meanwhile, or has thrown there since the last call, with nobody there to catch it.</exception>
+   ///<summary>Waits until <paramref name="condition"/> returns true. Meanwhile, the application continues to run, including its timers, animations and background work.</summary>
+   ///<param name="condition">The condition. Called repeatedly on the UI thread.</param>
+   ///<param name="description">Describes the condition in the message of the <see cref="TimeoutException"/>: "Timed out after 30 seconds waiting until <paramref name="description"/>."</param>
+   ///<param name="timeout">The timeout. 30 seconds when null.</param>
+   ///<param name="getDetails">Returns details for the message of the <see cref="TimeoutException"/>, such as the state that the condition depends on. Called on the UI thread after the timeout.</param>
+   ///<exception cref="TimeoutException">
+   /// <paramref name="condition"/> did not return true within the timeout. The message contains <paramref name="description"/>, the details, the windows that are shown,<br/>
+   /// and the path of a picture of the desktop, if the application has a rendering subsystem.
+   ///</exception>
+   ///<exception cref="Exception">
+   /// <paramref name="condition"/> or <paramref name="getDetails"/> threw the exception, or the application threw it on the UI thread without handling it, during this call or since the previous one.
+   ///</exception>
    void WaitUntil(Func<bool> condition, string description, TimeSpan? timeout = null, Func<string>? getDetails = null);
 
    ///<summary>
-   /// Waits until the application has done all that is waiting to be done on the UI thread, has laid out its windows, and has drawn them. <see cref="Mouse"/> and <see cref="Keyboard"/> do it after all that they do.<br/>
-   /// It's for a specification that changes something itself, in <see cref="Run(Action)"/>, and then reads what comes of it, such as the size of a control.<br/>
+   /// Waits until the UI thread has executed all queued dispatcher operations, and the windows are laid out and rendered.<br/>
+   /// Call it after a change that <see cref="Run(Action)"/> has made, before reading a result of that change, such as the size of a control. After an action of <see cref="Mouse"/> or <see cref="Keyboard"/>, it is not necessary.<br/>
    /// Can also be called on the UI thread, such as inside <see cref="Run(Action)"/>.
    ///</summary>
-   ///<remarks>It doesn't wait for what the application does on other threads, for its timers, or for its animations. <see cref="WaitUntil"/> does.</remarks>
-   ///<exception cref="Exception">What the application throws on the UI thread meanwhile, or has thrown there since the last call, with nobody there to catch it.</exception>
+   ///<remarks>Does not wait for work on other threads, timers or animations. Use <see cref="WaitUntil"/> for that.</remarks>
+   ///<exception cref="Exception">The application threw the exception on the UI thread without handling it, during this call or since the previous one.</exception>
    void WaitUntilIdle();
 
-   ///<summary>Runs <paramref name="function"/> on the UI thread, and returns its result. Runs it at once when called on that thread.</summary>
-   ///<remarks>Avalonia itself catches what a handler of a <see cref="DispatcherTimer"/> throws, and tells nobody. That is so in every application, and a specification can't see it either.</remarks>
-   ///<exception cref="Exception">What <paramref name="function"/> throws.</exception>
+   ///<summary>Executes <paramref name="function"/> on the UI thread and returns its result. When called on the UI thread, executes it directly.</summary>
+   ///<remarks>Avalonia swallows exceptions thrown by <see cref="DispatcherTimer"/> handlers. Testalonia cannot detect them.</remarks>
+   ///<exception cref="Exception"><paramref name="function"/> threw the exception.</exception>
    TResult Run<TResult>(Func<TResult> function);
 
-   ///<summary>Runs <paramref name="action"/> on the UI thread, as <see cref="Run{TResult}"/> runs a function.</summary>
+   ///<summary>Executes <paramref name="action"/> on the UI thread, as <see cref="Run{TResult}"/> executes a function.</summary>
    void Run(Action action);
 
-   ///<summary>A picture of all windows and what is open over them, where they are on the screen. Their title bars aren't in it, but an outline shows where each window ends.</summary>
+   ///<summary>
+   /// Captures a picture of all windows and popups that are on the screen, cropped to the area that they cover.<br/>
+   /// The picture does not contain title bars. An outline marks the edges of each window.
+   ///</summary>
+   ///<returns>The picture, which the caller must dispose.</returns>
    ///<exception cref="InvalidOperationException">The application is configured without a rendering subsystem, such as Skia.</exception>
    Bitmap CapturePicture();
 
-   ///<summary>A picture of <paramref name="window"/>, with the menus, lists and tooltips that are open over it. It is larger than the window where they reach outside of it.</summary>
-   ///<exception cref="InvalidOperationException">The application is configured without a rendering subsystem, such as Skia, or the window isn't shown.</exception>
+   ///<summary>Captures a picture of <paramref name="window"/> and its open popups. If a popup extends beyond the window, the picture is larger than the window.</summary>
+   ///<returns>The picture, which the caller must dispose.</returns>
+   ///<exception cref="InvalidOperationException">The application is configured without a rendering subsystem, such as Skia, or the window is not shown, or it or its owner is minimized.</exception>
    Bitmap CapturePicture(Window window);
 
-   ///<summary>Saves what <see cref="CapturePicture()"/> returns as <c><paramref name="name"/>.png</c> in <see cref="DesktopOptions.PicturesFolder"/>.</summary>
+   ///<summary>
+   /// Saves the picture that <see cref="CapturePicture()"/> returns as <c><paramref name="name"/>.png</c> in <see cref="DesktopOptions.PicturesFolder"/>. Overwrites an existing file.<br/>
+   /// Replaces characters that a file name cannot contain, and truncates a long name.
+   ///</summary>
    ///<returns>The full path of the file.</returns>
+   ///<exception cref="InvalidOperationException"><see cref="CapturePicture()"/> throws it.</exception>
    string SavePicture(string name);
 
-   ///<summary>Saves what <see cref="CapturePicture(Window)"/> returns as <c><paramref name="name"/>.png</c> in <see cref="DesktopOptions.PicturesFolder"/>.</summary>
+   ///<summary>
+   /// Saves the picture that <see cref="CapturePicture(Window)"/> returns as <c><paramref name="name"/>.png</c> in <see cref="DesktopOptions.PicturesFolder"/>. Overwrites an existing file.<br/>
+   /// Replaces characters that a file name cannot contain, and truncates a long name.
+   ///</summary>
    ///<returns>The full path of the file.</returns>
+   ///<exception cref="InvalidOperationException"><see cref="CapturePicture(Window)"/> throws it.</exception>
    string SavePicture(Window window, string name);
 
-   ///<summary>Closes every window, and releases the buttons and keys that are held down: for the end of a specification.</summary>
-   ///<exception cref="InvalidOperationException">The application refuses to close a window.</exception>
+   ///<summary>Closes all windows, and releases the mouse buttons and keys that are held down. Intended for the cleanup after a test.</summary>
+   ///<exception cref="InvalidOperationException">A window is still shown, for example because the application has cancelled its closing.</exception>
    void CloseAllWindows();
 }

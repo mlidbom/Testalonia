@@ -5,8 +5,8 @@ using Avalonia.Platform;
 namespace Testalonia._private.AvaloniaInternals;
 
 ///<summary>
-/// The members of Avalonia's platform windows that it hides from other assemblies, and that nothing public replaces. Avalonia can change them in any version,<br/>
-/// so they are looked up when the desktop is created: a missing one fails there, and not in the middle of a specification.
+/// Accesses members of Avalonia's platform windows that are private API and have no public equivalent. Any version of Avalonia can change them.<br/>
+/// They are looked up when the desktop is created, so that a missing member throws an exception then, and not during a later call.
 ///</summary>
 sealed class PlatformWindowMembers
 {
@@ -15,20 +15,20 @@ sealed class PlatformWindowMembers
    readonly PropertyInfo _closing = Find(typeof(IWindowImpl), "Closing", typeof(Func<WindowCloseReason, bool>));
    readonly PropertyInfo _windowState = Find(typeof(IWindowImpl), "WindowState", typeof(WindowState));
 
-   ///<summary>What the platform calls when it has activated the window. Avalonia then has the window become active.</summary>
+   ///<summary>The callback that the platform invokes when it has activated the window. The callback makes the window the active one in Avalonia.</summary>
    public Action? GetActivated(IWindowBaseImpl window) => (Action?)_activated.GetValue(window);
 
    public void SetActivated(IWindowBaseImpl window, Action? activated) => _activated.SetValue(window, activated);
 
-   ///<summary>What the platform calls when it has deactivated the window.</summary>
+   ///<summary>The callback that the platform invokes when it has deactivated the window.</summary>
    public Action? GetDeactivated(IWindowBaseImpl window) => (Action?)_deactivated.GetValue(window);
 
    public void SetDeactivated(IWindowBaseImpl window, Action? deactivated) => _deactivated.SetValue(window, deactivated);
 
-   ///<summary>What the platform calls when a person has clicked the close button. Returns whether the application refuses. If it doesn't, Avalonia closes the window.</summary>
+   ///<summary>The callback that the platform invokes when the user has clicked the close button. Returns true when the application cancels the closing. Otherwise, Avalonia closes the window.</summary>
    public Func<WindowCloseReason, bool> GetClosing(IWindowImpl window) => (Func<WindowCloseReason, bool>)_closing.GetValue(window)!;
 
-   ///<summary>The state that <see cref="Window.WindowState"/> was last set to, also while the window was hidden, and also when it had that state already.</summary>
+   ///<summary>The value that <see cref="Window.WindowState"/> was last set to, including a value that was set while the window was hidden, or that did not change the state.</summary>
    public WindowState GetLastSetState(IWindowImpl window) => (WindowState)_windowState.GetValue(window)!;
 
    public void SetLastSetState(IWindowImpl window, WindowState state) => _windowState.SetValue(window, state);
@@ -38,6 +38,6 @@ sealed class PlatformWindowMembers
       var property = platformWindow.GetProperty(name);
       return property is not null && property.PropertyType == type && property is { CanRead: true, CanWrite: true }
                 ? property
-                : throw MissingMember.CreateException($"{platformWindow.Name}.{name}, of the type {type},");
+                : throw MissingMember.CreateException($"the read-write property {platformWindow.Name}.{name} of type {type}");
    }
 }

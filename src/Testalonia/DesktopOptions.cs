@@ -1,8 +1,8 @@
 namespace Testalonia;
 
-///<summary>How an <see cref="IDesktop"/> is set up.</summary>
+///<summary>The options of an <see cref="IDesktop"/>.</summary>
 public sealed record DesktopOptions
 {
-   ///<summary>Where pictures are saved. By default, the folder <c>DesktopPictures</c> beside the program.</summary>
+   ///<summary>The folder in which pictures are saved. The default is the folder <c>DesktopPictures</c> in <see cref="AppContext.BaseDirectory"/>.</summary>
    public string PicturesFolder { get; init; } = Path.Combine(AppContext.BaseDirectory, "DesktopPictures");
 }

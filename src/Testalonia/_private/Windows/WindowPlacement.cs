@@ -6,66 +6,66 @@ using Testalonia._private.Threading;
 
 namespace Testalonia._private.Windows;
 
-///<summary>The state of a window with the position and the size that Windows gives it in that state, and what Windows remembers in order to restore it.</summary>
+///<summary>The state of a window, the bounds that Windows gives the window in that state, and the state and bounds to which Windows restores it.</summary>
 sealed class WindowPlacement(Window window, PlatformWindowMembers platformWindowMembers, UiThread uiThread)
 {
-   ///<summary>Where Windows puts a minimized window.</summary>
+   ///<summary>The position of a minimized window.</summary>
    static readonly PixelPoint OffScreen = new(-32000, -32000);
 
-   ///<summary>How far Windows moves the frame of a maximized window outside of the screen, so that only its content and title bar are seen.</summary>
+   ///<summary>The distance by which the borders of a maximized window extend beyond the screen, so that only its client area and title bar are visible.</summary>
    const int HiddenFrame = 8;
 
    ///<summary>The height of a maximized window's title bar.</summary>
    const int MaximizedTitleBar = 23;
 
-   ///<summary>The height of a snapped window's title bar. It's higher than that of a maximized one, because its upper edge is on the screen.</summary>
+   ///<summary>The height of a snapped window's title bar. Greater than that of a maximized window, because the upper border of a snapped window is on the screen.</summary>
    const int SnappedTitleBar = 31;
 
-   ///<summary>Those that the window had when it was last in its normal state and not snapped. Null when it hasn't left that state yet.</summary>
+   ///<summary>The last bounds of the window in its normal state while it was not snapped. Null until the window leaves that state for the first time.</summary>
    WindowBounds? _normalBounds;
 
-   ///<summary>Those that the window got when it was snapped to half of the screen. It's no longer snapped once it has others in its normal state. Null when it isn't snapped.</summary>
+   ///<summary>The bounds that the window received when it was snapped. The window is no longer snapped when it has other bounds in its normal state. Null when it is not snapped.</summary>
    WindowBounds? _snappedBounds;
 
-   ///<summary>The state that the window gets when it's restored after it has been minimized.</summary>
+   ///<summary>The state that the window receives when it is restored after it was minimized.</summary>
    WindowState _restoredState = WindowState.Normal;
 
-   ///<summary>True while <see cref="ChangeState"/> changes the state: it has given the window its position and size already.</summary>
+   ///<summary>True while <see cref="SetState"/> sets the state of a window that already has the bounds of that state.</summary>
    bool _hasBoundsOfNewState;
 
    ///<summary>
-   /// True once the application has restored a minimized window that was maximized before. Windows then maximizes it, and Avalonia doesn't pass it on when the application sets its state to normal after that.<br/>
-   /// The window then stays as large as the screen, although its state is normal.
+   /// True after the application has restored a minimized window that was maximized before. Windows then maximizes the window, and Avalonia does not forward the next change of the state to normal by the application.<br/>
+   /// The window then remains as large as the screen, although its state is normal.
    ///</summary>
    bool _ignoresNormalState;
 
    WindowState _stateWhenHidden;
    Size _sizeWhenHidden;
 
-   ///<summary>The state that the application has set last, whatever the person has done to the window since.</summary>
+   ///<summary>The state that the application has set last, regardless of later user actions.</summary>
    WindowState StateSetByApplication => _ignoresNormalState ? WindowState.Normal : platformWindowMembers.GetLastSetState(window.PlatformImpl!);
 
    WindowBounds CurrentBounds => new(window.Position, window.ClientSize);
 
    Screen Screen => window.Screens.ScreenFromPoint(_normalBounds?.Position ?? window.Position) ?? window.Screens.Primary!;
 
-   ///<summary>Gives a minimized window the state that it had before.</summary>
+   ///<summary>Restores a minimized window to its previous state.</summary>
    public void Restore() => ChangeState(_restoredState);
 
-   ///<summary>Snaps the window to half of the screen. Its state is normal then.</summary>
+   ///<summary>Snaps the window to half of the screen, and sets its state to normal.</summary>
    public void SnapTo(ScreenHalf half)
    {
       if(window.WindowState == WindowState.Normal) RememberNormalBounds();
       Apply(GetSnappedBounds(half));
-      _snappedBounds = CurrentBounds; // The window may allow no such size.
+      _snappedBounds = CurrentBounds; // The window may not allow the requested size.
       SetState(WindowState.Normal);
    }
 
    public void OnHidden() => (_stateWhenHidden, _sizeWhenHidden) = (window.WindowState, window.ClientSize);
 
    ///<summary>
-   /// Shows a window that was hidden in the state that the application has set last, before or after hiding it. It's no longer snapped. If the application has resized it meanwhile, it has the new size in its<br/>
-   /// normal state. If the application has moved it, it's there in its normal state, but only when it was hidden in that state.
+   /// Called when a hidden window is shown again. Gives the window the state that the application has set last, before or after it hid the window. The window is no longer snapped.<br/>
+   /// If the application resized the hidden window, the window has the new size in its normal state. If the application moved it, it has the new position in its normal state, but only if it was hidden in that state.
    ///</summary>
    public void OnShownAgain()
    {
@@ -78,7 +78,7 @@ sealed class WindowPlacement(Window window, PlatformWindowMembers platformWindow
       SetState(state);
    }
 
-   ///<summary>Changes the state as Windows does, for the person or on its own: the position and the size first.</summary>
+   ///<summary>Changes the state as Windows does, because of a user action or on its own: the bounds change before the state.</summary>
    public void ChangeState(WindowState state)
    {
       RememberWhatToRestore(window.WindowState, state);
@@ -87,7 +87,7 @@ sealed class WindowPlacement(Window window, PlatformWindowMembers platformWindow
       SetState(state);
    }
 
-   ///<summary>For a window that has its new position and size already. Doesn't count as set by the application.</summary>
+   ///<summary>Sets the state of a window that already has the bounds of that state. Does not change <see cref="StateSetByApplication"/>.</summary>
    void SetState(WindowState state)
    {
       var stateSetByApplication = platformWindowMembers.GetLastSetState(window.PlatformImpl!);
@@ -103,7 +103,7 @@ sealed class WindowPlacement(Window window, PlatformWindowMembers platformWindow
       }
    }
 
-   ///<summary>Called when the state has changed. If the application did it, the window gets the position and the size of the new state now.</summary>
+   ///<summary>Called when the state has changed. If the application changed it, gives the window the bounds of the new state.</summary>
    public void OnStateChanged(WindowState before, WindowState after)
    {
       if(_hasBoundsOfNewState) return;
@@ -123,7 +123,7 @@ sealed class WindowPlacement(Window window, PlatformWindowMembers platformWindow
       if(window.Position != position) window.Position = position;
    }
 
-   ///<summary>As when a person drags the edges: a dimension that changes no longer follows the content.</summary>
+   ///<summary>Resizes the window as when the user drags its borders: a dimension that changes is no longer sized to the content.</summary>
    public void Resize(Size clientSize)
    {
       if(clientSize == window.ClientSize) return;
@@ -139,14 +139,14 @@ sealed class WindowPlacement(Window window, PlatformWindowMembers platformWindow
          window.Height = clientSize.Height;
       }
 
-      window.UpdateLayout(); // This is when Avalonia passes the size on to its platform.
+      window.UpdateLayout(); // Avalonia forwards the size to its platform during layout.
       uiThread.FinishResizing();
    }
 
    void RememberWhatToRestore(WindowState before, WindowState after)
    {
       if(before == WindowState.Normal && window.Position != OffScreen) RememberNormalBounds();
-      if(after is WindowState.Maximized or WindowState.FullScreen) _snappedBounds = null; // When it's restored, it's where it was before it was snapped.
+      if(after is WindowState.Maximized or WindowState.FullScreen) _snappedBounds = null; // When the window is restored, it has the bounds from before it was snapped.
       if(after == WindowState.Minimized) _restoredState = before == WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
    }
 
@@ -168,7 +168,7 @@ sealed class WindowPlacement(Window window, PlatformWindowMembers platformWindow
       Resize(bounds.ClientSize);
    }
 
-   ///<summary>Null for the normal state of a window that hasn't left it yet.</summary>
+   ///<summary>Null for the normal state of a window that has not left that state yet.</summary>
    WindowBounds? FindBounds(WindowState state) => state switch
    {
       WindowState.Normal     => _snappedBounds ?? _normalBounds,
@@ -178,7 +178,7 @@ sealed class WindowPlacement(Window window, PlatformWindowMembers platformWindow
       _                      => throw new ArgumentOutOfRangeException(nameof(state), state, null)
    };
 
-   ///<summary>The frame, which can't be seen, reaches out of the half at its sides.</summary>
+   ///<summary>The borders, which are invisible, extend beyond the half of the screen at its sides.</summary>
    WindowBounds GetSnappedBounds(ScreenHalf half)
    {
       var workingArea = Screen.WorkingArea;

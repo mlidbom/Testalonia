@@ -112,7 +112,7 @@ public class When_a_person_types : DesktopSpecification
    {
       public with_no_window_active() => Desktop.GetFrame(_window).ClickMinimizeButton();
 
-      [XF] public void it_throws() => Invoking(() => Keyboard.Type("a")).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Contain("no window is active");
+      [XF] public void it_throws() => Invoking(() => Keyboard.Type("a")).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Be("Keyboard input is not possible: no window is active.");
    }
 
    sealed class Command(Action execute) : ICommand

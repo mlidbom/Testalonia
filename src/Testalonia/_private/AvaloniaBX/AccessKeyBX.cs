@@ -5,8 +5,8 @@ static class AccessKeyBX
    extension(string @this)
    {
       ///<summary>
-      /// As Avalonia shows the text on a control that has an access key, such as a button or a menu item: without the first underscore, which marks the character after it as the access key.<br/>
-      /// Two underscores in a row are shown as one.
+      /// Returns the text as Avalonia displays it on a control with an access key, such as a button or a menu item: without the first single underscore, which marks the next character as the access key.<br/>
+      /// A double underscore is displayed as one underscore.
       ///</summary>
       public string WithoutAccessKeyMarker()
       {

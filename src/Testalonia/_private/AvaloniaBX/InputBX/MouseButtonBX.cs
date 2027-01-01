@@ -6,7 +6,7 @@ static class MouseButtonBX
 {
    extension(MouseButton @this)
    {
-      ///<summary>As it's told with the input that comes while the button is held down.</summary>
+      ///<summary>The modifier that input events contain while the button is held down.</summary>
       public RawInputModifiers ToRawInputModifiers() => @this switch
       {
          MouseButton.Left     => RawInputModifiers.LeftMouseButton,

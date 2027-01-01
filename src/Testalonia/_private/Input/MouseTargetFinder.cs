@@ -11,16 +11,16 @@ using Testalonia._private.Windows;
 
 namespace Testalonia._private.Input;
 
-///<summary>Finds where a person would put the mouse to point at a control, or the obstacle that keeps them from it.</summary>
+///<summary>Determines the target position of a mouse action on a control, or the obstacle that makes the action impossible.</summary>
 sealed class MouseTargetFinder(WindowManager windows, OpenPopups popups, TopLevelStack topLevels, LightDismissLayer lightDismissLayer)
 {
-   ///<param name="control">The control to point at.</param>
-   ///<param name="at">The point in it. Null for the middle of what is seen of it.</param>
-   ///<param name="action">What the person wants to do there.</param>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't.</exception>
+   ///<param name="control">The control on which the action is performed.</param>
+   ///<param name="at">The target position in the control. The center of the visible part of the control when null.</param>
+   ///<param name="action">The action.</param>
+   ///<exception cref="ImpossibleUserActionException">The action is not possible.</exception>
    public MouseTarget Find(Control control, Point? at, MouseAction action)
    {
-      if(TopLevel.GetTopLevel(control) is not { IsVisible: true } topLevel) throw Impossible("it isn't in a window that is shown.");
+      if(TopLevel.GetTopLevel(control) is not { IsVisible: true } topLevel) throw Impossible("it is not in a window or popup that is shown.");
       var window = windows.Find(popups.FindWindow(topLevel));
       if((FindObstacleOfWindow(window) ?? FindObstacleOfState(control, action) ?? FindObstacleOfSight(control, at)) is {} obstacle) throw Impossible(obstacle);
 
@@ -28,60 +28,63 @@ sealed class MouseTargetFinder(WindowManager windows, OpenPopups popups, TopLeve
       if((FindTopLevelInFront(window, target) ?? FindElementInFront(control, target)) is {} inFront) throw Impossible(inFront);
       return target;
 
-      ImpossibleUserActionException Impossible(string reason) => new($"{control.Describe().Capitalize()} can't be {action.Participle}: {reason}");
+      ImpossibleUserActionException Impossible(string reason) => new($"{control.Describe().Capitalize()} cannot be {action.Participle}: {reason}");
    }
 
-   ///<summary>Where <paramref name="control"/> is, for a mouse that already has a button held down, and can be moved anywhere.</summary>
+   ///<summary>The position of <paramref name="control"/> on the screen, for a mouse move while a button is held down. The mouse pointer can then reach any position.</summary>
    public static PixelPoint GetPosition(Control control, Point? at) => TopLevel.GetTopLevel(control) is { IsVisible: true }
                                                                           ? control.PointToScreen(at ?? control.LocalBounds.Center)
-                                                                          : throw new ImpossibleUserActionException($"The mouse can't be moved to {control.Describe()}: it isn't in a window that is shown.");
+                                                                          : throw new ImpossibleUserActionException($"The mouse pointer cannot be moved to {control.Describe()}: the control is not in a window or popup that is shown.");
 
    static string? FindObstacleOfWindow(ManagedWindow? window) => window switch
    {
-      { IsOnScreen: false }         => $"{window.Window.Describe()} is minimized.",
-      { BlockingDialog: {} dialog } => $"{dialog.Describe()} is open and blocks {window.Window.Describe()}.",
+      { IsOnScreen: false }         => $"{window.Window.Describe()} or its owner is minimized.",
+      { BlockingDialog: {} dialog } => $"{dialog.Describe()} is modal and blocks input to {window.Window.Describe()}.",
       _                             => null
    };
 
    static string? FindObstacleOfState(Control control, MouseAction action)
    {
-      if(!control.IsVisible) return "it's hidden.";
-      if(!control.IsEffectivelyVisible) return $"{control.GetVisualAncestors().First(it => !it.IsVisible).Describe()}, which it is in, is hidden.";
+      if(!control.IsVisible) return "it is hidden.";
+      if(!control.IsEffectivelyVisible) return $"{control.GetVisualAncestors().First(it => !it.IsVisible).Describe()}, which contains it, is hidden.";
       if(!action.NeedsEnabledControl || control.IsEffectivelyEnabled) return null;
-      return control.IsEnabled ? $"{control.GetVisualAncestors().OfType<InputElement>().First(IsOutermostDisabled).Describe()}, which it is in, is disabled." : "it's disabled.";
+
+      //bug: A Button whose Command cannot execute is disabled, although IsEnabled is true and no ancestor is disabled. First then throws an InvalidOperationException, "Sequence contains no matching element".
+      //     The reason should be that the command cannot execute.
+      return control.IsEnabled ? $"{control.GetVisualAncestors().OfType<InputElement>().First(IsOutermostDisabled).Describe()}, which contains it, is disabled." : "it is disabled.";
 
       static bool IsOutermostDisabled(InputElement element) => !element.IsEffectivelyEnabled && element.GetVisualParent() is not InputElement { IsEffectivelyEnabled: false };
    }
 
    static string? FindObstacleOfSight(Control control, Point? at)
    {
-      if(control.Bounds is not { Width: > 0, Height: > 0 }) return "it has no size.";
-      if(at is {} wanted && !control.LocalBounds.Contains(wanted)) return $"the point {wanted} is outside of it. Its size is {control.Bounds.Size}.";
+      if(control.Bounds is not { Width: > 0, Height: > 0 }) return "its width or height is 0.";
+      if(at is {} wanted && !control.LocalBounds.Contains(wanted)) return $"the position {wanted} is outside its bounds. Its size is {control.Bounds.Size}.";
       var visiblePart = control.VisiblePart;
       var isInSight = visiblePart is { Width: > 0, Height: > 0 } && (at is not {} point || visiblePart.Contains(point));
-      return isInSight ? null : "it's scrolled or cut off out of sight there.";
+      return isInSight ? null : "it is scrolled out of view or clipped at the target position.";
    }
 
    string? FindTopLevelInFront(ManagedWindow? window, MouseTarget target)
    {
-      if(window is null) return null; // The stack has only the application's windows, and the popups over them.
+      if(window is null) return null; // The stack contains only windows and the popups that are open over them.
       var inFront = topLevels.FindInFront(target.Position);
       if(inFront == target.TopLevel) return null;
       return inFront switch
       {
-         null   => "it's outside of the window.",
-         Window => $"{inFront.Describe()} is in front of it. Bring its window to the front first, with {nameof(IDesktop)}.{nameof(IDesktop.SwitchTo)}.",
-         _      => "an open menu, list or other popup is in front of it."
+         null   => "no window or popup receives mouse input at the target position. The position is outside its window, or IsHitTestVisible of the window is false.",
+         Window => $"{inFront.Describe()} covers it at the target position. Bring the window that contains it to the front first, with {nameof(IDesktop)}.{nameof(IDesktop.SwitchTo)}.",
+         _      => "an open popup, such as a menu or a drop-down list, covers it at the target position."
       };
    }
 
    string? FindElementInFront(Control control, MouseTarget target)
    {
-      if(target.TopLevel.InputHitTest(target.Point, enabledElementsOnly: false) is not Visual reached) return "the mouse goes through it: it has no background there, or IsHitTestVisible is false.";
-      if(lightDismissLayer.Is(reached) && control is not TopLevel) return "a menu or a list is open, and a click beside it only closes it. Close it first, such as with Escape.";
-      return IsPartOf(reached, control) ? null : $"{reached.Describe()} is in front of it.";
+      if(target.TopLevel.InputHitTest(target.Point, enabledElementsOnly: false) is not Visual reached) return "no control receives mouse input at the target position. The control has no background there, or its IsHitTestVisible is false.";
+      if(lightDismissLayer.Is(reached) && control is not TopLevel) return "a menu or drop-down list is open, and a click outside the menu or list only closes it. Close it first, for example by pressing Escape.";
+      return IsPartOf(reached, control) ? null : $"{reached.Describe()} receives the mouse input at the target position instead. It covers the control, or IsHitTestVisible of the control is false.";
    }
 
-   ///<summary>Whether <paramref name="visual"/> is in <paramref name="control"/>, or is drawn for it in another branch of the tree, such as the content of a tab for its tab control.</summary>
+   ///<summary>Whether <paramref name="visual"/> is <paramref name="control"/> or its visual descendant, or belongs to its template in another branch of the visual tree, such as the content of a tab for its tab control.</summary>
    static bool IsPartOf(Visual visual, Control control) => visual == control || control.IsVisualAncestorOf(visual) || visual.GetSelfAndVisualAncestors().OfType<Control>().Any(it => it.TemplatedParent == control);
 }

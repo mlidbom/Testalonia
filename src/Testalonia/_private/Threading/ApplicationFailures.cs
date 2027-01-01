@@ -3,26 +3,26 @@ using System.Runtime.ExceptionServices;
 
 namespace Testalonia._private.Threading;
 
-///<summary>What the application threw on the UI thread while no specification was waiting for it, such as in a timer. The next call from a specification throws it.</summary>
+///<summary>Stores the unhandled exceptions that the application threw on the UI thread, until a call to the desktop throws them.</summary>
 sealed class ApplicationFailures
 {
    readonly ConcurrentQueue<Exception> _failures = [];
 
    public void Add(Exception failure) => _failures.Enqueue(failure);
 
-   ///<summary>For the start of a call, which hasn't caused any of them.</summary>
-   ///<exception cref="EarlierUnhandledException">There are some.</exception>
+   ///<summary>Throws the stored exceptions at the start of a call, which cannot have caused them.</summary>
+   ///<exception cref="EarlierUnhandledException">At least one exception is stored.</exception>
    public void ThrowEarlierIfAny()
    {
       if(TakeAll() is { Count: > 0 } failures) throw new EarlierUnhandledException(failures);
    }
 
-   ///<summary>Throws what the application threw as it was, for a call that may have caused it.</summary>
+   ///<summary>Throws the stored exception unchanged, or several in an <see cref="AggregateException"/>, for a call that may have caused them.</summary>
    public void ThrowIfAny()
    {
       var failures = TakeAll();
       if(failures.Count == 1) ExceptionDispatchInfo.Throw(failures[0]);
-      if(failures.Count > 1) throw new AggregateException("The application threw several exceptions on the UI thread.", failures);
+      if(failures.Count > 1) throw new AggregateException($"The application threw {failures.Count} unhandled exceptions on the UI thread.", failures);
    }
 
    List<Exception> TakeAll()

@@ -2,5 +2,5 @@ using Avalonia;
 
 namespace Testalonia._private.Windows;
 
-///<summary>Where a window is on the screen, and the size of the area inside its frame.</summary>
+///<summary>The position of a window on the screen, and the size of its client area.</summary>
 sealed record WindowBounds(PixelPoint Position, Size ClientSize);

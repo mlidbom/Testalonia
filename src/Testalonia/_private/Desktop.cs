@@ -24,9 +24,9 @@ sealed class Desktop : IDesktop
    readonly DesktopPictures _pictures;
    readonly ConditionWaiter _waiter;
 
-   ///<param name="uiThread">The thread that the application's windows live on.</param>
-   ///<param name="picturesFolder">Where pictures are saved.</param>
-   ///<param name="draws">Whether the application draws its windows, and there are pictures of them.</param>
+   ///<param name="uiThread">The UI thread of the application.</param>
+   ///<param name="picturesFolder">The folder in which pictures are saved.</param>
+   ///<param name="draws">Whether the application has a rendering subsystem, which pictures require.</param>
    public Desktop(UiThread uiThread, string picturesFolder, bool draws)
    {
       _uiThread = uiThread;
@@ -98,6 +98,6 @@ sealed class Desktop : IDesktop
    void ThrowIfAnyWindowIsShown()
    {
       var shown = WindowManager.ShownFromFront.Select(it => it.Window.Describe()).ToList();
-      if(shown.Count > 0) throw new InvalidOperationException($"The application refuses to close {string.Join(" and ", shown)}.");
+      if(shown.Count > 0) throw new InvalidOperationException($"Not all windows were closed. Still shown: {string.Join(", ", shown)}. The application cancelled the closing of a window, or showed a window while the windows were closed.");
    }
 }

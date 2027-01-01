@@ -4,7 +4,7 @@
       <TargetFramework>net10.0</TargetFramework>
       <IsPackable>true</IsPackable>
       <PackageId>Testalonia</PackageId>
-      <Description>A desktop for the tests of an application with an Avalonia UI, used beside Avalonia.Headless. Windows, dialogs, menus and tooltips behave as on Windows, but only in memory. Its mouse and keyboard can do what a person can do, and nothing else.</Description>
+      <Description>An in-memory desktop for testing applications with an Avalonia UI, used together with Avalonia.Headless. Windows, dialogs, menus and tooltips behave as on Windows. The mouse and the keyboard perform only actions that a user can perform.</Description>
       <Authors>MagnusLidbom</Authors>
       <Copyright>Copyright (c) Lidbom Solutions AB. All rights reserved.</Copyright>
       <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>

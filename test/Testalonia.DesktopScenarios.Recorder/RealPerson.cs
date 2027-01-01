@@ -7,14 +7,14 @@ using Testalonia.DesktopScenarios.Recorder.Win32;
 
 namespace Testalonia.DesktopScenarios.Recorder;
 
-///<summary>A person who uses the real mouse and keyboard, on the desktop that is shown.</summary>
+///<summary>Performs the user actions with the real mouse and keyboard, on the visible desktop.</summary>
 sealed class RealPerson : IPerson
 {
    static readonly TimeSpan HardlyNoticeable = TimeSpan.FromMilliseconds(250);
    static readonly TimeSpan BetweenPressAndRelease = TimeSpan.FromMilliseconds(30);
    static readonly TimeSpan LongerThanDoubleClick = TimeSpan.FromMilliseconds(600);
 
-   ///<summary>From <see cref="Stopwatch.GetTimestamp"/>.</summary>
+   ///<summary>The time of the last click, from <see cref="Stopwatch.GetTimestamp"/>.</summary>
    static long _lastClick;
 
    public void ClickCloseButton(Window window) => ClickTitleBar(window, it => it.CloseButton);
@@ -27,7 +27,6 @@ sealed class RealPerson : IPerson
       else ClickMaximizeButton(window);
    }
 
-   ///<summary>The window has to be the active one.</summary>
    public void SnapToRightHalf(Window window)
    {
       SendBoth(Input.FromKey(VirtualKeys.Windows, KeyboardInputFlags.KeyDown), Input.FromKey(VirtualKeys.ArrowRight, KeyboardInputFlags.KeyDown));
@@ -68,7 +67,7 @@ sealed class RealPerson : IPerson
    static void Click(MouseButton button)
    {
       var sinceLastClick = Stopwatch.GetElapsedTime(_lastClick);
-      if(sinceLastClick < LongerThanDoubleClick) Pump(LongerThanDoubleClick - sinceLastClick); // Otherwise, Windows can take two clicks for a double-click.
+      if(sinceLastClick < LongerThanDoubleClick) Pump(LongerThanDoubleClick - sinceLastClick); // Otherwise, Windows can interpret two clicks as a double-click.
       var (press, release) = button == MouseButton.Left ? (MouseInputFlags.LeftDown, MouseInputFlags.LeftUp) : (MouseInputFlags.RightDown, MouseInputFlags.RightUp);
       SendBoth(Input.FromMouse(press), Input.FromMouse(release));
       _lastClick = Stopwatch.GetTimestamp();
@@ -106,7 +105,7 @@ sealed class RealPerson : IPerson
       Pump(BetweenPressAndRelease);
    }
 
-   ///<summary>From another thread, because Windows runs a loop of its own on the UI thread from when a button of a title bar is pressed until it's released.</summary>
+   ///<summary>Sends the input from another thread, because Windows runs its own message loop on the UI thread while a title bar button is pressed.</summary>
    static void SendBoth(Input press, Input release)
    {
       var frame = new DispatcherFrame();

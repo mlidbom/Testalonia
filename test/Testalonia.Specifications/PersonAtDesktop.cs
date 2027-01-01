@@ -7,7 +7,7 @@ using static Compze.Must.MustActions;
 
 namespace Testalonia.Specifications;
 
-///<summary>Plays the part of the person in a <see cref="DesktopScenario"/> with the mouse and the keyboard of an <see cref="IDesktop"/>.</summary>
+///<summary>Performs the user actions of a <see cref="DesktopScenario"/> on an <see cref="IDesktop"/>.</summary>
 sealed class PersonAtDesktop(IDesktop desktop) : IPerson
 {
    public void ClickCloseButton(Window window) => desktop.GetFrame(window).ClickCloseButton();

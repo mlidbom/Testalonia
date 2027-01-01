@@ -11,7 +11,7 @@ public class When_a_person_looks_for_a_control_that_two_windows_have : FindingSp
    readonly Button _second = ShowAmongOthers(() => new Button { Content = "Save", ContextFlyout = new MenuFlyout { Items = { new MenuItem { Header = "Copy" } } } }, "Second", new PixelPoint(800, 0));
 
    [XF] public void the_exception_tells_to_look_only_in_the_right_window() =>
-      GetRefusal(() => Desktop.Find<Button>("Save")).Must().Be("The Button \"Save\" is shown 2 times. Find the right one with Avalonia's own methods, such as GetVisualDescendants, or look only in the window that it's in.");
+      GetRefusal(() => Desktop.Find<Button>("Save")).Must().Be("2 controls match Button \"Save\". To find one of them, specify the window that contains it, or search with the methods of Avalonia, such as GetVisualDescendants.");
 
    [XF] public void it_is_found_in_the_window_that_is_told()
    {
@@ -23,12 +23,12 @@ public class When_a_person_looks_for_a_control_that_two_windows_have : FindingSp
    {
       Mouse.RightClick(_second);
       Desktop.Find<MenuItem>("Copy", GetWindow(_second));
-      GetRefusal(() => Desktop.Find<MenuItem>("Copy", GetWindow(_first))).Must().Be("No MenuItem \"Copy\" is shown in the window \"First\". No other MenuItem is shown either.");
+      GetRefusal(() => Desktop.Find<MenuItem>("Copy", GetWindow(_first))).Must().Be("No MenuItem \"Copy\" is shown in the window \"First\". Other MenuItem controls shown in the window \"First\": none.");
    }
 
    [XF] public void the_exception_tells_when_the_window_that_is_told_is_minimized()
    {
       Desktop.GetFrame(GetWindow(_first)).ClickMinimizeButton();
-      GetRefusal(() => Desktop.Find<Button>("Save", GetWindow(_first))).Must().Be("Nothing can be found in the window \"First\": it isn't on the screen, because it's closed, hidden or minimized.");
+      GetRefusal(() => Desktop.Find<Button>("Save", GetWindow(_first))).Must().Be("Controls cannot be found in the window \"First\": the window is not shown, or it or its owner is minimized.");
    }
 }

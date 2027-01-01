@@ -9,7 +9,7 @@ using Testalonia._private.Windows;
 
 namespace Testalonia._private.Pictures;
 
-///<summary>Draws windows and popups together, where they are. Avalonia's headless platform draws each of them alone.</summary>
+///<summary>Renders windows and popups into one picture, at their positions on the screen. Avalonia's headless platform renders each of them separately.</summary>
 sealed class Painter(WindowManager windows, TopLevelStack topLevels)
 {
    static readonly IBrush Background = new SolidColorBrush(Color.FromRgb(0x30, 0x30, 0x30)).ToImmutable();
@@ -32,7 +32,7 @@ sealed class Painter(WindowManager windows, TopLevelStack topLevels)
 
    public Bitmap PaintWindow(Window window)
    {
-      if(windows.Find(window) is not { IsOnScreen: true }) throw new InvalidOperationException("There is no picture of a window that isn't shown, or is minimized.");
+      if(windows.Find(window) is not { IsOnScreen: true }) throw new InvalidOperationException("The picture cannot be captured: the window is not shown, or it or its owner is minimized.");
       var shown = topLevels.GetWithPopups(window).ToList();
       if(shown.Count == 1) return CaptureFrame(window);
       var area = GetArea(shown);
@@ -41,7 +41,7 @@ sealed class Painter(WindowManager windows, TopLevelStack topLevels)
 
    static RenderTargetBitmap Paint(PixelRect area, Action<DrawingContext> draw)
    {
-#pragma warning disable CA2000 // Whoever asked for the picture disposes it.
+#pragma warning disable CA2000 // The caller disposes the picture.
       var picture = new RenderTargetBitmap(area.Size);
 #pragma warning restore CA2000
       using var drawing = picture.CreateDrawingContext();
@@ -55,10 +55,10 @@ sealed class Painter(WindowManager windows, TopLevelStack topLevels)
       drawing.DrawImage(frame, GetBounds(topLevel, area));
    }
 
-   static WriteableBitmap CaptureFrame(TopLevel topLevel) => topLevel.CaptureRenderedFrame() ?? throw new InvalidOperationException($"{topLevel.GetType().Name} has drawn nothing.");
+   static WriteableBitmap CaptureFrame(TopLevel topLevel) => topLevel.CaptureRenderedFrame() ?? throw new InvalidOperationException($"The picture cannot be captured: {topLevel.GetType().Name} has not rendered a frame.");
 
    static PixelRect GetArea(IEnumerable<TopLevel> shown) => shown.Select(it => it.ScreenBounds).Aggregate((area, bounds) => area.Union(bounds));
 
-   ///<summary>Where <paramref name="topLevel"/> is in a picture of <paramref name="area"/>.</summary>
+   ///<summary>The bounds of <paramref name="topLevel"/> in a picture of <paramref name="area"/>.</summary>
    static Rect GetBounds(TopLevel topLevel, PixelRect area) => topLevel.ScreenBounds.Translate(new PixelVector(-area.X, -area.Y)).ToRect(1);
 }

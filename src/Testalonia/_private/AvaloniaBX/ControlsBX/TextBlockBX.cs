@@ -7,7 +7,7 @@ static class TextBlockBX
 {
    extension(TextBlock @this)
    {
-      ///<summary>The text as a person reads it: also when it consists of <see cref="TextBlock.Inlines"/>, and without the underscore that marks an access key.</summary>
+      ///<summary>The displayed text, including the text of <see cref="TextBlock.Inlines"/>, and without the underscore that marks an access key.</summary>
       public string ShownText => (@this switch
       {
          AccessText accessText             => accessText.Text?.WithoutAccessKeyMarker(),
@@ -18,7 +18,7 @@ static class TextBlockBX
 
    extension(IEnumerable<TextBlock> @this)
    {
-      ///<summary>What they show, as a person reads it: one after the other, with a space between them.</summary>
+      ///<summary>Joins the displayed texts, separated by spaces.</summary>
       public string JoinShownTexts() => string.Join(" ", @this.Select(it => it.ShownText));
    }
 }

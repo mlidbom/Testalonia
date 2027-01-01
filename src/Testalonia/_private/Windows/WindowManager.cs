@@ -5,8 +5,8 @@ using Testalonia._private.Threading;
 
 namespace Testalonia._private.Windows;
 
-///<summary>Does with the application's windows what Windows does as they are shown, activated, minimized, hidden and closed: decides which one is active, and which is in front.</summary>
-///<remarks>What Windows does is recorded in the folder <c>RecordedOnWindows</c> of the csproj <c>Testalonia.DesktopScenarios</c>.</remarks>
+///<summary>Implements the behavior of Windows when the application's windows are shown, activated, minimized, hidden and closed: determines the active window and the z-order.</summary>
+///<remarks>The behavior of Windows is recorded in the folder <c>RecordedOnWindows</c> of the csproj <c>Testalonia.DesktopScenarios</c>.</remarks>
 sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread uiThread)
 {
    readonly WindowZOrder _zOrder = new();
@@ -17,7 +17,7 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
 
    public ManagedWindow? Find(TopLevel? window) => _zOrder.FromFront.SingleOrDefault(it => it.Window == window);
 
-   ///<summary>Activates <paramref name="window"/> and brings it to the front. The one that was active is deactivated first.</summary>
+   ///<summary>Activates <paramref name="window"/> and brings it to the front. Deactivates the previously active window first.</summary>
    public void Activate(ManagedWindow window)
    {
       _zOrder.RaiseWithOwners(window);
@@ -31,21 +31,21 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
       window.Activate();
    }
 
-   ///<summary>Called when the headless platform has activated the window, some time after the application asked for it or showed the window.</summary>
+   ///<summary>Called when the headless platform has activated the window, which it does asynchronously after the application has shown or activated the window.</summary>
    void OnPlatformActivated(ManagedWindow window)
    {
       var isTooLate = !window.IsShown || window.Window.IsActive;
       if(!isTooLate) Activate(window);
    }
 
-   ///<summary>Has the application close each window, which it can refuse.</summary>
+   ///<summary>Requests the application to close each window. The application can cancel the closing.</summary>
    public void CloseAll()
    {
       foreach(var window in ShownFromFront.ToList())
-         if(window.IsShown) window.Window.Close(); // One that was closed before it may have closed it.
+         if(window.IsShown) window.Window.Close(); // The closing of an earlier window may have closed this one too.
    }
 
-   ///<summary>Called as the window begins to show, for the first time or again.</summary>
+   ///<summary>Called when the application shows the window, for the first time or again.</summary>
    public void OnShowing(Window window)
    {
       if(Find(window) is {} known) known.IsShownAgain = true;
@@ -54,7 +54,7 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
 
    public void OnClosed(Window window) => _zOrder.Remove(window);
 
-   ///<summary>Listens to the events of the window itself, and not of its class, so that the application's handlers get them first.</summary>
+   ///<summary>Subscribes to the events of the window instance, and not of its class, so that the handlers of the application are called first.</summary>
    void Manage(Window window)
    {
       var managed = new ManagedWindow(window, platformWindowMembers, uiThread, OnPlatformActivated);
@@ -70,7 +70,7 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
 
    void OnShown(ManagedWindow window)
    {
-      _zOrder.Raise(window); // Also in front of the active window, when it isn't activated itself.
+      _zOrder.Raise(window); // Also in front of the active window, if the shown window is not activated.
       if(window.Window.ShowActivated) MakeActive(window);
 
       if(window.IsShownAgain) window.Placement.OnShownAgain();
@@ -85,11 +85,11 @@ sealed class WindowManager(PlatformWindowMembers platformWindowMembers, UiThread
       if(Active is { IsOnScreen: false } && after == WindowState.Minimized) ActivateNextInFront();
    }
 
-   ///<summary>What Windows does when the active window closes or hides: the owner of a window that closes becomes active, and otherwise the next window in front.</summary>
+   ///<summary>Activates another window when the active window is closed or hidden, as Windows does: the owner of a closed window, or else the next window in z-order.</summary>
    void OnDeactivated(ManagedWindow window)
    {
       if(window.IsShown) return;
-      if(Find(window.Window.Owner as Window) is { IsOnScreen: true } owner) Activate(owner); // Avalonia takes the owner from a window that it hides.
+      if(Find(window.Window.Owner as Window) is { IsOnScreen: true } owner) Activate(owner); // Avalonia sets Owner of a hidden window to null.
       else ActivateNextInFront();
    }
 

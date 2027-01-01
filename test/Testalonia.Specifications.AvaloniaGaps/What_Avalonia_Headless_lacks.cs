@@ -11,14 +11,14 @@ using Testalonia.DesktopScenarios;
 namespace Testalonia.Specifications.AvaloniaGaps;
 
 ///<summary>
-/// Shows what Testalonia is for, without it. When one of these facts fails with a new version of Avalonia, Avalonia may have closed the gap itself, and what Testalonia does about it may no longer be<br/>
-/// necessary, or may now be wrong.
+/// Specifies the gaps in Avalonia.Headless that Testalonia closes. Does not use Testalonia.<br/>
+/// When a fact fails with a new version of Avalonia, Avalonia may have closed the gap. The code of Testalonia for that gap may then be unnecessary or incorrect.
 ///</summary>
 public class What_Avalonia_Headless_lacks
 {
    static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(What_Avalonia_Headless_lacks));
 
-   ///<summary>The session finds it by its name.</summary>
+   ///<summary>The session finds this method by its name.</summary>
    // ReSharper disable once UnusedMember.Global
    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<ScenarioApplication>().UseHeadless(new AvaloniaHeadlessPlatformOptions { OverlayPopups = false });
 

@@ -2,7 +2,6 @@ using Avalonia.Input;
 
 namespace Testalonia._private.Input;
 
-///<summary>The keys of the keyboard that are held down.</summary>
 sealed class HeldKeys
 {
    readonly List<PhysicalKey> _keys = [];
@@ -11,7 +10,7 @@ sealed class HeldKeys
 
    public bool Contains(PhysicalKey key) => _keys.Contains(key);
 
-   ///<summary>The keys that a person has to press as well to hold down <paramref name="modifiers"/>: none for a modifier that a key is held down for already.</summary>
+   ///<summary>The keys that must also be pressed for all <paramref name="modifiers"/> to be held down. Contains no key for a modifier that is already held down.</summary>
    public IReadOnlyList<PhysicalKey> GetMissingKeys(KeyModifiers modifiers) => [..UsKeyboard.GetModifierKeys(modifiers).Where(it => !Modifiers.HasFlag(UsKeyboard.GetModifier(it)))];
 
    public void Add(PhysicalKey key)

@@ -42,7 +42,7 @@ public class When_a_person_uses_a_menu : DesktopSpecification
       return menu;
    }
 
-   ///<summary>What every kind of menu does. [Fact], and not [XF], so that each of them runs it.</summary>
+   ///<summary>The facts that apply to every kind of menu. They have [Fact] instead of [XF], so that each derived class runs them.</summary>
    public abstract class that_is_open : When_a_person_uses_a_menu
    {
       [Fact] public void its_items_are_read_as_they_are_shown() => Desktop.GetOpenMenu().Items.Select(it => (it.Text, it.Shortcut, it.IsEnabled, it.IsChecked)).Must().SequenceEqual(
@@ -74,10 +74,10 @@ public class When_a_person_uses_a_menu : DesktopSpecification
       public of_the_right_mouse_button() => Mouse.RightClick(ShowControl("Document", () => new Button { Content = "Text", ContextFlyout = CreateFlyout() }));
 
       [XF] public void a_disabled_item_cannot_be_chosen() => Invoking(() => Desktop.GetOpenMenu().Choose("Cut")).Must().Throw<ImpossibleUserActionException>()
-                                                               .Which.Message.Must().Be("""The item "Cut" of the open menu is disabled. It shows "Copy", "Cut" (disabled), "Wrap lines", "Move to".""");
+                                                               .Which.Message.Must().Be("""The item "Cut" of the open menu is disabled. Items shown: "Copy", "Cut" (disabled), "Wrap lines", "Move to".""");
 
       [XF] public void an_item_that_is_not_there_cannot_be_chosen() => Invoking(() => Desktop.GetOpenMenu().Choose("Paste")).Must().Throw<ImpossibleUserActionException>()
-                                                                         .Which.Message.Must().Be("""The open menu has no item "Paste". It shows "Copy", "Cut" (disabled), "Wrap lines", "Move to".""");
+                                                                         .Which.Message.Must().Be("""The open menu has no item "Paste". Items shown: "Copy", "Cut" (disabled), "Wrap lines", "Move to".""");
 
       [XF] public void an_item_without_a_submenu_opens_none() => Invoking(() => Desktop.GetOpenMenu().OpenSubmenu("Copy")).Must().Throw<ImpossibleUserActionException>();
    }
@@ -142,7 +142,7 @@ public class When_a_person_uses_a_menu : DesktopSpecification
       public with_two_items_of_the_same_text() => _menuBar = Desktop.GetMenu(ShowControl("Document", () => new Menu { Items = { Item("Copy"), Item("_Copy") } }));
 
       [XF] public void choosing_by_the_text_throws_and_tells_what_to_do() => Invoking(() => _menuBar.Choose("Copy")).Must().Throw<ImpossibleUserActionException>()
-                                                                             .Which.Message.Must().Be("""The menu has several items "Copy". It shows "Copy", "Copy". Click the IMenuItem.Control of the right one.""");
+                                                                             .Which.Message.Must().Be("""The menu has several items "Copy". Items shown: "Copy", "Copy". To choose one of them, click its IMenuItem.Control.""");
 
       [XF] public void the_control_of_the_right_one_can_be_clicked()
       {

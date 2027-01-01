@@ -5,62 +5,68 @@ using Avalonia.Input;
 namespace Testalonia;
 
 ///<summary>
-/// The mouse of an <see cref="IDesktop"/>. It does what a real one does: a click activates the window that it hits, and hits what is in front.<br/>
-/// Two clicks are never a double-click, however soon one follows the other: only <see cref="DoubleClick"/> is.
+/// The mouse of an <see cref="IDesktop"/>. A button press activates the window under the mouse pointer, and is received by the frontmost control at that position.<br/>
+/// Two calls of <see cref="Click"/> never produce a double-click, regardless of the time between them. Only <see cref="DoubleClick"/> does.
 ///</summary>
 ///<remarks>
-/// <b>Where it points:</b> <c>at</c> is a point in the control, from its upper left corner. Without it, the mouse points at the middle of the part of the control that can be seen.<br/>
-/// <b>Which keys are held down:</b> those for <c>modifiers</c>, such as <see cref="KeyModifiers.Control"/>. They are pressed before, and released afterwards, also when the member throws an exception.<br/>
-/// For several actions in a row, <see cref="IKeyboard.HoldDown"/> holds a key down until <see cref="IKeyboard.Release"/>.<br/>
-/// <b>What it refuses:</b> a member that takes a control throws an <see cref="ImpossibleUserActionException"/> when a person couldn't do that to the control, because it's disabled, hidden, covered,<br/>
-/// scrolled out of sight, or in a window that a dialog blocks. The message tells which.
+/// <b>Target position:</b> <c>at</c> is a position relative to the upper left corner of the control. When it is null, the target position is the center of the visible part of the control.<br/>
+/// <b>Modifier keys:</b> the keys for <c>modifiers</c>, such as <see cref="KeyModifiers.Control"/>, are held down during the call. They are released also when the call throws an exception.<br/>
+/// To hold a key down during several calls, use <see cref="IKeyboard.HoldDown"/> and <see cref="IKeyboard.Release"/>.<br/>
+/// <b>Impossible actions:</b> a member that has a control as parameter throws an <see cref="ImpossibleUserActionException"/> when the action is not possible, because the control is disabled, hidden,<br/>
+/// covered or scrolled out of view, because a modal dialog blocks input to its window, or because a mouse button is already held down. The message states the reason.
 ///</remarks>
 public interface IMouse
 {
-   ///<summary>Presses <paramref name="button"/> on <paramref name="control"/>, and releases it.</summary>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't click the control.</exception>
+   ///<summary>Clicks <paramref name="control"/> with <paramref name="button"/>.</summary>
+   ///<exception cref="ImpossibleUserActionException">The control cannot be clicked.</exception>
    void Click(Control control, MouseButton button = MouseButton.Left, Point? at = null, KeyModifiers modifiers = KeyModifiers.None);
 
-   ///<summary>Clicks two times with the left button, fast enough for a double-click.</summary>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't click the control.</exception>
+   ///<summary>Double-clicks <paramref name="control"/> with the left button.</summary>
+   ///<exception cref="ImpossibleUserActionException">The control cannot be clicked.</exception>
    void DoubleClick(Control control, Point? at = null, KeyModifiers modifiers = KeyModifiers.None);
 
-   ///<summary>Clicks with the right button.</summary>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't click the control.</exception>
+   ///<summary>Clicks <paramref name="control"/> with the right button.</summary>
+   ///<exception cref="ImpossibleUserActionException">The control cannot be clicked.</exception>
    void RightClick(Control control, Point? at = null, KeyModifiers modifiers = KeyModifiers.None);
 
-   ///<summary>Moves the mouse to <paramref name="control"/>, which may be disabled. While a button is held down, it can be moved to anything, also to a point outside of the control.</summary>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't point at the control.</exception>
+   ///<summary>Moves the mouse pointer to <paramref name="control"/>, which can be disabled.</summary>
+   ///<remarks>
+   /// While a button is held down, the mouse pointer can be moved to any position, such as a covered control or a position outside the control.<br/>
+   /// When <paramref name="at"/> is null, the target position is then the center of the control, including parts that are not visible.
+   ///</remarks>
+   ///<exception cref="ImpossibleUserActionException">The mouse pointer cannot reach the control.</exception>
    void MoveTo(Control control, Point? at = null);
 
-   ///<summary>Moves the mouse from where it is.</summary>
+   ///<summary>Moves the mouse pointer by <paramref name="offset"/> from its current position.</summary>
    void MoveBy(Vector offset);
 
-   ///<summary>Moves the mouse to <paramref name="control"/>, and leaves it there for long enough to open the tooltip.</summary>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't point at the control.</exception>
+   ///<summary>Moves the mouse pointer to <paramref name="control"/>, and waits until the show delay of the control's <see cref="ToolTip"/> has elapsed, so that a tooltip opens.</summary>
+   ///<exception cref="ImpossibleUserActionException">The mouse pointer cannot reach the control.</exception>
    void RestOn(Control control, Point? at = null);
 
-   ///<summary>Presses the button on <paramref name="control"/>, and holds it down until <see cref="Release"/>.</summary>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't press the button there.</exception>
+   ///<summary>Presses <paramref name="button"/> on <paramref name="control"/> and holds it down until <see cref="Release"/> is called.</summary>
+   ///<exception cref="ImpossibleUserActionException">The control cannot be clicked.</exception>
    void HoldDown(Control control, MouseButton button = MouseButton.Left, Point? at = null);
 
-   ///<summary>Releases the button that is held down, where the mouse is.</summary>
+   ///<summary>Releases the button that is held down, at the current position of the mouse pointer.</summary>
    ///<exception cref="InvalidOperationException">No button is held down.</exception>
    void Release();
 
-   ///<summary>Drags from <paramref name="control"/> to <paramref name="target"/> with the left button.</summary>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't press the button there.</exception>
+   ///<summary>Drags from <paramref name="control"/> to the center of <paramref name="target"/> with the left button.</summary>
+   ///<exception cref="ImpossibleUserActionException"><paramref name="control"/> cannot be dragged, or <paramref name="target"/> is not in a window or popup that is shown.</exception>
    void Drag(Control control, Control target, KeyModifiers modifiers = KeyModifiers.None);
 
    ///<summary>Drags <paramref name="control"/> by <paramref name="offset"/> with the left button.</summary>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't press the button there.</exception>
+   ///<exception cref="ImpossibleUserActionException">The control cannot be dragged.</exception>
    void Drag(Control control, Vector offset, KeyModifiers modifiers = KeyModifiers.None);
 
-   ///<summary>Turns the wheel over <paramref name="control"/> so that the content moves up, and what is below comes into sight.</summary>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't point at the control.</exception>
+   ///<summary>Turns the mouse wheel over <paramref name="control"/> by <paramref name="notches"/>, in the direction that scrolls down.</summary>
+   ///<exception cref="ImpossibleUserActionException">The control cannot be scrolled.</exception>
+   ///<exception cref="ArgumentOutOfRangeException"><paramref name="notches"/> is less than 1.</exception>
    void ScrollDown(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None);
 
-   ///<summary>Turns the wheel over <paramref name="control"/> so that the content moves down, and what is above comes into sight.</summary>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't point at the control.</exception>
+   ///<summary>Turns the mouse wheel over <paramref name="control"/> by <paramref name="notches"/>, in the direction that scrolls up.</summary>
+   ///<exception cref="ImpossibleUserActionException">The control cannot be scrolled.</exception>
+   ///<exception cref="ArgumentOutOfRangeException"><paramref name="notches"/> is less than 1.</exception>
    void ScrollUp(Control control, int notches = 1, KeyModifiers modifiers = KeyModifiers.None);
 }

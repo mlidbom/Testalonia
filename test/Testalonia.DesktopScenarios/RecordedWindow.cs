@@ -3,7 +3,6 @@ using Avalonia.Controls;
 
 namespace Testalonia.DesktopScenarios;
 
-///<summary>A window whose events are recorded.</summary>
 sealed class RecordedWindow
 {
    readonly WindowBoundsDescriber _bounds;
@@ -39,7 +38,7 @@ sealed class RecordedWindow
 
    void OnActivated()
    {
-      if(!_isActive) Record("was activated"); // Avalonia raises it again for some windows that are active already.
+      if(!_isActive) Record("was activated"); // Avalonia raises Activated again for some windows that are already active.
       _isActive = true;
    }
 

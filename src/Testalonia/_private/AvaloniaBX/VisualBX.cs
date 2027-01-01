@@ -8,19 +8,18 @@ static class VisualBX
 {
    extension(Visual @this)
    {
-      ///<summary>In the visual's own coordinates.</summary>
+      ///<summary>The bounds in the visual's own coordinates.</summary>
       public Rect LocalBounds => new(@this.Bounds.Size);
 
-      ///<summary>The part that nothing cuts off, such as the edge of a list that the visual is scrolled partly out of. In the visual's own coordinates.</summary>
+      ///<summary>The part that no ancestor clips, such as a list in which the visual is partly scrolled out of view. In the visual's own coordinates.</summary>
       public Rect VisiblePart =>
          @this.GetVisualAncestors()
               .Where(it => it.ClipToBounds || it is TopLevel)
               .Aggregate(@this.LocalBounds, (visible, clipping) => clipping.TransformToVisual(@this) is {} transform ? visible.Intersect(clipping.LocalBounds.TransformToAABB(transform)) : visible);
 
-      ///<summary>The text blocks in it that aren't hidden.</summary>
       public IEnumerable<TextBlock> VisibleTextBlocks => @this.GetVisualDescendants().OfType<TextBlock>().Where(it => it.IsEffectivelyVisible);
 
-      ///<summary>Names it for a message, such as <c>the Button "Save"</c>, so that whoever reads the message knows which control is meant.</summary>
+      ///<summary>Returns a description that identifies the visual in an exception message, such as <c>the Button "Save"</c>.</summary>
       public string Describe() => VisualDescriber.Describe(@this);
    }
 }

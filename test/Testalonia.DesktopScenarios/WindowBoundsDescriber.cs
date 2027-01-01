@@ -3,13 +3,13 @@ using Avalonia.Controls;
 
 namespace Testalonia.DesktopScenarios;
 
-///<summary>Describes where a window is and how large it is, in words that are the same whatever the size of the screen is.</summary>
+///<summary>Describes the position and size of a window in terms that do not depend on the size of the screen.</summary>
 sealed class WindowBoundsDescriber(Window window, PixelPoint startPosition, Size startSize)
 {
-   ///<summary>How far from a place or a size on the screen still counts as being there. The frame of a window makes the difference.</summary>
+   ///<summary>The maximum difference at which a position or size is still considered equal to that of a part of the screen. The frame of a window causes the difference.</summary>
    const double ScreenTolerance = 20;
 
-   ///<summary>Where Windows puts a minimized window.</summary>
+   ///<summary>The position of a minimized window.</summary>
    static readonly PixelPoint OffScreen = new(-32000, -32000);
 
    public bool IsAsAtStart => window.Position == startPosition && IsAlmost(window.ClientSize, startSize);
@@ -43,7 +43,7 @@ sealed class WindowBoundsDescriber(Window window, PixelPoint startPosition, Size
                                                  && Math.Abs(position.X - screen.WorkingArea.Center.X) < ScreenTolerance
                                                  && Math.Abs(position.Y - screen.WorkingArea.Y) < ScreenTolerance;
 
-   ///<summary>Whether the size is that of a window that is maximized, or snapped to one of several columns. Its title bar takes a part of the height.</summary>
+   ///<summary>Whether <paramref name="size"/> is the size of a maximized window, or of a window that is snapped to one of <paramref name="columns"/> columns. The title bar occupies a part of the height.</summary>
    bool FillsWorkingArea(Size size, int columns = 1)
    {
       const double maxTitleBar = 60;

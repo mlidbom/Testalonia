@@ -3,7 +3,7 @@ using Avalonia.Controls.Primitives;
 
 namespace Testalonia._private.AvaloniaInternals;
 
-///<summary>The layer that Avalonia hides from other assemblies, and puts over the content of a window while a menu or a list is open: a click on it closes the menu or the list.</summary>
+///<summary>Identifies the layer that Avalonia places over the content of a window while a menu or drop-down list is open. A click on the layer closes the menu or list. The type of the layer is private API of Avalonia.</summary>
 sealed class LightDismissLayer
 {
    const string TypeName = "Avalonia.Controls.Primitives.LightDismissOverlayLayer";

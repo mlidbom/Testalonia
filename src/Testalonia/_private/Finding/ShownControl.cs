@@ -5,18 +5,18 @@ using Testalonia._private.AvaloniaBX.ControlsBX;
 
 namespace Testalonia._private.Finding;
 
-///<summary>A control that is shown, and what a person knows it by.</summary>
+///<summary>A control that is shown, with the texts that identify it.</summary>
 sealed class ShownControl<TControl> where TControl : Control
 {
    readonly IReadOnlyList<string> _texts;
    readonly string _wholeText;
    readonly string? _name;
 
-   ///<summary>Null for a control that shows words: those are what a person knows it by.</summary>
+   ///<summary>Null when <see cref="ShowsWords"/> is true. Then the displayed text identifies the control, and the tooltip does not.</summary>
    readonly string? _toolTip;
 
    ///<param name="control">The control.</param>
-   ///<param name="textBlocks">Those that it shows. What another <typeparamref name="TControl"/> in it shows isn't among them.</param>
+   ///<param name="textBlocks">The text blocks that the control displays, except those in a nested <typeparamref name="TControl"/>.</param>
    public ShownControl(TControl control, IEnumerable<TextBlock> textBlocks)
    {
       Control = control;
@@ -28,11 +28,11 @@ sealed class ShownControl<TControl> where TControl : Control
 
    public TControl Control { get; }
 
-   //refactor: VisualDescriber.GetText has another rule for the text that names a control. A button that shows "×" and has the tooltip "Close" is "Close" here, and "×" there.
-   ///<summary>The text that a person would call it by. Null when it has none.</summary>
+   //refactor: VisualDescriber.GetText uses other rules to select the text that identifies a control. For a button that displays "×" and has the tooltip "Close", it selects "×", and this property "Close".
+   ///<summary>The text that identifies the control in an exception message. Null when it has none.</summary>
    public string? Text => new[] { ShowsWords ? _wholeText : null, _toolTip, _name, _wholeText }.FirstOrDefault(it => !string.IsNullOrEmpty(it));
 
-   ///<summary>Whether it shows more than symbols, such as an icon from a font.</summary>
+   ///<summary>Whether the control displays letters or digits, and not only symbols, such as an icon from a font.</summary>
    bool ShowsWords => _wholeText.EnumerateRunes().Any(Rune.IsLetterOrDigit);
 
    public bool IsKnownBy(string text) => _texts.Contains(text) || new[] { _wholeText, _toolTip, _name }.Contains(text);

@@ -44,7 +44,7 @@ sealed class Mouse(UiThread uiThread, MouseInput input, KeyboardInput keyboard, 
 
    public void Release() => uiThread.RunUserAction(() =>
    {
-      if(input.HeldButton is null) throw new InvalidOperationException("No button of the mouse is held down.");
+      if(input.HeldButton is null) throw new InvalidOperationException("No mouse button is held down.");
       input.Release();
    });
 
@@ -52,7 +52,7 @@ sealed class Mouse(UiThread uiThread, MouseInput input, KeyboardInput keyboard, 
    {
       PressOn(control, MouseButton.Left, at: null, MouseAction.Drag);
       input.MoveHalfwayTo(MouseTargetFinder.GetPosition(target, at: null));
-      input.MoveTo(MouseTargetFinder.GetPosition(target, at: null)); // The application may have moved it since the drag began.
+      input.MoveTo(MouseTargetFinder.GetPosition(target, at: null)); // The application may have moved the target since the drag began.
       input.Release();
    });
 
@@ -78,12 +78,12 @@ sealed class Mouse(UiThread uiThread, MouseInput input, KeyboardInput keyboard, 
 
    void RunWithKeysHeldDown(KeyModifiers modifiers, Action action) => uiThread.RunUserAction(() => keyboard.RunWithKeysHeldDown(modifiers, action));
 
-   ///<summary>A press activates the window that it hits.</summary>
+   ///<summary>Presses the button after it has activated the window that contains <paramref name="control"/>, as Windows does.</summary>
    void PressOn(Control control, MouseButton button, Point? at, MouseAction action)
    {
-      if(input.HeldButton is {} held) throw new ImpossibleUserActionException($"The mouse can't press a button: the {held} button is held down already.");
+      if(input.HeldButton is {} held) throw new ImpossibleUserActionException($"A mouse button cannot be pressed: the {held} button is already held down.");
       input.MoveTo(targets.Find(control, at, action));
-      var target = targets.Find(control, at, action); // The application may have moved, covered or disabled it as the mouse got there.
+      var target = targets.Find(control, at, action); // The application may have moved, covered or disabled the control in response to the mouse move.
       input.MoveTo(target);
       if(windows.Find(target.TopLevel) is {} window) windows.Activate(window);
       uiThread.Settle();

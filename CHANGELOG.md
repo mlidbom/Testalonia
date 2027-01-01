@@ -4,6 +4,24 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- **All exception messages are rewritten in precise terms.** A test that checks a message may have to be adapted. Examples:
+  - "The Button "Save" cannot be clicked: the dialog "Discard changes?" is modal and blocks input to the window "Annual report"."
+  - "Timed out after 30 seconds waiting until the document was saved."
+  - "Keyboard input is not possible: no window is active."
+- **The file name of the picture that `IDesktop.WaitUntil` saves after a timeout** begins with "Timed out waiting until" instead of
+  "Waited in vain until".
+- The documentation comments, `README.md` and the description of the package are rewritten in precise terms. The documentation
+  comments also state exceptions that were thrown before but not documented, such as the `TimeoutException` of `IMenu.OpenSubmenu`.
+
+### Fixed
+
+- Three exception messages stated an incorrect reason:
+  - For a control whose `IsHitTestVisible` is false, that the control behind it was in front of it.
+  - For a control in a window whose `IsHitTestVisible` is false, that the control was outside the window.
+  - For a window whose owner is minimized, that the window itself was minimized.
+
 ## [0.3.1] - 2027-01-01
 
 ### Changed

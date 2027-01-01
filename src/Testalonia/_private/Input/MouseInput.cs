@@ -9,22 +9,21 @@ using Testalonia._private.TopLevels;
 
 namespace Testalonia._private.Input;
 
-///<summary>Where the mouse is on the screen, and which button is held down. Sends what the mouse does to the window or popup that gets it on Windows.</summary>
+///<summary>Tracks the position of the mouse pointer and the button that is held down, and sends mouse input to the window or popup that receives it on Windows.</summary>
 sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInput keyboard, DoubleClickSettings doubleClickSettings)
 {
    static readonly Point OutsideOfWindow = new(-1, -1);
 
    PixelPoint _position;
 
-   ///<summary>What the mouse was last moved over, and has to be told when the mouse leaves it.</summary>
+   ///<summary>The window or popup under the mouse pointer, which must be notified when the mouse pointer leaves it.</summary>
    TopLevel? _over;
 
    HeldMouseButton? _held;
 
-   ///<summary>Null when none is held down.</summary>
    public MouseButton? HeldButton => _held?.Button;
 
-   ///<summary>The window or popup that the mouse is over. Null when nothing is there.</summary>
+   ///<summary>The frontmost window or popup at the position of the mouse pointer. Null when there is none.</summary>
    public TopLevel? FindInFront() => topLevels.FindInFront(_position);
 
    public void MoveTo(MouseTarget target)
@@ -47,7 +46,7 @@ sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInpu
 
    public void MoveBy(Vector offset) => MoveTo(_position + PixelPoint.FromPoint(new Point(offset.X, offset.Y), (_held?.PressedIn ?? _over)?.RenderScaling ?? 1));
 
-   ///<summary>Presses <paramref name="button"/> in <paramref name="topLevel"/>, where the mouse is, and holds it down.</summary>
+   ///<summary>Presses <paramref name="button"/> in <paramref name="topLevel"/> at the position of the mouse pointer, and holds it down.</summary>
    public void Press(TopLevel topLevel, MouseButton button, bool isSecondOfDoubleClick = false)
    {
       var heldBefore = HeldInputs;
@@ -56,7 +55,6 @@ sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInpu
       uiThread.Settle();
    }
 
-   ///<summary>Releases the button that is held down.</summary>
    public void Release()
    {
       var button = _held!.Button;
@@ -66,19 +64,19 @@ sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInpu
       uiThread.Settle();
    }
 
-   ///<summary>Turns the wheel by one notch.</summary>
+   ///<summary>Turns the mouse wheel by one notch.</summary>
    public void Scroll(MouseTarget target, Vector direction)
    {
       target.TopLevel.MouseWheel(target.Point, direction, HeldInputs);
       uiThread.Settle();
    }
 
-   ///<summary>Forgets what is held down, for the next specification.</summary>
+   ///<summary>Clears the held button and the window or popup under the mouse pointer, without sending mouse input.</summary>
    public void Reset() => (_over, _held) = (null, null);
 
    RawInputModifiers HeldInputs => keyboard.HeldModifiers | (_held?.Button.ToRawInputModifiers() ?? RawInputModifiers.None);
 
-   ///<summary>Finds what gets what the mouse does at <paramref name="position"/>: what the button that is held down was pressed in, unless the press closed that, or else what is in front there.</summary>
+   ///<summary>Finds the window or popup that receives mouse input at <paramref name="position"/>: the one in which the held button was pressed, if it is still shown, or else the frontmost one at <paramref name="position"/>.</summary>
    TopLevel? FindReceiver(PixelPoint position) => _held is { PressedIn: { IsVisible: true } pressedIn } ? pressedIn : topLevels.FindInFront(position);
 
    void Move(TopLevel topLevel, PixelPoint position)
@@ -96,6 +94,6 @@ sealed class MouseInput(UiThread uiThread, TopLevelStack topLevels, KeyboardInpu
    }
 
    ///<param name="Button">The button that is held down.</param>
-   ///<param name="PressedIn">What gets all that the mouse does until the button is released, wherever the mouse is.</param>
+   ///<param name="PressedIn">The window or popup that captures the mouse: it receives all mouse input until the button is released, regardless of the position of the mouse pointer.</param>
    sealed record HeldMouseButton(MouseButton Button, TopLevel PressedIn);
 }

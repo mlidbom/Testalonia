@@ -4,11 +4,11 @@ using Testalonia._private.Threading;
 
 namespace Testalonia._private.Pictures;
 
-///<summary>Takes pictures of the desktop and its windows, and saves them in the folder for them.</summary>
-///<param name="painter">Draws them.</param>
-///<param name="uiThread">The thread that the windows live on.</param>
-///<param name="folder">Where they are saved.</param>
-///<param name="isAvailable">Whether the application draws anything at all.</param>
+///<summary>Captures pictures of the desktop and its windows, and saves them.</summary>
+///<param name="painter">Renders the pictures.</param>
+///<param name="uiThread">The UI thread of the application.</param>
+///<param name="folder">The folder in which pictures are saved.</param>
+///<param name="isAvailable">Whether the application has a rendering subsystem, which pictures require.</param>
 sealed class DesktopPictures(Painter painter, UiThread uiThread, string folder, bool isAvailable)
 {
    public bool IsAvailable => isAvailable;
@@ -25,7 +25,7 @@ sealed class DesktopPictures(Painter painter, UiThread uiThread, string folder, 
 
    Bitmap Capture(Func<Bitmap> paint) => uiThread.Run(() =>
    {
-      if(!isAvailable) throw new InvalidOperationException("There are no pictures, because the application draws nothing. Configure a rendering subsystem before the desktop: AppBuilder.Configure<App>().UseSkia().");
+      if(!isAvailable) throw new InvalidOperationException("Pictures cannot be captured: the application is configured without a rendering subsystem. Configure one, such as Skia, before the desktop: AppBuilder.Configure<App>().UseSkia().");
       uiThread.Settle();
       return paint();
    });

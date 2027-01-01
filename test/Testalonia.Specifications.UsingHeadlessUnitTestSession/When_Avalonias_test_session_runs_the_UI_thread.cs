@@ -9,12 +9,12 @@ using static Compze.Must.MustActions;
 
 namespace Testalonia.Specifications.UsingHeadlessUnitTestSession;
 
-///<summary>As in an fproj whose specifications run on the UI thread, each in an application of its own.</summary>
+///<summary>Uses Testalonia as an fproj does whose specifications run on the UI thread, each in its own application.</summary>
 public class When_Avalonias_test_session_runs_the_UI_thread
 {
    static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(When_Avalonias_test_session_runs_the_UI_thread));
 
-   ///<summary>The session finds it by its name.</summary>
+   ///<summary>The session finds this method by its name.</summary>
    // ReSharper disable once UnusedMember.Global
    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<ScenarioApplication>().UseTestalonia();
 

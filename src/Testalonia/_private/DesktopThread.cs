@@ -4,14 +4,14 @@ using Testalonia._private.Threading;
 
 namespace Testalonia._private;
 
-///<summary>Runs an application on a UI thread of its own, from its start until the process ends.</summary>
+///<summary>Runs an application on a dedicated UI thread until the process exits.</summary>
 static class DesktopThread
 {
    static int _isStarted;
 
    public static IDesktop Start(Func<AppBuilder> buildApplication, DesktopOptions options)
    {
-      if(Interlocked.Exchange(ref _isStarted, 1) == 1) throw new InvalidOperationException("An application has been started on a desktop already. Avalonia allows one per process.");
+      if(Interlocked.Exchange(ref _isStarted, 1) == 1) throw new InvalidOperationException($"{nameof(IDesktop)}.{nameof(IDesktop.Start)} has already been called in this process. Avalonia allows only one application per process.");
 
       var started = new TaskCompletionSource<IDesktop>(TaskCreationOptions.RunContinuationsAsynchronously);
       new Thread(() => RunApplication(buildApplication, options, started)) { IsBackground = true, Name = "Testalonia's UI thread" }.Start();
@@ -19,8 +19,8 @@ static class DesktopThread
    }
 
    ///<param name="buildApplication">Configures the application.</param>
-   ///<param name="options">The options.</param>
-   ///<param name="started">Gets the desktop once the application can be used, or what kept it from starting.</param>
+   ///<param name="options">The options of the desktop.</param>
+   ///<param name="started">Completed with the desktop when the application is initialized, or with the exception that prevented the initialization.</param>
    static void RunApplication(Func<AppBuilder> buildApplication, DesktopOptions options, TaskCompletionSource<IDesktop> started)
    {
       var failures = new ApplicationFailures();
@@ -29,7 +29,7 @@ static class DesktopThread
          DesktopPlatform.Configure(buildApplication(), options, failures).SetupWithoutStarting();
          started.SetResult(DesktopPlatform.Current);
       }
-#pragma warning disable CA1031 // The caller of Start gets it.
+#pragma warning disable CA1031 // Start throws it to its caller.
       catch(Exception failure)
 #pragma warning restore CA1031
       {
@@ -40,14 +40,14 @@ static class DesktopThread
       while(true) RunUntilFailure(failures);
    }
 
-   ///<summary>Runs the UI thread until the application throws something there that neither it nor a specification handles. A real application would crash then.</summary>
+   ///<summary>Runs the UI thread until the application throws an unhandled exception, which normally terminates the process.</summary>
    static void RunUntilFailure(ApplicationFailures failures)
    {
       try
       {
          Dispatcher.UIThread.MainLoop(CancellationToken.None);
       }
-#pragma warning disable CA1031 // The next call from a specification throws it.
+#pragma warning disable CA1031 // The current or the next call to the desktop throws it.
       catch(Exception failure)
 #pragma warning restore CA1031
       {

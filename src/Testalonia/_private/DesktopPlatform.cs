@@ -9,18 +9,17 @@ using Testalonia._private.Threading;
 
 namespace Testalonia._private;
 
-///<summary>Has Avalonia show the windows of an application on a <see cref="Desktop"/>, and tells the desktop what happens to them.</summary>
+///<summary>Configures Avalonia to show the windows of an application on a <see cref="Desktop"/>, and forwards the events of the windows and popups to the desktop.</summary>
 static class DesktopPlatform
 {
    static Desktop? _current;
    static bool _isForwardingEvents;
 
-   ///<summary>The desktop of the application that runs.</summary>
-   public static Desktop Current => _current ?? throw new InvalidOperationException($"No application runs on a desktop of Testalonia. Start one with {nameof(IDesktop)}.{nameof(IDesktop.Start)}, or call {nameof(AppBuilderExtensions.UseTestalonia)} where the application is configured.");
+   public static Desktop Current => _current ?? throw new InvalidOperationException($"No desktop has been created in this process. Start the application with {nameof(IDesktop)}.{nameof(IDesktop.Start)}, or call {nameof(AppBuilderExtensions.UseTestalonia)} on its {nameof(AppBuilder)}.");
 
-   ///<param name="builder">Configures the application.</param>
-   ///<param name="options">The options.</param>
-   ///<param name="failures">Gets what the application throws on the UI thread, when that is run by <see cref="DesktopThread"/>. Null when something else runs it.</param>
+   ///<param name="builder">The builder of the application.</param>
+   ///<param name="options">The options of the desktop.</param>
+   ///<param name="failures">Stores the unhandled exceptions of the application, when <see cref="DesktopThread"/> runs the UI thread. Null when other code runs it.</param>
    public static AppBuilder Configure(AppBuilder builder, DesktopOptions options, ApplicationFailures? failures)
    {
       var draws = builder.RenderingSubsystemInitializer is not null;
@@ -32,7 +31,7 @@ static class DesktopPlatform
                      });
    }
 
-   ///<summary>Avalonia raises these events for the windows and popups of every application that the process runs. They go to the desktop of the one that runs then.</summary>
+   ///<summary>Registers class handlers, which remain registered until the process exits. They receive the events of every application that the process runs, and forward them to the desktop of the current one.</summary>
    static void ForwardEventsOnce()
    {
       if(_isForwardingEvents) return;

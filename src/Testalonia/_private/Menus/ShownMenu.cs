@@ -7,20 +7,20 @@ using Testalonia._private.SystemBX;
 namespace Testalonia._private.Menus;
 
 ///<remarks>
-/// <see cref="Choose"/> and <see cref="OpenSubmenu"/> are each executed in one <see cref="IDesktop.Run(Action)"/>. In several, an exception that the application throws because of one step would be<br/>
-/// thrown by the next in an <see cref="EarlierUnhandledException"/>, which is only for exceptions from before the call.
+/// <see cref="Choose"/> and <see cref="OpenSubmenu"/> each execute all their steps in one call of <see cref="IDesktop.Run(Action)"/>. With a call for each step, an exception that the application throws because of one step<br/>
+/// would be thrown by the next step in an <see cref="EarlierUnhandledException"/>, which is only for exceptions that were thrown before the call.
 ///</remarks>
-///<param name="desktop">The desktop that it's on.</param>
-///<param name="popups">The popups that are open there, in which its submenus open.</param>
-///<param name="name">What it's called in messages, such as "the open menu".</param>
-///<param name="content">What its items are in.</param>
+///<param name="desktop">The desktop on which the menu is shown.</param>
+///<param name="popups">The open popups of the desktop, which include the open submenus.</param>
+///<param name="name">The name of the menu in exception messages, such as "the open menu".</param>
+///<param name="content">The control that contains the items.</param>
 sealed class ShownMenu(IDesktop desktop, OpenPopups popups, string name, Control content) : IMenu
 {
    IReadOnlyList<MenuItemSnapshot> Snapshots => desktop.Run<IReadOnlyList<MenuItemSnapshot>>(() => [..content.GetVisualDescendants().OfType<MenuItem>().Where(it => it.IsEffectivelyVisible).Select(MenuItemSnapshot.From)]);
 
    public IReadOnlyList<IMenuItem> Items => Snapshots;
 
-   ///<summary>The menu that is open. The one that was opened last, if there are several. Null when there is none.</summary>
+   ///<summary>The open menu. When several are open, the one that was opened last. Null when none is open.</summary>
    public static ShownMenu? FindOpen(IDesktop desktop, OpenPopups popups) =>
       popups.All.Select(it => it.Root.GetVisualDescendants().OfType<MenuBase>().FirstOrDefault()).LastOrDefault(it => it is not null) is {} menu
          ? new ShownMenu(desktop, popups, "the open menu", menu)
@@ -42,14 +42,14 @@ sealed class ShownMenu(IDesktop desktop, OpenPopups popups, string name, Control
       return new ShownMenu(desktop, popups, $"the submenu \"{text}\"", submenu!);
    });
 
-   ///<summary>What the items of the submenu of <paramref name="item"/> are in. Null until it's open, and its items have their places.</summary>
+   ///<summary>The root of the popup that contains the submenu of <paramref name="item"/>. Null until the submenu is open and its items are laid out.</summary>
    PopupRoot? FindOpenSubmenu(MenuItem item)
    {
       var root = popups.All.FirstOrDefault(it => it.Popup.TemplatedParent == item)?.Root;
       return root is not null && root.GetVisualDescendants().OfType<MenuItem>().Any(it => it.Bounds.Height > 0) ? root : null;
    }
 
-   ///<exception cref="ImpossibleUserActionException">A person couldn't choose it.</exception>
+   ///<exception cref="ImpossibleUserActionException">There is no such item, there are several, or the item is disabled.</exception>
    MenuItem GetEnabledItem(string text)
    {
       var items = Snapshots;
@@ -58,9 +58,9 @@ sealed class ShownMenu(IDesktop desktop, OpenPopups popups, string name, Control
          [{ IsEnabled: true } item] => item.Control,
          [_]                        => throw Impossible($"The item \"{text}\" of {name} is disabled."),
          []                         => throw Impossible($"{name.Capitalize()} has no item \"{text}\"."),
-         _                          => throw Impossible($"{name.Capitalize()} has several items \"{text}\".", $" Click the {nameof(IMenuItem)}.{nameof(IMenuItem.Control)} of the right one.")
+         _                          => throw Impossible($"{name.Capitalize()} has several items \"{text}\".", $" To choose one of them, click its {nameof(IMenuItem)}.{nameof(IMenuItem.Control)}.")
       };
 
-      ImpossibleUserActionException Impossible(string reason, string advice = "") => new($"{reason} It shows {(items.Count == 0 ? "no items" : string.Join(", ", items.Select(it => it.Describe())))}.{advice}");
+      ImpossibleUserActionException Impossible(string reason, string advice = "") => new($"{reason} Items shown: {(items.Count == 0 ? "none" : string.Join(", ", items.Select(it => it.Describe())))}.{advice}");
    }
 }

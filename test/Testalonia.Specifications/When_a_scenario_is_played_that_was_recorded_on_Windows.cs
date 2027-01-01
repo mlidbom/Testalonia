@@ -15,6 +15,6 @@ public class When_a_scenario_is_played_that_was_recorded_on_Windows : DesktopSpe
       WithoutOpened(Desktop.Run(() => played.Play(new PersonAtDesktop(Desktop)))).Must().Be(WithoutOpened(recorded));
    }
 
-   ///<summary>The one known difference: on Windows, a window is active before Avalonia raises its event <c>Opened</c>. On Avalonia's headless platform, it becomes active soon after it.</summary>
+   ///<summary>Removes the events that differ: on Windows, a window is active before Avalonia raises its event <c>Opened</c>. On Avalonia's headless platform, the window becomes active after that event.</summary>
    static string WithoutOpened(string recording) => string.Join('\n', recording.Split('\n').Where(it => !it.EndsWith(" opened", StringComparison.Ordinal)));
 }

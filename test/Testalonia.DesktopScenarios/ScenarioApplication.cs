@@ -4,7 +4,7 @@ using Avalonia.Themes.Fluent;
 
 namespace Testalonia.DesktopScenarios;
 
-///<summary>The application that the scenarios are played in.</summary>
+///<summary>The application in which the scenarios are played.</summary>
 public class ScenarioApplication : Application
 {
    public override void Initialize()

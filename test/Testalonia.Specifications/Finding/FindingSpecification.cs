@@ -6,10 +6,10 @@ using static Compze.Must.MustActions;
 
 namespace Testalonia.Specifications.Finding;
 
-///<summary>A specification of how a control is found among others.</summary>
+///<summary>A specification of <see cref="IDesktop.Find{TControl}"/>.</summary>
 public abstract class FindingSpecification : DesktopSpecification
 {
-   ///<summary>Shows a window with the control among others, and returns the control.</summary>
+   ///<summary>Shows a window that contains the control that <paramref name="create"/> returns, between two buttons, and returns the control.</summary>
    protected static TControl ShowAmongOthers<TControl>(Func<TControl> create, string title = "The document", PixelPoint position = default) where TControl : Control
    {
       TControl? control = null;
@@ -21,6 +21,6 @@ public abstract class FindingSpecification : DesktopSpecification
 
    protected static Window GetWindow(Control control) => Read(() => (Window)TopLevel.GetTopLevel(control)!);
 
-   ///<summary>The message of the exception that <paramref name="find"/> throws.</summary>
+   ///<summary>Returns the message of the <see cref="ImpossibleUserActionException"/> that <paramref name="find"/> throws.</summary>
    protected static string GetRefusal(Action find) => Invoking(find).Must().Throw<ImpossibleUserActionException>().Which.Message;
 }

@@ -1,38 +1,53 @@
 using Avalonia;
+using Avalonia.Controls;
 
 namespace Testalonia;
 
-///<summary>The title bar and the edges of a window, which Windows draws.</summary>
-///<remarks>A member throws an <see cref="ImpossibleUserActionException"/> when a person couldn't do that: because the window isn't shown, is minimized or has no such button, or because a dialog blocks it.</remarks>
+///<summary>The frame of a window: the title bar and the borders, which Windows draws.</summary>
+///<remarks>
+/// Each member activates the window before it performs its action.<br/>
+/// Each member throws an <see cref="ImpossibleUserActionException"/> when the action is not possible, because:<br/>
+/// - the window is not shown<br/>
+/// - the window or its owner is minimized<br/>
+/// - a modal dialog blocks input to the window<br/>
+/// - <see cref="Window.WindowDecorations"/> is <see cref="WindowDecorations.None"/><br/>
+/// - the window does not allow the action, as documented for the member
+///</remarks>
 public interface IWindowFrame
 {
-   ///<summary>Clicks the button that closes the window. The application can refuse to close it.</summary>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't click it.</exception>
+   ///<summary>Clicks the close button. The application can cancel the closing.</summary>
+   ///<exception cref="ImpossibleUserActionException">The button cannot be clicked.</exception>
    void ClickCloseButton();
 
-   ///<summary>Clicks the button that minimizes the window.</summary>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't click it.</exception>
+   ///<summary>Clicks the minimize button.</summary>
+   ///<exception cref="ImpossibleUserActionException">The button cannot be clicked, for example because <see cref="Window.CanMinimize"/> is false.</exception>
    void ClickMinimizeButton();
 
-   ///<summary>Clicks the button that maximizes the window, and that restores a maximized one.</summary>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't click it.</exception>
+   ///<summary>Clicks the maximize button, which maximizes the window, or restores it if it is maximized.</summary>
+   ///<exception cref="ImpossibleUserActionException">The button cannot be clicked, for example because <see cref="Window.CanMaximize"/> or <see cref="Window.CanResize"/> is false.</exception>
    void ClickMaximizeButton();
 
-   ///<summary>Drags the window by its title bar, until its upper left corner is at <paramref name="position"/> on the screen.</summary>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't drag it.</exception>
+   ///<summary>Drags the window by its title bar until its upper left corner is at <paramref name="position"/> on the screen.</summary>
+   ///<exception cref="ImpossibleUserActionException">The window cannot be dragged.</exception>
    void MoveTo(PixelPoint position);
 
-   ///<summary>Snaps the window to the left half of the screen, as with Win+Left.</summary>
-   ///<remarks>Its state stays normal. Windows remembers where it was before, and shows it there again after the application has hidden it.</remarks>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't snap it.</exception>
+   ///<summary>Snaps the window to the left half of the screen, as Win+Left does.</summary>
+   ///<remarks>
+   /// <see cref="Window.WindowState"/> of a snapped window is <see cref="WindowState.Normal"/>.<br/>
+   /// The window returns to the position and size that it had before it was snapped when it is maximized and then restored, or hidden and then shown again.
+   ///</remarks>
+   ///<exception cref="ImpossibleUserActionException">The window cannot be snapped, for example because <see cref="Window.CanResize"/> is false.</exception>
    void SnapToLeftHalf();
 
-   ///<summary>Snaps the window to the right half of the screen, as with Win+Right.</summary>
-   ///<remarks>Its state stays normal. Windows remembers where it was before, and shows it there again after the application has hidden it.</remarks>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't snap it.</exception>
+   ///<summary>Snaps the window to the right half of the screen, as Win+Right does.</summary>
+   ///<remarks>
+   /// <see cref="Window.WindowState"/> of a snapped window is <see cref="WindowState.Normal"/>.<br/>
+   /// The window returns to the position and size that it had before it was snapped when it is maximized and then restored, or hidden and then shown again.
+   ///</remarks>
+   ///<exception cref="ImpossibleUserActionException">The window cannot be snapped, for example because <see cref="Window.CanResize"/> is false.</exception>
    void SnapToRightHalf();
 
-   ///<summary>Drags the edges of the window until the area inside them has the size <paramref name="clientSize"/>, or the closest size that the window allows.</summary>
-   ///<exception cref="ImpossibleUserActionException">A person couldn't drag them.</exception>
+   ///<summary>Drags the borders of the window until its client area has the size <paramref name="clientSize"/>, or the nearest size that the window allows.</summary>
+   ///<exception cref="ImpossibleUserActionException">The window cannot be resized, for example because <see cref="Window.CanResize"/> is false.</exception>
    void ResizeTo(Size clientSize);
 }

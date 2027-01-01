@@ -4,16 +4,16 @@ using Avalonia;
 
 namespace Testalonia.DesktopScenarios.Recorder.Win32;
 
-///<summary>What the recorder needs of Windows. A window is given by its handle.</summary>
+///<summary>The functions of Windows that the recorder uses. A window is specified by its handle.</summary>
 static unsafe partial class User32
 {
-   ///<exception cref="Win32Exception">Windows refused.</exception>
+   ///<exception cref="Win32Exception">Windows rejected the call.</exception>
    public static void SetCursorPosition(PixelPoint position)
    {
       if(!SetCursorPos(position.X, position.Y)) throw new Win32Exception();
    }
 
-   ///<exception cref="Win32Exception">Windows refused.</exception>
+   ///<exception cref="Win32Exception">Windows rejected the call.</exception>
    public static void Send(Input input)
    {
       if(SendInput(1, &input, sizeof(Input)) != 1) throw new Win32Exception();
@@ -27,7 +27,7 @@ static unsafe partial class User32
       return titleBar;
    }
 
-   ///<summary>Restores a minimized window, as the taskbar does.</summary>
+   ///<summary>Restores a minimized window, as a click on its taskbar button does.</summary>
    public static void Restore(nint window)
    {
       const uint systemCommand = 0x0112; // WM_SYSCOMMAND

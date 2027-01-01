@@ -6,19 +6,19 @@ using Testalonia._private.Windows;
 
 namespace Testalonia._private.Input;
 
-///<summary>Sends what the keyboard does to the active window.</summary>
+///<summary>Tracks the keys that are held down, and sends keyboard input to the active window.</summary>
 sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
 {
    readonly HeldKeys _heldKeys = new();
 
-   ///<summary>The last press of a key that a control of the application got.</summary>
+   ///<summary>The last key press that a control of the application received.</summary>
    KeyEventArgs? _lastKeyDown;
 
    public RawInputModifiers HeldModifiers => _heldKeys.Modifiers;
 
    public bool IsHeldDown(PhysicalKey key) => _heldKeys.Contains(key);
 
-   ///<summary>Presses <paramref name="key"/>, and holds it down. As Windows does, sends the text that the key types after the press, unless the application has handled the press.</summary>
+   ///<summary>Presses <paramref name="key"/> and holds it down. As on Windows, the text that the key produces is sent after the key press, unless the application has handled the key press.</summary>
    ///<exception cref="ImpossibleUserActionException">No window is active.</exception>
    public void Press(PhysicalKey key)
    {
@@ -34,13 +34,13 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
    public void Release(PhysicalKey key)
    {
       _heldKeys.Remove(key);
-      windows.Active?.Window.KeyRelease(key.ToQwertyKey(), HeldModifiers, key, GetKeySymbol(key, HeldModifiers)); // The press may have closed the last window.
+      windows.Active?.Window.KeyRelease(key.ToQwertyKey(), HeldModifiers, key, GetKeySymbol(key, HeldModifiers)); // No window is active when the key press has closed the last one.
       uiThread.Settle();
    }
 
    ///<summary>
-   /// Runs <paramref name="action"/> while the keys for <paramref name="modifiers"/> are held down, and releases them also when it throws. Those that were held down before remain so.<br/>
-   /// A person can do it also when no window is active: then, no window is told of the press.
+   /// Executes <paramref name="action"/> while the keys for <paramref name="modifiers"/> are held down, and releases them also when it throws an exception. Keys that were already held down remain held down.<br/>
+   /// Does not require an active window. When no window is active, no window receives the key presses.
    ///</summary>
    public void RunWithKeysHeldDown(KeyModifiers modifiers, Action action)
    {
@@ -62,7 +62,7 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
       }
    }
 
-   ///<summary>Enters <paramref name="text"/> without a key, as an input method does.</summary>
+   ///<summary>Enters <paramref name="text"/> without a key press, as an input method does.</summary>
    ///<exception cref="ImpossibleUserActionException">No window is active.</exception>
    public void EnterText(string text)
    {
@@ -70,13 +70,13 @@ sealed class KeyboardInput(UiThread uiThread, WindowManager windows)
       uiThread.Settle();
    }
 
-   ///<summary>Called for each press of a key, before the application's own handlers.</summary>
+   ///<summary>Called for each key press, before the handlers of the application.</summary>
    public void OnKeyDown(KeyEventArgs keyDown) => _lastKeyDown = keyDown;
 
-   ///<summary>Forgets what is held down, for the next specification.</summary>
+   ///<summary>Clears the held keys, without sending key releases to a window.</summary>
    public void Reset() => _heldKeys.Clear();
 
-   Window GetActiveWindow() => windows.Active?.Window ?? throw new ImpossibleUserActionException("Nothing gets what the keyboard types: no window is active.");
+   Window GetActiveWindow() => windows.Active?.Window ?? throw new ImpossibleUserActionException("Keyboard input is not possible: no window is active.");
 
    static string? GetKeySymbol(PhysicalKey key, RawInputModifiers modifiers) => key.ToQwertyKeySymbol(modifiers.HasFlag(RawInputModifiers.Shift));
 }

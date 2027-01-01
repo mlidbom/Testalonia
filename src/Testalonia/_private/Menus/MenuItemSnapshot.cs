@@ -9,7 +9,6 @@ sealed record MenuItemSnapshot(string Text, string? Shortcut, bool IsEnabled, bo
 {
    public static MenuItemSnapshot From(MenuItem item) => new(GetText(item), item.InputGesture is {} gesture ? PlatformKeyGestureConverter.ToPlatformString(gesture) : null, item.IsEffectivelyEnabled, item.IsChecked, item);
 
-   ///<summary>As a person reads it in the message of an exception.</summary>
    public string Describe() => IsEnabled ? $"\"{Text}\"" : $"\"{Text}\" (disabled)";
 
    static string GetText(MenuItem item) =>

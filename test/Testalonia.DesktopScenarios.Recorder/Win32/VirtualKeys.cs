@@ -2,7 +2,7 @@ using Avalonia.Input;
 
 namespace Testalonia.DesktopScenarios.Recorder.Win32;
 
-///<summary>VK: the codes that Windows has for the keys.</summary>
+///<summary>The virtual-key codes (VK) of Windows.</summary>
 static class VirtualKeys
 {
    public const ushort ArrowRight = 0x27;
@@ -17,13 +17,13 @@ static class VirtualKeys
       PhysicalKey.Enter     => 0x0D,
       PhysicalKey.Escape    => 0x1B,
       PhysicalKey.A         => 0x41,
-      _                     => throw new ArgumentOutOfRangeException(nameof(key), key, "No scenario has needed it until now.")
+      _                     => throw new ArgumentOutOfRangeException(nameof(key), key, "No scenario uses this key.")
    };
 
-   ///<summary>The keys for <paramref name="modifiers"/>, in the order in which a person presses them.</summary>
+   ///<summary>The keys for <paramref name="modifiers"/>, in the order in which a user presses them.</summary>
    public static IEnumerable<ushort> GetAll(KeyModifiers modifiers)
    {
-      if((modifiers & ~(KeyModifiers.Control | KeyModifiers.Shift)) != KeyModifiers.None) throw new ArgumentOutOfRangeException(nameof(modifiers), modifiers, "No scenario has needed it until now.");
+      if((modifiers & ~(KeyModifiers.Control | KeyModifiers.Shift)) != KeyModifiers.None) throw new ArgumentOutOfRangeException(nameof(modifiers), modifiers, "No scenario uses these modifiers.");
       if(modifiers.HasFlag(KeyModifiers.Control)) yield return Control;
       if(modifiers.HasFlag(KeyModifiers.Shift)) yield return Shift;
    }

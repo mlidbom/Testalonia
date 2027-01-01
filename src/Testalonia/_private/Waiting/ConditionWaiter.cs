@@ -7,16 +7,12 @@ using Testalonia._private.Windows;
 
 namespace Testalonia._private.Waiting;
 
-///<summary>Waits until a condition is true while the application runs, and after a timeout, tells what is on the desktop.</summary>
+///<summary>Waits until a condition is true while the application runs. After the timeout, throws an exception that describes the state of the desktop.</summary>
 sealed class ConditionWaiter(UiThread uiThread, WindowManager windows, DesktopPictures pictures)
 {
    static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(30);
    static readonly TimeSpan PollingInterval = TimeSpan.FromMilliseconds(5);
 
-   ///<param name="condition">Runs on the UI thread, many times.</param>
-   ///<param name="description">What is waited for, as the end of "Waited in vain until …".</param>
-   ///<param name="timeout"><see cref="DefaultTimeout"/> when null.</param>
-   ///<param name="getDetails">Returns what else to tell after the timeout.</param>
    public void WaitUntil(Func<bool> condition, string description, TimeSpan? timeout, Func<string>? getDetails) => uiThread.RunWait(() =>
    {
       var maxWait = timeout ?? DefaultTimeout;
@@ -32,12 +28,11 @@ sealed class ConditionWaiter(UiThread uiThread, WindowManager windows, DesktopPi
 
    string DescribeTimeout(string description, TimeSpan timeout, Func<string>? getDetails)
    {
-      var inVain = $"Waited in vain until {description}";
       var shown = windows.ShownFromFront.Select(Describe).ToList();
-      List<string> lines = [$"{inVain}, for {timeout.TotalSeconds.ToString("0.#", CultureInfo.InvariantCulture)} seconds."];
+      List<string> lines = [$"Timed out after {timeout.TotalSeconds.ToString("0.#", CultureInfo.InvariantCulture)} seconds waiting until {description}."];
       if(getDetails is not null) lines.Add(getDetails());
-      lines.Add(shown.Count == 0 ? "No window is shown." : $"Shown, from the front: {string.Join("; ", shown)}.");
-      if(pictures.IsAvailable && shown.Count > 0) lines.Add($"A picture of the desktop: {pictures.Save(inVain)}");
+      lines.Add(shown.Count == 0 ? "No window is shown." : $"Windows shown, from front to back: {string.Join("; ", shown)}.");
+      if(pictures.IsAvailable && shown.Count > 0) lines.Add($"Picture of the desktop: {pictures.Save($"Timed out waiting until {description}")}");
       return string.Join(Environment.NewLine, lines);
    }
 

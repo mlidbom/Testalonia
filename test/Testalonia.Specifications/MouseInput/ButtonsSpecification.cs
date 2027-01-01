@@ -6,7 +6,7 @@ using Avalonia.Layout;
 
 namespace Testalonia.Specifications.MouseInput;
 
-///<summary>A window with two buttons, one below the other, and a record of what the mouse does to the first.</summary>
+///<summary>A specification with a window that contains two buttons, one below the other. Records the clicks and the last press of the first button.</summary>
 public abstract class ButtonsSpecification : DesktopSpecification
 {
    protected ButtonsSpecification()

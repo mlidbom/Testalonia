@@ -7,7 +7,7 @@ using static Compze.Must.MustActions;
 
 namespace Testalonia.Specifications.WindowFrames;
 
-///<summary>What its buttons do is specified by the scenarios that are recorded on Windows.</summary>
+///<summary>The scenarios that are recorded on Windows specify the effects of the title bar buttons.</summary>
 public class When_a_person_uses_the_frame_of_a_window : DesktopSpecification
 {
    readonly Window _window;
@@ -73,7 +73,7 @@ public class When_a_person_uses_the_frame_of_a_window : DesktopSpecification
    [XF] public void the_frame_of_a_closed_window_cannot_be_used()
    {
       _frame.ClickCloseButton();
-      Invoking(() => _frame.ClickCloseButton()).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Be("A person can't close the window \"A window\": it isn't shown.");
+      Invoking(() => _frame.ClickCloseButton()).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Be("The user cannot close the window \"A window\": the window is not shown.");
    }
 
    [XF] public void work_that_the_application_posts_while_the_window_is_maximized_finds_it_maximized()

@@ -2,21 +2,21 @@ using Avalonia.Controls;
 
 namespace Testalonia;
 
-///<summary>An item of an <see cref="IMenu"/>, as it was when it was read.</summary>
+///<summary>The state of a menu item at the time when <see cref="IMenu.Items"/> was read.</summary>
 public interface IMenuItem
 {
-   ///<summary>The text that is shown, without the underscore that marks an access key.</summary>
+   ///<summary>The displayed text, without the underscore that marks an access key.</summary>
    string Text { get; }
 
-   ///<summary>The shortcut that is shown beside the text, such as <c>Ctrl+S</c>. Null when there is none.</summary>
+   ///<summary>The displayed keyboard shortcut, such as <c>Ctrl+S</c>. Null when the item has none.</summary>
    string? Shortcut { get; }
 
-   ///<summary>Whether a person can choose it.</summary>
+   ///<summary>Whether the item is enabled.</summary>
    bool IsEnabled { get; }
 
-   ///<summary>Whether it has a check mark.</summary>
+   ///<summary>Whether the item is checked.</summary>
    bool IsChecked { get; }
 
-   ///<summary>The control, for what else a specification has to know of it.</summary>
+   ///<summary>The Avalonia control of the item, which provides its other properties.</summary>
    MenuItem Control { get; }
 }

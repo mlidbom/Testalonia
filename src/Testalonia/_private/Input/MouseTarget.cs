@@ -3,11 +3,11 @@ using Avalonia.Controls;
 
 namespace Testalonia._private.Input;
 
-///<summary>A point that the mouse can reach.</summary>
+///<summary>A position that the mouse pointer can reach.</summary>
 ///<param name="TopLevel">The window or popup.</param>
-///<param name="Point">Where in it.</param>
+///<param name="Point">The position in <paramref name="TopLevel"/>.</param>
 sealed record MouseTarget(TopLevel TopLevel, Point Point)
 {
-   ///<summary>Where on the screen.</summary>
+   ///<summary>The position on the screen.</summary>
    public PixelPoint Position => TopLevel.PointToScreen(Point);
 }

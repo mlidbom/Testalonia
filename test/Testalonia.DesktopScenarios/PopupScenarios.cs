@@ -5,7 +5,7 @@ using Testalonia.DesktopScenarios.AvaloniaBX.ControlsBX;
 
 namespace Testalonia.DesktopScenarios;
 
-///<summary>What happens as menus, lists and tooltips open over windows, and close.</summary>
+///<summary>Scenarios in which menus, drop-down lists and tooltips open and close.</summary>
 static class PopupScenarios
 {
    public static IReadOnlyList<DesktopScenario> All { get; } =

@@ -20,8 +20,8 @@ public class When_the_application_throws_while_an_item_of_a_submenu_is_chosen : 
    }
 
    ///<summary>
-   /// Runs <paramref name="onRead"/> when <see cref="IMenu.Choose"/> reads the text of the item in the submenu, which it does after it has opened the submenu.<br/>
-   /// So the application always throws between two clicks, and not only when the threads happen to run in that order.
+   /// Executes <paramref name="onRead"/> when <see cref="IMenu.Choose"/> reads the text of the item in the submenu, which it does after it has opened the submenu.<br/>
+   /// The application therefore always throws between two clicks, regardless of the scheduling of the threads.
    ///</summary>
    sealed class TextsThatRunAnActionWhenRead(IReadOnlyList<string> texts, Action onRead) : IReadOnlyList<string>
    {

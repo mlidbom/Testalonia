@@ -6,7 +6,7 @@ using Avalonia.Layout;
 
 namespace Testalonia.DesktopScenarios;
 
-///<summary>What happens to windows as they open, close, and are hidden, minimized, maximized and switched between.</summary>
+///<summary>Scenarios in which windows are opened, closed, hidden, minimized, maximized, snapped, moved and switched between.</summary>
 static class WindowScenarios
 {
    public static IReadOnlyList<DesktopScenario> All { get; } =
@@ -352,10 +352,10 @@ static class WindowScenarios
       })
    ];
 
-   ///<summary>Where the first three windows of a scenario are.</summary>
+   ///<summary>A position inside each of the first three windows of a scenario.</summary>
    static readonly PixelPoint InAllWindows = new(300, 245);
 
-   ///<summary>Where the first two windows of a scenario are, and the third isn't.</summary>
+   ///<summary>A position inside each of the first two windows of a scenario, and outside the third.</summary>
    static readonly PixelPoint InFirstTwoWindows = new(300, 170);
 
    static void MoveAndResize(Window window)

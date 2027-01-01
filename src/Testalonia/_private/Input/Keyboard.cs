@@ -20,7 +20,7 @@ sealed class Keyboard(UiThread uiThread, KeyboardInput input) : IKeyboard
 
    public void Release(PhysicalKey key) => uiThread.RunUserAction(() =>
    {
-      if(!input.IsHeldDown(key)) throw new InvalidOperationException($"The key {key} isn't held down.");
+      if(!input.IsHeldDown(key)) throw new InvalidOperationException($"The key {key} is not held down.");
       input.Release(key);
    });
 

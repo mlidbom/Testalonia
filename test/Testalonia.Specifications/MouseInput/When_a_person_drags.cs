@@ -64,7 +64,7 @@ public class When_a_person_drags : ButtonsSpecification
          Mouse.Release();
       }
 
-      [XF] public void nothing_else_can_be_clicked_meanwhile() => Invoking(() => Mouse.Click(Other)).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Contain("held down already");
+      [XF] public void nothing_else_can_be_clicked_meanwhile() => Invoking(() => Mouse.Click(Other)).Must().Throw<ImpossibleUserActionException>().Which.Message.Must().Be("A mouse button cannot be pressed: the Left button is already held down.");
    }
 
    [XF] public void a_release_without_a_press_throws() => Invoking(() => Mouse.Release()).Must().Throw<InvalidOperationException>();

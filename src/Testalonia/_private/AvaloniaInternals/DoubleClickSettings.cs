@@ -6,11 +6,11 @@ using Avalonia.Platform;
 namespace Testalonia._private.AvaloniaInternals;
 
 ///<summary>
-/// Decides whether a press of the mouse belongs to a double-click. Avalonia decides it by the time since the press before, which here says nothing: a specification clicks faster than a person,<br/>
-/// a slow machine takes longer than a person, and each window of the headless platform has a clock of its own.
+/// Determines whether a mouse press is the second press of a double-click. Avalonia determines it by the time since the previous press, which is not reliable here: code clicks faster than a user,<br/>
+/// a slow machine clicks slower than a user, and each window of the headless platform has its own clock.
 ///</summary>
-///<remarks>For that, it takes the place of Avalonia's <see cref="IPlatformSettings"/>, and passes on everything but the time that Avalonia asks for during such a press.</remarks>
-#pragma warning disable CA1812 // Avoid uninstantiated internal classes: DispatchProxy derives a class from it, and creates that.
+///<remarks>Replaces Avalonia's <see cref="IPlatformSettings"/> with a proxy that returns its own double-click time during a mouse press, and forwards all other calls.</remarks>
+#pragma warning disable CA1812 // Avoid uninstantiated internal classes: DispatchProxy instantiates a class that it derives from this one.
 class DoubleClickSettings : DispatchProxy
 #pragma warning restore CA1812
 {
@@ -19,10 +19,10 @@ class DoubleClickSettings : DispatchProxy
 
    IPlatformSettings _original = null!;
 
-   ///<summary>The longest time between the two presses of a double-click, while the mouse is pressed. Null at all other times.</summary>
+   ///<summary>The maximum time between the two presses of a double-click, during <see cref="RunPress"/>. Null at all other times.</summary>
    TimeSpan? _doubleTapTime;
 
-   ///<summary>Called on the UI thread, once Avalonia has set up its platform.</summary>
+   ///<summary>Must be called on the UI thread, after Avalonia has set up its platform services.</summary>
    public static DoubleClickSettings Install()
    {
       var services = new PlatformServices();
@@ -34,7 +34,7 @@ class DoubleClickSettings : DispatchProxy
       return settings;
    }
 
-   ///<summary>Runs <paramref name="press"/>, which presses a button of the mouse.</summary>
+   ///<summary>Executes <paramref name="press"/>, which presses a mouse button.</summary>
    public void RunPress(bool isSecondOfDoubleClick, Action press)
    {
       _doubleTapTime = isSecondOfDoubleClick ? Always : Never;

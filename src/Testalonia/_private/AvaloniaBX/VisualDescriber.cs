@@ -7,7 +7,7 @@ using Testalonia._private.SystemBX;
 
 namespace Testalonia._private.AvaloniaBX;
 
-///<summary>Names a visual for a message, by what a person sees of it.</summary>
+///<summary>Describes a visual in an exception message by its type and its displayed text.</summary>
 static class VisualDescriber
 {
    public static string Describe(Visual visual) => visual switch
@@ -29,7 +29,6 @@ static class VisualDescriber
       return string.IsNullOrEmpty(control.Name) ? $"a {type}" : $"the {type} named {control.Name}";
    }
 
-   ///<summary>The text that a person sees on the control, or else its automation name. Null when there is none.</summary>
    static string? GetText(Control control) => GetOwnText(control) ?? AutomationProperties.GetName(control) ?? GetTextOfContent(control);
 
    static string? GetOwnText(Control control) => control switch

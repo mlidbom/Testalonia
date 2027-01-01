@@ -4,7 +4,7 @@ using Testalonia.DesktopScenarios;
 
 namespace Testalonia.Specifications;
 
-///<summary>A specification of what happens on a desktop. All of them share one, since a process can have only one, and each starts with no window on it.</summary>
+///<summary>A specification that uses a desktop. All specifications share one desktop, because a process can have only one. Each specification starts without windows.</summary>
 public abstract class DesktopSpecification : IDisposable
 {
    protected static string PicturesFolder { get; } = Path.Combine(AppContext.BaseDirectory, "DesktopPictures", "Of the specifications");
@@ -12,15 +12,15 @@ public abstract class DesktopSpecification : IDisposable
    protected static IDesktop Desktop { get; } = IDesktop.Start(() => AppBuilder.Configure<ScenarioApplication>().UseSkia(), new DesktopOptions { PicturesFolder = PicturesFolder });
 
    ///<summary>
-   /// With a static constructor, the desktop is started before the first specification runs. Without it, only the first use of <see cref="Desktop"/> starts it, and in a specification that uses<br/>
-   /// Avalonia's Dispatcher.UIThread before that, Avalonia takes the thread of the specification for the UI thread.
+   /// With a static constructor, the desktop is started before the first specification runs. Without it, only the first use of <see cref="Desktop"/> starts it. If a specification<br/>
+   /// uses Avalonia's Dispatcher.UIThread before that, Avalonia uses the thread of the specification as the UI thread.
    ///</summary>
    static DesktopSpecification() {}
 
    protected static IMouse Mouse => Desktop.Mouse;
    protected static IKeyboard Keyboard => Desktop.Keyboard;
 
-   ///<summary>Shows a window with <paramref name="createContent"/>, which runs on the UI thread, at the upper left corner of the screen unless <paramref name="position"/> says otherwise.</summary>
+   ///<summary>Shows a window at <paramref name="position"/>, by default the upper left corner of the screen. <paramref name="createContent"/> creates its content, and is called on the UI thread.</summary>
    protected static Window Show(string title, Func<Control?>? createContent = null, PixelPoint position = default) => Desktop.Run(() =>
    {
       var window = new Window { Title = title, Width = 400, Height = 300, Position = position, Content = createContent?.Invoke() };
@@ -28,7 +28,7 @@ public abstract class DesktopSpecification : IDisposable
       return window;
    });
 
-   ///<summary>Shows a window with the control that <paramref name="create"/> returns, and returns the control.</summary>
+   ///<summary>Shows a window that contains the control that <paramref name="create"/> returns, and returns the control.</summary>
    protected static TControl ShowControl<TControl>(string title, Func<TControl> create, PixelPoint position = default) where TControl : Control
    {
       TControl? control = null;

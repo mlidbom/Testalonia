@@ -11,13 +11,13 @@ sealed class WindowFrame(Window window, WindowManager windows, UiThread uiThread
 
    public void ClickMinimizeButton() => Use("minimize", managed =>
    {
-      if(!window.CanMinimize) throw Impossible("minimize", "it has no such button: CanMinimize is false.");
+      if(!window.CanMinimize) throw Impossible("minimize", "the window has no minimize button, because CanMinimize is false.");
       managed.Placement.ChangeState(WindowState.Minimized);
    });
 
    public void ClickMaximizeButton() => Use("maximize", managed =>
    {
-      if(!window.CanMaximize || !window.CanResize) throw Impossible("maximize", "it has no such button: CanMaximize or CanResize is false.");
+      if(!window.CanMaximize || !window.CanResize) throw Impossible("maximize", "the window has no maximize button, because CanMaximize or CanResize is false.");
       managed.Placement.ChangeState(window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized);
    });
 
@@ -39,7 +39,7 @@ sealed class WindowFrame(Window window, WindowManager windows, UiThread uiThread
       managed.Placement.SnapTo(half);
    });
 
-   ///<summary>What a person does with the frame activates the window first.</summary>
+   ///<summary>Activates the window, as Windows does when the user clicks or drags its frame, and then executes <paramref name="useFrame"/>.</summary>
    void Use(string action, Action<ManagedWindow> useFrame) => uiThread.RunUserAction(() =>
    {
       var managed = GetReachableWindow(action);
@@ -48,15 +48,15 @@ sealed class WindowFrame(Window window, WindowManager windows, UiThread uiThread
       useFrame(managed);
    });
 
-   ///<exception cref="ImpossibleUserActionException">A person can't reach the frame.</exception>
+   ///<exception cref="ImpossibleUserActionException">The user cannot reach the frame.</exception>
    ManagedWindow GetReachableWindow(string action)
    {
-      if(windows.Find(window) is not { IsShown: true } managed) throw Impossible(action, "it isn't shown.");
-      if(!managed.IsOnScreen) throw Impossible(action, $"it's minimized. Restore it first, with {nameof(IDesktop)}.{nameof(IDesktop.SwitchTo)}.");
-      if(managed.BlockingDialog is {} dialog) throw Impossible(action, $"{dialog.Describe()} is open and blocks it.");
-      if(window.WindowDecorations == WindowDecorations.None) throw Impossible(action, "it has no title bar and no edges: WindowDecorations is None.");
+      if(windows.Find(window) is not { IsShown: true } managed) throw Impossible(action, "the window is not shown.");
+      if(!managed.IsOnScreen) throw Impossible(action, $"the window or its owner is minimized. Restore the minimized window first, with {nameof(IDesktop)}.{nameof(IDesktop.SwitchTo)}.");
+      if(managed.BlockingDialog is {} dialog) throw Impossible(action, $"{dialog.Describe()} is modal and blocks input to the window.");
+      if(window.WindowDecorations == WindowDecorations.None) throw Impossible(action, "the window has no title bar and no borders, because WindowDecorations is None.");
       return managed;
    }
 
-   ImpossibleUserActionException Impossible(string action, string reason) => new($"A person can't {action} {window.Describe()}: {reason}");
+   ImpossibleUserActionException Impossible(string action, string reason) => new($"The user cannot {action} {window.Describe()}: {reason}");
 }

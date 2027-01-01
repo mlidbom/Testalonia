@@ -4,7 +4,7 @@ using Testalonia.DesktopScenarios.AvaloniaBX.ControlsBX;
 
 namespace Testalonia.DesktopScenarios;
 
-///<summary>A window with a button that has a menu, and another button below it. What is chosen from the menu, and what is clicked, is recorded.</summary>
+///<summary>A window with a button that has a context menu, and another button below it. Records which menu items are chosen, and clicks on the other button.</summary>
 sealed class WindowWithMenu
 {
    readonly ScenarioStage _stage;
@@ -31,7 +31,7 @@ sealed class WindowWithMenu
 
    public void OpenMenu() => _stage.Person.Click(Button, MouseButton.Right);
 
-   ///<summary>Records whether the menu is open, and what has the focus and is selected in it.</summary>
+   ///<summary>Records whether the menu is open, the focused control, and the selected menu item.</summary>
    public void RecordMenu() =>
       _stage.Record($"the menu is {(_menu.IsOpen ? "open" : "closed")}, focused: {_window.DescribeFocus()}, selected: {_menu.Items.OfType<MenuItem>().SingleOrDefault(it => it.IsSelected)?.Header ?? "nothing"}");
 

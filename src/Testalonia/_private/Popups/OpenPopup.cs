@@ -3,8 +3,8 @@ using Avalonia.Controls.Primitives;
 
 namespace Testalonia._private.Popups;
 
-///<summary>A menu, a list, a tooltip or another popup that is open.</summary>
+///<summary>An open popup, such as a menu, a drop-down list or a tooltip.</summary>
 ///<param name="Popup">The popup.</param>
-///<param name="Root">The window of its own that it's shown in.</param>
-///<param name="Parent">What it's shown over: a window, or the <see cref="Root"/> of another popup.</param>
+///<param name="Root">The top level of the popup.</param>
+///<param name="Parent">The top level over which the popup is open: a window, or the <see cref="Root"/> of another popup.</param>
 sealed record OpenPopup(Popup Popup, PopupRoot Root, TopLevel? Parent);

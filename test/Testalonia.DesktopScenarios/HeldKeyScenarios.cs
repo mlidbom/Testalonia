@@ -4,7 +4,7 @@ using Avalonia.Interactivity;
 
 namespace Testalonia.DesktopScenarios;
 
-///<summary>What happens as a person clicks while keys such as Ctrl are held down.</summary>
+///<summary>Scenarios with clicks while keys such as Ctrl are held down.</summary>
 static class HeldKeyScenarios
 {
    public static IReadOnlyList<DesktopScenario> All { get; } =
@@ -45,7 +45,7 @@ static class HeldKeyScenarios
       })
    ];
 
-   ///<summary>Records which keys and buttons <paramref name="window"/> is told of, and which keys are held down then.</summary>
+   ///<summary>Records the key and mouse button events that <paramref name="window"/> receives, with their modifiers.</summary>
    static void RecordInput(ScenarioStage stage, Window window)
    {
       window.AddHandler(InputElement.KeyDownEvent, (_, key) => stage.Record($"{window.Title} is told that {key.Key} is pressed, with {key.KeyModifiers}"), RoutingStrategies.Tunnel);

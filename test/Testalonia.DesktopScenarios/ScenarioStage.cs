@@ -5,7 +5,7 @@ using Avalonia.Layout;
 
 namespace Testalonia.DesktopScenarios;
 
-///<summary>The windows of a <see cref="DesktopScenario"/> while it is played, and the record of what happens to them.</summary>
+///<summary>The windows of a <see cref="DesktopScenario"/> while it is played, and the recording of their events and states.</summary>
 public sealed class ScenarioStage(IPerson person)
 {
    static readonly Size StartSize = new(400, 200);
@@ -18,7 +18,7 @@ public sealed class ScenarioStage(IPerson person)
 
    internal string Recording => _recording.ToString();
 
-   ///<summary>A window that isn't shown yet. All that happens to it is recorded under <paramref name="name"/>. Its title bar isn't covered by the windows created after it.</summary>
+   ///<summary>Creates a window without showing it. Its events are recorded under <paramref name="name"/>. The windows that are created after it do not cover its title bar.</summary>
    public Window CreateWindow(string name, object? content = null)
    {
       var startPosition = new PixelPoint(100 + 30 * _windows.Count, 60 + 60 * _windows.Count);
@@ -27,7 +27,7 @@ public sealed class ScenarioStage(IPerson person)
       return window;
    }
 
-   ///<summary>Shows windows that the scenario starts with.</summary>
+   ///<summary>Creates and shows the initial windows of the scenario.</summary>
    public Window[] Show(params string[] names)
    {
       var windows = names.Select(it => CreateWindow(it)).ToArray();
@@ -40,7 +40,7 @@ public sealed class ScenarioStage(IPerson person)
       return windows;
    }
 
-   ///<summary>Shows a window named A that the scenario starts with, with <paramref name="controls"/> below each other.</summary>
+   ///<summary>Creates and shows an initial window of the scenario, with the name A and with <paramref name="controls"/> in a vertical stack.</summary>
    internal Window ShowWindowWith(params Control[] controls)
    {
       var panel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, Spacing = 100, Margin = new Thickness(10) };
@@ -51,7 +51,7 @@ public sealed class ScenarioStage(IPerson person)
       return window;
    }
 
-   ///<summary>Does something, and records what happens because of it, and how the windows are afterwards. What happens before the first time isn't recorded.</summary>
+   ///<summary>Executes <paramref name="action"/>, and records the resulting events and the final states of the windows. Events before the first call are not recorded.</summary>
    public void Do(string description, Action action)
    {
       _isRecording = true;

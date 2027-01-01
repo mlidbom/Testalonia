@@ -4,11 +4,12 @@ using Avalonia.Threading;
 using Testalonia.DesktopScenarios;
 using Testalonia.DesktopScenarios.Recorder;
 
-// Plays the scenarios on real windows, with the real mouse and keyboard, and saves what the windows did in the folder RecordedOnWindows.
-// It takes over the desktop, so it runs only on a CI machine, whose desktop nobody uses: .github/workflows/record-scenarios.yml. A hidden desktop won't do: there, no other window
-// becomes active when the active one closes or hides, minimized windows go elsewhere, and the mouse and keyboard can't be used (observed 2026-12-31, Windows 11).
+// Plays the scenarios on real windows, with the real mouse and keyboard, and saves the recordings in the folder RecordedOnWindows.
+// The program controls the mouse and the keyboard, so it runs only on a CI machine, which has no interactive user: .github/workflows/record-scenarios.yml.
+// It cannot run on a hidden desktop. There, no other window becomes active when the active one is closed or hidden, minimized windows have another position,
+// and mouse and keyboard input is not possible (observed 2026-12-31, Windows 11).
 
-if(Environment.GetEnvironmentVariable("CI") != "true") throw new InvalidOperationException("This program takes over the mouse, the keyboard and the desktop. It runs only on a CI machine.");
+if(Environment.GetEnvironmentVariable("CI") != "true") throw new InvalidOperationException("This program controls the mouse and the keyboard, and runs only on a CI machine.");
 
 AppBuilder.Configure<ScenarioApplication>().UsePlatformDetect().SetupWithoutStarting();
 
@@ -35,7 +36,7 @@ static string Play(DesktopScenario scenario)
    {
       return scenario.Play(new RealPerson());
    }
-#pragma warning disable CA1031 // The other scenarios are worth recording even if one fails. The recording shows the failure.
+#pragma warning disable CA1031 // The other scenarios are recorded even if one fails. The recording of the failed one contains the exception.
    catch(Exception failure)
 #pragma warning restore CA1031
    {

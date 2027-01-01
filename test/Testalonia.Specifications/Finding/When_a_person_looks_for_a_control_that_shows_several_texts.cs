@@ -13,5 +13,5 @@ public class When_a_person_looks_for_a_control_that_shows_several_texts : Findin
 
    [XF] public void it_is_found_by_each_of_them() => Desktop.Find<ListBoxItem>("neko").Must().ReferenceEqual(Desktop.Find<ListBoxItem>("cat"));
    [XF] public void it_is_found_by_all_of_them() => Desktop.Find<ListBoxItem>("neko cat").Must().ReferenceEqual(Desktop.Find<ListBoxItem>("cat"));
-   [XF] public void it_is_not_found_by_a_part_of_one() => GetRefusal(() => Desktop.Find<ListBoxItem>("nek")).Must().Be("No ListBoxItem \"nek\" is shown. These are: \"inu dog\", \"neko cat\".");
+   [XF] public void it_is_not_found_by_a_part_of_one() => GetRefusal(() => Desktop.Find<ListBoxItem>("nek")).Must().Be("No ListBoxItem \"nek\" is shown. Other ListBoxItem controls shown: \"inu dog\", \"neko cat\".");
 }

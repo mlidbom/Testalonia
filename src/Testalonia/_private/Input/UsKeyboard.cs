@@ -2,7 +2,7 @@ using Avalonia.Input;
 
 namespace Testalonia._private.Input;
 
-///<summary>Which key of a US keyboard types which character.</summary>
+///<summary>Maps between the characters and the keys of the US keyboard layout.</summary>
 static class UsKeyboard
 {
    static readonly Dictionary<char, (PhysicalKey Key, bool Shift)> KeysByCharacter = MapKeys();
@@ -15,7 +15,7 @@ static class UsKeyboard
       (KeyModifiers.Meta, PhysicalKey.MetaLeft)
    ];
 
-   ///<summary>Null when no key types <paramref name="character"/>.</summary>
+   ///<summary>Null when the layout has no key for <paramref name="character"/>.</summary>
    public static (PhysicalKey Key, bool Shift)? FindKey(char character) => character switch
    {
       '\n' => (PhysicalKey.Enter, false),
@@ -23,7 +23,7 @@ static class UsKeyboard
       _    => KeysByCharacter.TryGetValue(character, out var key) ? key : null
    };
 
-   ///<summary>What <paramref name="key"/> types while <paramref name="modifiers"/> are held down. Null when it types nothing, such as Enter, or any key together with Ctrl.</summary>
+   ///<summary>The text that <paramref name="key"/> produces while <paramref name="modifiers"/> are held down. Null when it produces none, as Enter does, and as every key does while Ctrl is held down.</summary>
    public static string? FindText(PhysicalKey key, RawInputModifiers modifiers)
    {
       const RawInputModifiers shortcutModifiers = RawInputModifiers.Control | RawInputModifiers.Alt | RawInputModifiers.Meta;

@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace Testalonia.DesktopScenarios.Recorder.Win32;
 
-///<summary>INPUT: something that the mouse or the keyboard does.</summary>
+///<summary>INPUT: a mouse or keyboard event.</summary>
 [StructLayout(LayoutKind.Sequential)]
 struct Input
 {

@@ -4,7 +4,7 @@ using Testalonia._private.Threading;
 
 namespace Testalonia._private.Windows;
 
-///<summary>A window that has been shown and isn't closed, with what Windows knows about it and Avalonia doesn't.</summary>
+///<summary>A window that has been shown and is not closed, with the state that Windows maintains for it and Avalonia does not.</summary>
 sealed class ManagedWindow
 {
    readonly Action _raiseActivated;
@@ -29,13 +29,13 @@ sealed class ManagedWindow
 
    public bool IsShown => Window.IsVisible;
 
-   ///<summary>Windows takes the windows that a minimized window owns off the screen too.</summary>
+   ///<summary>Whether the window is on the screen. While a window is minimized, the windows that it owns are not on the screen either.</summary>
    public bool IsOnScreen => IsShown && !SelfAndOwners.Any(it => it is { IsVisible: true, WindowState: WindowState.Minimized });
 
-   ///<summary>Whether it stays in front of the windows that aren't topmost. Windows keeps those that a topmost window owns there too.</summary>
+   ///<summary>Whether the window stays in front of all windows that are not topmost. A window that a topmost window owns does so too.</summary>
    public bool IsTopmost => SelfAndOwners.Any(it => it.Topmost);
 
-   ///<summary>The window, its owner, the owner of that, and so on.</summary>
+   ///<summary>The window, followed by its owner, the owner of its owner, and so on.</summary>
    public IEnumerable<Window> SelfAndOwners
    {
       get
@@ -44,10 +44,10 @@ sealed class ManagedWindow
       }
    }
 
-   ///<summary>Whether the application is showing it for the second time or later, after hiding it.</summary>
+   ///<summary>Whether the application has hidden the window and shown it again.</summary>
    public bool IsShownAgain { get; set; }
 
-   ///<summary>The dialog that has to be closed before the window can be used again. The dialog's own dialog, if it has one.</summary>
+   ///<summary>The modal dialog that blocks input to the window. When that dialog is blocked by a dialog of its own, the innermost one. Null when there is none.</summary>
    public Window? BlockingDialog
    {
       get
@@ -69,6 +69,6 @@ sealed class ManagedWindow
       if(Window.IsActive) _raiseDeactivated();
    }
 
-   ///<summary>Has the application close the window, which it can refuse.</summary>
+   ///<summary>Requests the application to close the window. The application can cancel the closing.</summary>
    public void RequestClose() => _requestClose(WindowCloseReason.WindowClosing);
 }
