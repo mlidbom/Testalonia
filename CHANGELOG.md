@@ -4,6 +4,8 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.11.0] - 2027-01-01
+
 ### Added
 
 - **`IMouse.ScrollIntoView(control)`** turns the mouse wheel until a control is visible: `desktop.Mouse.ScrollIntoView(saveButton)`. A
