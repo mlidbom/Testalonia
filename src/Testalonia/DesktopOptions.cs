@@ -10,6 +10,9 @@ public sealed record DesktopOptions
    ///<summary>The folder in which screenshots are saved. The default is the folder <c>DesktopScreenshots</c> in <see cref="AppContext.BaseDirectory"/>.</summary>
    public string ScreenshotsFolder { get; init; } = Path.Combine(AppContext.BaseDirectory, "DesktopScreenshots");
 
+   ///<summary>PROTOTYPE. Whether the running transitions and animations skip to their end before a screenshot is captured, so that it shows the state after them. The default is false.</summary>
+   public bool SkipAnimationsBeforeScreenshots { get; init; }
+
    ///<summary>
    /// The size of the screen in pixels. The default is 1920 x 1280.<br/>
    /// <c>new DesktopOptions { ScreenSize = new PixelSize(3840, 2160) }</c>

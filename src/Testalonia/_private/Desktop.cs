@@ -50,6 +50,8 @@ sealed class Desktop : IDesktop
       _waiter = new ConditionWaiter(uiThread, rendering, WindowManager, _screenshots);
    }
 
+   public void InstallSkippableClock() => _screenshots.Animations = new RunningAnimations(SkippableClock.Install(), _topLevels, _uiThread);
+
    public DesktopScreen Screen { get; }
 
    public WindowRendering Rendering { get; }

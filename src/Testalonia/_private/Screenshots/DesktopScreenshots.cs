@@ -15,6 +15,9 @@ sealed class DesktopScreenshots(ScreenshotRenderer renderer, UiThread uiThread, 
 {
    public bool IsAvailable => isAvailable;
 
+   ///<summary>Null unless the running animations skip to their end before a screenshot.</summary>
+   public RunningAnimations? Animations { get; set; }
+
    public Bitmap Capture() => Capture(renderer.RenderDesktop);
 
    public Bitmap Capture(Window window) => Capture(() => renderer.RenderWindow(window));
@@ -29,6 +32,7 @@ sealed class DesktopScreenshots(ScreenshotRenderer renderer, UiThread uiThread, 
    {
       if(!isAvailable) throw new InvalidOperationException("Screenshots cannot be captured: the application is configured without a rendering subsystem. Configure one, such as Skia, before the desktop: AppBuilder.Configure<App>().UseSkia().");
       uiThread.RunUntilIdle();
+      Animations?.SkipToEnd();
       return rendering.RunResumed(render);
    });
 

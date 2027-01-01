@@ -30,6 +30,10 @@ static class DesktopPlatform
                         ForwardEventsOnce();
                         var rendering = new WindowRendering(isSuspendedByDefault: unhandledExceptions is not null); // Between two calls to the desktop, DesktopThread runs only the application. Code that runs the UI thread itself, such as in a HeadlessUnitTestSession, can read the image of a window then.
                         _current = new Desktop(new UiThread(Dispatcher.UIThread, unhandledExceptions, rendering), rendering, options, hasRenderingSubsystem);
+                     })
+                    .AfterSetup(_ =>
+                     {
+                        if(options.SkipAnimationsBeforeScreenshots) _current!.InstallSkippableClock(); // Application.RegisterServices, which Avalonia calls later than AfterPlatformServicesSetup, registers the clock.
                      });
    }
 
