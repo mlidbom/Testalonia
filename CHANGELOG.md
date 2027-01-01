@@ -4,6 +4,8 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.3.2] - 2027-01-01
+
 ### Changed
 
 - **All exception messages are rewritten in precise terms.** A test that checks a message may have to be adapted. Examples:
