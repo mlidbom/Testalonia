@@ -6,11 +6,12 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [0.8.0] - 2027-01-01
 
-**This version can make tests fail that passed before:** tests that use the mouse outside the screen, or that enlarge a window beyond it. A
-user cannot do either. The screen has 1920 x 1280 pixels by default. What to do in such a test:
+**This version can make tests fail that passed before,** if they do something that a user cannot do:
 
-- Specify a larger screen: `new DesktopOptions { ScreenSize = new PixelSize(3840, 2160) }`.
-- Or move the window first, with `IWindowFrame.MoveTo`, or show it at another position.
+- **Use the mouse outside the screen, or enlarge a window beyond it.** The screen has 1920 x 1280 pixels by default. Specify a larger one:
+  `new DesktopOptions { ScreenSize = new PixelSize(3840, 2160) }`. Or move the window first, with `IWindowFrame.MoveTo`, or show it at
+  another position.
+- **Resize a window while it is maximized or full screen.** Restore the window first.
 
 ### Changed
 
