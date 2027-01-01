@@ -4,6 +4,13 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.6.2] - 2027-01-01
+
+### Changed
+
+- **The documentation now guarantees that a call releases the keys and the mouse button that it has pressed, also when the call throws an
+  exception.** This applies to `IKeyboard.Press` and `Type`, and to the clicks and drags of `IMouse`. The behavior is that of 0.6.1.
+
 ## [0.6.1] - 2027-01-01
 
 ### Fixed
