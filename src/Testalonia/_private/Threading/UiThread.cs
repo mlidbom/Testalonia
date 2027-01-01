@@ -47,7 +47,15 @@ sealed class UiThread(Dispatcher dispatcher, UnhandledExceptionQueue? unhandledE
    }));
 
    ///<summary>Executes all queued dispatcher operations, and lays out the windows, without rendering them. Must be called on the UI thread.</summary>
-   public void RunUntilIdle() => rendering.RunSuspended(() =>
+   public void RunUntilIdle() => rendering.RunSuspended(RunFrames);
+
+   ///<summary>
+   /// Does the same as <see cref="RunUntilIdle"/>, but renders the windows. This takes longer in a large window. Work of the application on other threads, such as loading a picture, often finishes meanwhile.<br/>
+   /// Must be called on the UI thread.
+   ///</summary>
+   public void RenderUntilIdle() => rendering.RunResumed(RunFrames);
+
+   void RunFrames()
    {
       const int frames = 2; // The first frame lays out the changes. Hit testing takes them into account only from the second frame on.
       dispatcher.RunJobs();
@@ -56,7 +64,7 @@ sealed class UiThread(Dispatcher dispatcher, UnhandledExceptionQueue? unhandledE
          AvaloniaHeadlessPlatform.ForceRenderTimerTick();
          dispatcher.RunJobs();
       }
-   });
+   }
 
    ///<summary>
    /// Completes the resizing of a window, which Avalonia's headless platform posts to the dispatcher, unlike the real platform. Executes only operations with the priority <see cref="DispatcherPriority.Send"/>,<br/>

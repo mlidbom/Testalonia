@@ -21,6 +21,9 @@ public class DrawingCounter : Control
 
    public int DrawingCount { get; private set; }
 
+   ///<summary>Raised on the UI thread each time Avalonia draws the rectangle.</summary>
+   public event EventHandler? Drawn;
+
    public override void Render(DrawingContext context)
    {
       var bounds = new Rect(Bounds.Size);
@@ -34,7 +37,13 @@ public class DrawingCounter : Control
    sealed class CountingOperation(DrawingCounter counter, Rect bounds) : ICustomDrawOperation
    {
       public Rect Bounds => bounds;
-      public void Render(ImmediateDrawingContext context) => counter.DrawingCount++;
+
+      public void Render(ImmediateDrawingContext context)
+      {
+         counter.DrawingCount++;
+         counter.Drawn?.Invoke(counter, EventArgs.Empty);
+      }
+
       public bool HitTest(Point p) => false;
       public bool Equals(ICustomDrawOperation? other) => ReferenceEquals(this, other);
       public void Dispose() {}

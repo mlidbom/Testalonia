@@ -8,10 +8,9 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 - **Two screenshots of the same state of a window could differ by a few pixels,** which nobody sees, but which a test that compares
   screenshots exactly finds. Avalonia draws only the part of a window that has changed, and the edges of rounded corners then get slightly
-  different colors, depending on which part that is. Testalonia now has the windows and popups in a screenshot drawn entirely. Stored
-  screenshots that a test compares exactly can therefore differ once from those of this version.
-  - **A screenshot of a window in which little has changed takes a few milliseconds longer:** about 10 in a window of 1800 × 1000 pixels
-    with 600 buttons.
+  different colors, depending on which part that is. Testalonia now draws the windows and popups in a screenshot entirely. When you
+  upgrade, a few pixels can therefore differ once from the screenshots of earlier versions.
+  - **A screenshot takes slightly longer:** about 10 ms in a window of 1800 × 1000 pixels with 600 buttons.
   - **The frames that a test reads with `CaptureRenderedFrame`** are still drawn as Avalonia does.
 
 ## [0.12.0] - 2027-01-01

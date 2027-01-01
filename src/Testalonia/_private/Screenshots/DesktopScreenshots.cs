@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
-using Testalonia._private.Rendering;
 using Testalonia._private.Threading;
 
 namespace Testalonia._private.Screenshots;
@@ -8,11 +7,10 @@ namespace Testalonia._private.Screenshots;
 ///<summary>Captures screenshots of the desktop and its windows, and saves them.</summary>
 ///<param name="renderer">Renders the screenshots.</param>
 ///<param name="uiThread">The UI thread of the application.</param>
-///<param name="rendering">Resumed while a screenshot is captured.</param>
 ///<param name="animations">The animations that skip to their end before a screenshot. Null when a screenshot shows them as they are.</param>
 ///<param name="folder">The folder in which screenshots are saved.</param>
 ///<param name="isAvailable">Whether the application has a rendering subsystem, which screenshots require.</param>
-sealed class DesktopScreenshots(ScreenshotRenderer renderer, UiThread uiThread, WindowRendering rendering, RunningAnimations? animations, string folder, bool isAvailable)
+sealed class DesktopScreenshots(ScreenshotRenderer renderer, UiThread uiThread, RunningAnimations? animations, string folder, bool isAvailable)
 {
    public bool IsAvailable => isAvailable;
 
@@ -35,7 +33,8 @@ sealed class DesktopScreenshots(ScreenshotRenderer renderer, UiThread uiThread, 
       if(!isAvailable) throw new InvalidOperationException("Screenshots cannot be captured: the application is configured without a rendering subsystem. Configure one, such as Skia, before the desktop: AppBuilder.Configure<App>().UseSkia().");
       uiThread.RunUntilIdle();
       if(skipAnimations) animations?.SkipToEnd();
-      return rendering.RunResumed(render);
+      uiThread.RenderUntilIdle();
+      return render();
    });
 
    string Save(Func<Bitmap> capture, string name) => uiThread.Run(() =>

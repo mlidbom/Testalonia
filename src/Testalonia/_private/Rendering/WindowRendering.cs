@@ -26,6 +26,9 @@ sealed class WindowRendering(bool isSuspendedByDefault)
    ///<summary>Executes <paramref name="function"/>, which can read the image of a window. The windows are rendered only if <paramref name="function"/> runs a frame.</summary>
    public TResult RunResumed<TResult>(Func<TResult> function) => Run(isSuspended: false, function);
 
+   ///<summary>Executes <paramref name="action"/>, in which the windows are rendered if it runs a frame.</summary>
+   public void RunResumed(Action action) => RunResumed(action.ToFunc());
+
    ///<summary>Calls can be nested. For example, a handler of a click can capture a screenshot.</summary>
    TResult Run<TResult>(bool isSuspended, Func<TResult> function)
    {

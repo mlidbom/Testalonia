@@ -47,7 +47,7 @@ sealed class Desktop : IDesktop
       Keyboard = new Keyboard(uiThread, KeyboardInput);
       Mouse = new Mouse(uiThread, _mouseInput, KeyboardInput, new MouseTargetFinder(Screen, WindowManager, Popups, _topLevels, new LightDismissLayerType()), WindowManager);
       Animations = options.SkipAnimationsBeforeScreenshots ? new RunningAnimations(uiThread, _topLevels) : null;
-      _screenshots = new DesktopScreenshots(new ScreenshotRenderer(WindowManager, _topLevels), uiThread, rendering, Animations, options.ScreenshotsFolder, isAvailable: hasRenderingSubsystem);
+      _screenshots = new DesktopScreenshots(new ScreenshotRenderer(WindowManager, _topLevels, uiThread, rendering), uiThread, Animations, options.ScreenshotsFolder, isAvailable: hasRenderingSubsystem);
       _waiter = new ConditionWaiter(uiThread, rendering, WindowManager, _screenshots);
    }
 

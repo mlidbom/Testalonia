@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using Compze.Must;
 using Compze.xUnitBDD;
 using Testalonia.DesktopScenarios;
@@ -97,24 +98,38 @@ public class When_a_screenshot_is_captured : DesktopSpecification
       }
    }
 
-   public class when_Avalonia_has_to_redraw_a_part_of_a_window_that_looks_the_same_as_before : When_a_screenshot_is_captured
+   public class of_a_window_of_which_Avalonia_redraws_a_part_that_looks_the_same_as_before : When_a_screenshot_is_captured
    {
-      readonly RoundedRectangle _content = ShowControl("Rounded", () => new RoundedRectangle());
+      readonly RoundedRectangle _roundedRectangle;
+      readonly DrawingCounter _otherPart;
+      readonly Window _windowWithBoth;
 
-      [XF] public void one_of_the_window_is_identical_to_the_one_before_in_every_pixel()
+      public of_a_window_of_which_Avalonia_redraws_a_part_that_looks_the_same_as_before()
       {
-         var window = Read(() => (Window)TopLevel.GetTopLevel(_content)!);
-         GetPixelsThatARedrawChanges(() => Desktop.CaptureScreenshot(window)).Must().BeEmpty();
+         (_roundedRectangle, _otherPart) = Read(() => (new RoundedRectangle(), new DrawingCounter { Color = Blue, Height = 50, [DockPanel.DockProperty] = Dock.Bottom }));
+         _windowWithBoth = Show("Rounded", () => new DockPanel { Children = { _otherPart, _roundedRectangle } });
       }
 
-      [XF] public void one_of_the_desktop_is_identical_to_the_one_before_in_every_pixel() => GetPixelsThatARedrawChanges(() => Desktop.CaptureScreenshot()).Must().BeEmpty();
+      [XF] public void it_is_identical_to_the_previous_one() =>
+         GetDifferencesAfter(() => _roundedRectangle.RequestRedrawOfCorner(), () => Desktop.CaptureScreenshot(_windowWithBoth)).Must().BeEmpty();
 
-      IReadOnlyList<PixelPoint> GetPixelsThatARedrawChanges(Func<Bitmap> captureScreenshot)
+      [XF] public void one_of_the_desktop_is_identical_to_the_previous_one() =>
+         GetDifferencesAfter(() => _roundedRectangle.RequestRedrawOfCorner(), () => Desktop.CaptureScreenshot()).Must().BeEmpty();
+
+      ///<summary>As an application does that finishes loading a picture meanwhile.</summary>
+      [XF] public void it_is_identical_to_the_previous_one_even_if_the_application_requests_that_while_Avalonia_draws_the_window() =>
+         GetDifferencesAfter(() =>
+         {
+            _otherPart.Drawn += (_, _) => Dispatcher.UIThread.Post(_roundedRectangle.RequestRedrawOfCorner);
+            _otherPart.InvalidateVisual();
+         }, () => Desktop.CaptureScreenshot(_windowWithBoth)).Must().BeEmpty();
+
+      static IReadOnlyList<PixelPoint> GetDifferencesAfter(Action redraw, Func<Bitmap> captureScreenshot)
       {
-         using var screenshotBefore = captureScreenshot();
-         Desktop.Run(_content.RequestRedrawOfCorner);
-         using var screenshotAfter = captureScreenshot();
-         return screenshotAfter.GetPixelsThatDifferFrom(screenshotBefore);
+         using var previousScreenshot = captureScreenshot();
+         Desktop.Run(redraw);
+         using var screenshot = captureScreenshot();
+         return screenshot.GetPixelsThatDifferFrom(previousScreenshot);
       }
    }
 
