@@ -4,6 +4,24 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.5.1] - 2027-01-01
+
+### Fixed
+
+Testalonia kept controls, windows and popups in memory after the application had removed or closed them. A test that checks that such an
+object is garbage collected therefore failed, although the application was correct.
+
+- **A control that had received a key press** stayed in memory until the next key press. This also applied to key presses that a test
+  sends directly through `Avalonia.Headless`, and to those for which a key handler of the application throws an exception.
+- **A window or popup that was closed while the mouse pointer was over it** stayed in memory until the next mouse input.
+- **A window or popup that was closed while a mouse button was held down in it** stayed in memory until the button was released.
+
+Also fixed:
+
+- **A key press that a key handler of the application forwards to another control,** by raising a `KeyDown` event of its own: whether
+  Testalonia sends the text of the key now depends on `Handled` of the original event. Before, it depended on the forwarded event, so a
+  key press that the application had handled could still type its character.
+
 ## [0.5.0] - 2027-01-01
 
 ### Added
