@@ -33,8 +33,9 @@ A click on a control that a user could not click throws an `ImpossibleUserAction
 
 > The Button "Save" cannot be clicked: the dialog "Discard changes?" is modal and blocks input to the window "Annual report".
 
-The same applies to a control that is disabled, hidden, scrolled out of view or outside the screen, that another control or window
-covers, or that is outside an open menu in the same window.
+The same applies to a control that is disabled, hidden, scrolled out of view or outside the screen, or that another control or window
+covers. It also applies to a control outside an open menu or other popup in the same window, if a click there only closes the popup.
+Some popups, such as a `ContextMenu`, also pass the click on to the control. That click is possible.
 
 ## Features
 

@@ -39,6 +39,8 @@ user cannot do either. The screen has 1920 x 1280 pixels by default. What to do 
 
 ### Changed
 
+- **The documentation no longer promises an `ImpossibleUserActionException` for every control outside an open menu.** It now promises the
+  exception only if a click there does nothing but close the menu or other popup. Beside a `ContextMenu`, the click is possible.
 - **The message of the `ImpossibleUserActionException` for a control outside an open popup** now also applies to popups other than menus and
   drop-down lists. For a mouse move, a hover and the mouse wheel, the message states the actual reason: these do not reach the controls
   outside the popup.
