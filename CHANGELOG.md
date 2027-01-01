@@ -4,6 +4,32 @@ All notable changes to the package Testalonia. The format is that of [Keep a Cha
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
+**Breaking:** some public names are renamed to the standard terms. No behavior changes, and the old names are removed. To upgrade,
+replace the names in the table.
+
+### Changed
+
+| Old name | New name |
+| --- | --- |
+| `IMouse.RestOn` | `IMouse.Hover` |
+| `IDesktop.CapturePicture()` | `IDesktop.CaptureScreenshot()` |
+| `IDesktop.CapturePicture(Window)` | `IDesktop.CaptureScreenshot(Window)` |
+| `IDesktop.SavePicture(string)` | `IDesktop.SaveScreenshot(string)` |
+| `IDesktop.SavePicture(Window, string)` | `IDesktop.SaveScreenshot(Window, string)` |
+| `DesktopOptions.PicturesFolder` | `DesktopOptions.ScreenshotsFolder` |
+| The parameter `at` of `IMouse.Click`, `DoubleClick`, `RightClick`, `MoveTo`, `HoldDown` and `RestOn`, which is now `Hover` | `position` |
+
+- **The parameter `position`** affects only calls that name the argument: `Click(control, at: point)` is now
+  `Click(control, position: point)`.
+- **The default folder of the screenshots** is now `DesktopScreenshots` instead of `DesktopPictures`, in the same parent folder. A CI
+  workflow that uploads the folder, or a `.gitignore` that lists it, may have to be adapted.
+- **The exception messages** contain "screenshot" instead of "picture". A test that checks one of them may have to be adapted:
+  - `IDesktop.CaptureScreenshot` and `IDesktop.SaveScreenshot`: "The screenshot cannot be captured: …" and "Screenshots cannot be
+    captured: …"
+  - `IDesktop.WaitUntil`, after a timeout: "Screenshot of the desktop: …"
+
 ## [0.3.2] - 2027-01-01
 
 ### Changed
